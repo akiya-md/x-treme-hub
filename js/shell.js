@@ -20,6 +20,28 @@ const HIDE_GLOBAL_KEY = "xth_hide_global_msgs";
 const UNREAD_GLOBAL_KEY = "xth_unread_global_dot";
 const UNREAD_DM_KEY = "xth_unread_dm_dot";
 const AI_USAGE_KEY = "xth_ai_daily_usage";
+const LOGO_SRC = "assets/logo.png";
+
+function ensureFavicon() {
+  if (document.querySelector('link[rel="icon"]')) return;
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.type = "image/png";
+  link.href = LOGO_SRC;
+  document.head.appendChild(link);
+}
+
+function renderBrandLogoHtml() {
+  return `
+    <span class="xth-brand-logo">
+      <img
+        src="${LOGO_SRC}"
+        alt="X Treme HUB Logo"
+        onerror="this.parentElement.outerHTML='<span class=&quot;xth-brand-mark&quot;>X</span>';"
+      />
+    </span>
+  `;
+}
 
 function getCurrentUser() {
   try {
@@ -97,6 +119,7 @@ function renderVerifiedBadge(userObj) {
 }
 
 export function mountShell(activePage = "index.html") {
+  ensureFavicon();
   enforceDaily12PMGlobalClear();
   const lang = getCurrentLanguage();
   const user = getCurrentUser();
@@ -108,7 +131,7 @@ export function mountShell(activePage = "index.html") {
   shellRoot.innerHTML = `
     <header class="xth-navbar">
       <a href="index.html" class="xth-brand">
-        <span class="xth-brand-mark">X</span>
+        ${renderBrandLogoHtml()}
         <span data-i18n="brandName">X Treme HUB</span>
       </a>
 
@@ -154,7 +177,6 @@ export function mountShell(activePage = "index.html") {
       </div>
 
       <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border-subtle);">
-        <!-- Golden Admin Support (Cannot be blocked or unblocked by users) -->
         <div class="chat-item chat-item--admin-support" id="xth-admin-support-bar">
           <div>
             <div style="font-weight:700;font-size:0.86rem;color:var(--accent-gold);">★ <span data-i18n="adminSupport">Admin Support</span></div>
@@ -163,7 +185,6 @@ export function mountShell(activePage = "index.html") {
           <span class="btn btn-gold" style="padding:4px 10px;font-size:0.73rem;">Official</span>
         </div>
 
-        <!-- Sample Blue Normal Chat Thread Bar -->
         <div class="chat-item" id="xth-normal-chat-bar">
           <div>
             <div style="font-weight:600;font-size:0.85rem;color:#93c5fd;">Direct Chats (Blue)</div>
@@ -244,6 +265,7 @@ export function mountShell(activePage = "index.html") {
   bindShellEvents();
   renderGlobalChat();
   updateAiQuotaUI();
+  mountSiteFooter();
 }
 
 function renderAuthButton(user) {
@@ -426,7 +448,6 @@ function bindShellEvents() {
     renderGlobalChat();
   });
 
-  // @Mention quick suggestion bar when typing '@'
   const globalInput = document.getElementById("xth-global-input");
   const mentionBox = document.getElementById("xth-mention-suggestions");
   const sampleMembers = ["@admin_support", "@cinema_pro", "@anime_otaku", "@noir_watcher"];
@@ -459,7 +480,6 @@ function bindShellEvents() {
     });
   });
 
-  // Global Chat Send
   document.getElementById("xth-global-chat-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     requireAuthOrPrompt((user) => {
@@ -485,7 +505,6 @@ function bindShellEvents() {
     });
   });
 
-  // AI Supporter Word Counter (Max 60 Words) & Sequential AI Connection
   const aiInput = document.getElementById("xth-ai-input");
   const wordCounter = document.getElementById("xth-ai-word-counter");
   const aiSubmitBtn = document.getElementById("xth-ai-submit-btn");
@@ -554,7 +573,6 @@ function bindShellEvents() {
     });
   });
 
-  // Login & Welcome Modal Controls
   document.getElementById("xth-close-login-modal")?.addEventListener("click", closeLoginModal);
   document.getElementById("xth-close-welcome-modal")?.addEventListener("click", () => {
     document.getElementById("xth-welcome-modal")?.classList.remove("open");
@@ -573,7 +591,7 @@ function bindShellEvents() {
   });
 }
 
- export function renderMediaCardHtml(item, buildWatchUrlFn) {
+export function renderMediaCardHtml(item, buildWatchUrlFn) {
   const yearBadge = item.year ? `<span class="ribbon-year">${item.year}</span>` : "";
   const seriesLabel =
     item.seriesBadge ||
@@ -593,7 +611,7 @@ function bindShellEvents() {
       <div class="media-card-body">
         <div class="media-card-title">${item.title}</div>
         <div class="media-card-meta">
-          <span>${item.category || "Media"}</span>
+          <span>${item.category || "Media"} • ${item.year || ""}</span>
           <span>★ ${item.rating || "8.5"}</span>
         </div>
       </div>
@@ -610,7 +628,7 @@ export function mountSiteFooter() {
     <div class="xth-footer-inner">
       <div>
         <div class="xth-brand" style="margin-bottom:10px;">
-          <span class="xth-brand-mark">X</span>
+          ${renderBrandLogoHtml()}
           <span>X Treme HUB</span>
         </div>
         <p>
