@@ -336,7 +336,11 @@
       recordBrowserHistoryItems
     } from "./js/media-api.js";
 
-    mountShell("index.html");
+    try {
+      mountShell("index.html");
+    } catch (err) {
+      console.error("[XTH Shell Error]", err);
+    }
 
     const MOVIE_POSTERS = [
       "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",
@@ -586,7 +590,6 @@
       const top10Movies = computeWeeklyTop10(filteredMovies.length ? filteredMovies : BASE_MOVIES_20, 10);
       const top10Anime = computeWeeklyTop10(filteredAnime.length ? filteredAnime : BASE_ANIME_20, 10);
 
-      // Duplicate track items for seamless continuous sliding marquee
       const movieMarqueeHtml = top10Movies.map(renderRankedTop10Card).join("");
       const animeMarqueeHtml = top10Anime.map(renderRankedTop10Card).join("");
 
@@ -648,6 +651,97 @@
         renderTrendingBanner();
       }
     }).catch(() => {});
+
+    // Automatically fetch real movies & anime via API and update home cards
+    async function autoSyncRealCatalogFromApi() {
+      try {
+        const movieQueries = ["Action", "Thriller", "Sci-Fi", "Sinhala"];
+        const animeQueries = ["Action", "Fantasy", "Adventure", "Mystery"];
+
+        const fetchedMovies = [];
+        for (const q of movieQueries) {
+          try {
+            const res = await searchMoviesSequential(q, "all");
+            if (Array.isArray(res) && res.length) {
+              for (const item of res) {
+                if (!item?.title) continue;
+                fetchedMovies.push({
+                  type: "movie",
+                  title: item.title,
+                  year: item.year || 2025,
+                  category: item.category || `${item.source || "Movie"} • ${q}`,
+                  mainCategory: item.mainCategory || q,
+                  subCategory: item.subCategory || item.source || "English",
+                  rating: item.rating || "8.4",
+                  episodes: item.episodes || null,
+                  isCompleted: Boolean(item.isCompleted),
+                  source: item.source || "cinesubz",
+                  targetUrl: item.url || item.targetUrl || "https://cinesubz.lk/",
+                  poster: item.poster || MOVIE_POSTERS[fetchedMovies.length % MOVIE_POSTERS.length]
+                });
+              }
+            }
+          } catch {}
+          if (fetchedMovies.length >= 20) break;
+        }
+
+        const fetchedAnime = [];
+        for (const q of animeQueries) {
+          try {
+            const res = await searchAnime(q);
+            if (Array.isArray(res) && res.length) {
+              for (const item of res) {
+                if (!item?.title) continue;
+                fetchedAnime.push({
+                  type: "anime",
+                  title: item.title,
+                  year: item.year || 2025,
+                  category: `Anime • ${q}`,
+                  mainCategory: q,
+                  subCategory: "Anime",
+                  rating: item.rating || "8.6",
+                  episodes: item.episodes || null,
+                  isCompleted: Boolean(item.isCompleted),
+                  source: "animeheaven",
+                  targetUrl: item.url || item.targetUrl || "https://animeheaven.me/",
+                  poster: item.poster || ANIME_POSTERS[fetchedAnime.length % ANIME_POSTERS.length]
+                });
+              }
+            }
+          } catch {}
+          if (fetchedAnime.length >= 20) break;
+        }
+
+        let updated = false;
+
+        if (fetchedMovies.length >= 4) {
+          const nextMovies = fetchedMovies.slice(0, 20);
+          while (nextMovies.length < 20) {
+            nextMovies.push(BASE_MOVIES_20[nextMovies.length % BASE_MOVIES_20.length]);
+          }
+          BASE_MOVIES_20.splice(0, BASE_MOVIES_20.length, ...nextMovies);
+          updated = true;
+        }
+
+        if (fetchedAnime.length >= 4) {
+          const nextAnime = fetchedAnime.slice(0, 20);
+          while (nextAnime.length < 20) {
+            nextAnime.push(BASE_ANIME_20[nextAnime.length % BASE_ANIME_20.length]);
+          }
+          BASE_ANIME_20.splice(0, BASE_ANIME_20.length, ...nextAnime);
+          updated = true;
+        }
+
+        if (updated) {
+          recordBrowserHistoryItems([...BASE_MOVIES_20, ...BASE_ANIME_20], "api-sync");
+          renderHomeSections(currentMode);
+        }
+      } catch (err) {
+        console.warn("[XTH] Auto API sync fallback:", err?.message || err);
+      }
+    }
+
+    autoSyncRealCatalogFromApi();
 
     // Case-Insensitive Search + Instant Suggestions + Full Results
     const searchInput = document.getElementById("xth-home-search");
