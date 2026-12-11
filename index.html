@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>X Treme HUB — Monochrome Cinema, Anime & Community</title>
-  <link rel="icon" type="image/png" href="assets/footer-logo.png" />
+  <title>X Treme HUB — Cinema, Anime & Community</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     .xth-mode-bar {
@@ -68,13 +68,13 @@
       border-color: var(--border-strong);
     }
 
-    /* Full-Width Original Color Trending Banner */
+    /* Full Trending Banner (Original Colors) */
     .xth-full-banner {
       position: relative;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-strong);
       overflow: hidden;
-      min-height: clamp(320px, 46vw, 460px);
+      min-height: clamp(320px, 44vw, 450px);
       margin-bottom: 34px;
       display: flex;
       align-items: flex-end;
@@ -102,8 +102,8 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(5, 5, 5, 0.12) 0%,
-        rgba(5, 5, 5, 0.55) 52%,
+        rgba(5, 5, 5, 0.14) 0%,
+        rgba(5, 5, 5, 0.56) 52%,
         rgba(5, 5, 5, 0.94) 100%
       );
       z-index: 1;
@@ -145,7 +145,7 @@
       background: var(--accent-gold);
     }
 
-    /* Keep card images in their original colors without grayscale */
+    /* Keep original full colors on all posters */
     .media-card-poster,
     .media-card-poster-wrap::after {
       filter: none !important;
@@ -167,8 +167,44 @@
     }
 
     .xth-section-block {
-      margin-bottom: 36px;
+      margin-bottom: 38px;
       min-width: 0;
+    }
+
+    /* Pagination Bar (Pages 1 to 10) */
+    .xth-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .xth-page-btn {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 750;
+      transition: var(--transition);
+    }
+
+    .xth-page-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .xth-page-btn.active {
+      background: var(--accent-gold);
+      color: #050505;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
     }
 
     @media (max-width: 768px) {
@@ -198,7 +234,7 @@
       </div>
     </section>
 
-    <!-- Full Trending Banner (Original Colors) -->
+    <!-- Full Trending Banner -->
     <section class="xth-full-banner" id="xth-hero-spotlight">
       <img
         id="hero-banner-img"
@@ -230,7 +266,7 @@
       </div>
     </section>
 
-    <!-- Live API Search Results Section -->
+    <!-- Live API Search Results -->
     <section id="xth-search-results-section" class="xth-section-block" style="display:none;">
       <div class="xth-section-header">
         <h2 class="xth-section-title">
@@ -259,33 +295,35 @@
       <div id="slider-top10-anime" class="xth-slider"></div>
     </section>
 
-    <!-- More Movies (20 Cards Grid) -->
+    <!-- Browse Movies (20 Cards per Page • Pages 1 to 10) -->
     <section id="sec-more-movies" class="xth-section-block">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">More Movies (20)</h2>
+        <h2 class="xth-section-title">Movies Catalog — Page <span id="movies-page-num">1</span></h2>
         <a href="movies.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">Browse All Movies</a>
       </div>
       <div id="grid-more-movies" class="xth-grid"></div>
+      <div id="movies-pagination" class="xth-pagination" aria-label="Movies Pagination"></div>
     </section>
 
-    <!-- More Anime (20 Cards Grid) -->
+    <!-- Browse Anime (20 Cards per Page • Pages 1 to 10) -->
     <section id="sec-more-anime" class="xth-section-block">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">More Anime (20)</h2>
+        <h2 class="xth-section-title">Anime Catalog — Page <span id="anime-page-num">1</span></h2>
         <a href="anime.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">Browse All Anime</a>
       </div>
       <div id="grid-more-anime" class="xth-grid"></div>
+      <div id="anime-pagination" class="xth-pagination" aria-label="Anime Pagination"></div>
     </section>
   </main>
 
   <script type="module">
-    import { mountShell, renderMediaCardHtml } from "./js/shell.js";
+    import { mountShell } from "./js/shell.js";
     import { searchMoviesSequential, searchAnime } from "./js/media-api.js";
 
     try {
       mountShell("index.html");
-    } catch (err) {
-      console.error("[XTH Shell]", err);
+    } catch (e) {
+      console.error("Shell mount error:", e);
     }
 
     const MOVIE_POSTERS = [
@@ -329,16 +367,46 @@
       { type: "anime", title: "Horizon Drifters", year: 2024, category: "Action", rating: "8.2", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] }
     ];
 
-    const EXTRA_20_MOVIES = Array.from({ length: 20 }, (_, idx) => {
+    const CARDS_PER_PAGE = 20;
+    const TOTAL_PAGES = 10;
+
+    const MOVIE_TITLES_POOL = [
+      "Spider-Man: Brand New Day",
+      "Microstar",
+      "Game of Thrones",
+      "The Legend of Korra",
+      "Nightfall Protocol",
+      "Shadow Syndicate",
+      "Echoes of Orion",
+      "Chronicles of Ash",
+      "Zero Hour",
+      "Apex Horizon"
+    ];
+
+    const ANIME_TITLES_POOL = [
+      "Solo Leveling: Arise",
+      "Jujutsu Kaisen Final Arc",
+      "Demon Slayer Infinity",
+      "Cyber Ronin 2099",
+      "Blade of the Astral",
+      "Crimson Phantom",
+      "Starlight Academy",
+      "Ironbound Vanguard",
+      "Moonlit Requiem",
+      "Horizon Drifters"
+    ];
+
+    const ALL_200_MOVIES = Array.from({ length: CARDS_PER_PAGE * TOTAL_PAGES }, (_, idx) => {
       const n = idx + 1;
       const isSeries = n % 4 === 0;
+      const baseName = MOVIE_TITLES_POOL[idx % MOVIE_TITLES_POOL.length];
       return {
         type: "movie",
-        title: `X Treme Cinema Pick #${n}`,
-        year: 2021 + (n % 6),
+        title: `${baseName} • Vol ${n}`,
+        year: 2020 + (n % 7),
         category: isSeries ? "TV Series" : "Sinhala Sub",
         rating: (7.8 + (n % 15) * 0.1).toFixed(1),
-        episodes: isSeries ? 10 + (n % 8) : null,
+        episodes: isSeries ? 10 + (n % 12) : null,
         isCompleted: isSeries && n % 8 === 0,
         source: n % 2 === 0 ? "cinesubz" : "sinhalasub",
         targetUrl: n % 2 === 0 ? "https://cinesubz.lk" : "https://sinhalasub.lk",
@@ -346,16 +414,17 @@
       };
     });
 
-    const EXTRA_20_ANIME = Array.from({ length: 20 }, (_, idx) => {
+    const ALL_200_ANIME = Array.from({ length: CARDS_PER_PAGE * TOTAL_PAGES }, (_, idx) => {
       const n = idx + 1;
       const completed = n % 3 === 0;
+      const baseName = ANIME_TITLES_POOL[idx % ANIME_TITLES_POOL.length];
       return {
         type: "anime",
-        title: `X Treme Anime Series #${n}`,
-        year: 2022 + (n % 5),
+        title: `${baseName} • S${(n % 4) + 1} (#${n})`,
+        year: 2021 + (n % 6),
         category: "Anime Series",
         rating: (8.0 + (n % 14) * 0.1).toFixed(1),
-        episodes: completed ? null : 8 + (n % 12),
+        episodes: completed ? null : 8 + (n % 16),
         isCompleted: completed,
         source: "animeheaven",
         targetUrl: "https://animeheaven.me/anime.php?hnqk1",
@@ -432,7 +501,7 @@
       return `${u.pathname}${u.search}`;
     }
 
-    function fallbackCardHtml(item) {
+    function cardHtml(item) {
       const yearBadge = item.year ? `<span class="ribbon-year">${item.year}</span>` : "";
       const seriesLabel = item.isCompleted ? "COMPLETED" : item.episodes ? `EP ${item.episodes}` : "";
       const redRibbon = seriesLabel ? `<span class="ribbon-series-red">${seriesLabel}</span>` : "";
@@ -455,24 +524,58 @@
       `;
     }
 
-    function cardHtml(item) {
-      if (typeof renderMediaCardHtml === "function") {
-        return renderMediaCardHtml(item, buildWatchUrl);
-      }
-      return fallbackCardHtml(item);
+    let moviesPage = 1;
+    let animePage = 1;
+    let currentMode = "all";
+
+    function renderPaginationBar(containerId, currentPage, onSelectPage) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = Array.from({ length: TOTAL_PAGES }, (_, i) => {
+        const p = i + 1;
+        return `<button type="button" class="xth-page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
+      }).join("");
+
+      el.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = Number(btn.getAttribute("data-page") || 1);
+          onSelectPage(p);
+        });
+      });
     }
 
-    let currentMode = "all";
+    function renderPaginatedMovies() {
+      const start = (moviesPage - 1) * CARDS_PER_PAGE;
+      const slice = ALL_200_MOVIES.slice(start, start + CARDS_PER_PAGE);
+      document.getElementById("movies-page-num").textContent = String(moviesPage);
+      document.getElementById("grid-more-movies").innerHTML = slice.map(cardHtml).join("");
+      renderPaginationBar("movies-pagination", moviesPage, (p) => {
+        moviesPage = p;
+        renderPaginatedMovies();
+        document.getElementById("sec-more-movies")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    function renderPaginatedAnime() {
+      const start = (animePage - 1) * CARDS_PER_PAGE;
+      const slice = ALL_200_ANIME.slice(start, start + CARDS_PER_PAGE);
+      document.getElementById("anime-page-num").textContent = String(animePage);
+      document.getElementById("grid-more-anime").innerHTML = slice.map(cardHtml).join("");
+      renderPaginationBar("anime-pagination", animePage, (p) => {
+        animePage = p;
+        renderPaginatedAnime();
+        document.getElementById("sec-more-anime")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
 
     function renderHomeSections(mode = "all") {
       document.getElementById("slider-top10-movies").innerHTML =
         TOP_10_MOVIES.map(cardHtml).join("");
       document.getElementById("slider-top10-anime").innerHTML =
         TOP_10_ANIME.map(cardHtml).join("");
-      document.getElementById("grid-more-movies").innerHTML =
-        EXTRA_20_MOVIES.map(cardHtml).join("");
-      document.getElementById("grid-more-anime").innerHTML =
-        EXTRA_20_ANIME.map(cardHtml).join("");
+
+      renderPaginatedMovies();
+      renderPaginatedAnime();
 
       const secM10 = document.getElementById("sec-top10-movies");
       const secA10 = document.getElementById("sec-top10-anime");
