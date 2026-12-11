@@ -2,6 +2,7 @@
    X Treme HUB - Black & White Monochrome Luxury Theme
    Accents: Gold (#f59e0b) Admin Support | Blue (#3b82f6) Normal Chats
             Green (#22c55e) Unread Dot & Verification Badge
+            Red (#dc2626) Series / Episode / Status Ribbon
    ========================================================================== */
 
 :root {
@@ -28,6 +29,7 @@
   --accent-green-soft: rgba(34, 197, 94, 0.15);
   --accent-green-border: rgba(34, 197, 94, 0.45);
 
+  --accent-red: #dc2626;
   --danger: #ef4444;
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -59,6 +61,12 @@ body {
   font-size: 0.92rem;
   line-height: 1.5;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+main.xth-container {
+  flex: 1 0 auto;
 }
 
 /* Bold Main Headlines vs. Clean Small Details */
@@ -71,8 +79,9 @@ h1,
 
 h2,
 .xth-section-title {
+  font-size: 1.18rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
 }
 
@@ -85,7 +94,7 @@ p,
 .xth-detail-text {
   font-size: 0.82rem;
   color: var(--text-secondary);
-  line-height: 1.48;
+  line-height: 1.5;
 }
 
 a {
@@ -145,7 +154,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgba(5, 5, 5, 0.84);
+  background: rgba(5, 5, 5, 0.86);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -265,7 +274,6 @@ img {
   border-color: var(--accent-blue-border);
 }
 
-/* Green Unread Dot */
 .dot-green {
   width: 9px;
   height: 9px;
@@ -276,7 +284,6 @@ img {
   flex-shrink: 0;
 }
 
-/* Green Verification Badge */
 .badge-verified {
   display: inline-flex;
   align-items: center;
@@ -297,13 +304,14 @@ img {
 }
 
 /* ==========================================================================
-   Layout Container, Hero & Torn-Paper B&W -> Color Ink-Fill Cards
+   Layout Container, Hero & Cards (Year Ribbon + Red Series/EP Ribbon + Hover Title)
    ========================================================================== */
 
 .xth-container {
   max-width: 1380px;
+  width: 100%;
   margin: 0 auto;
-  padding: 28px 24px 80px;
+  padding: 28px 24px 56px;
 }
 
 .xth-hero {
@@ -324,19 +332,12 @@ img {
   margin-bottom: 16px;
 }
 
-.xth-section-title {
-  font-size: 1.18rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-
 .xth-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 18px;
 }
 
-/* Card with Torn-Paper Split & Ink-Fill Reveal on Hover */
 .media-card {
   position: relative;
   background: var(--bg-surface);
@@ -354,13 +355,12 @@ img {
   background: #090909;
 }
 
-/* Base Monochrome Poster (B&W) */
 .media-card-poster {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(100%) contrast(1.1);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+  filter: grayscale(100%) contrast(1.08);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease;
 }
 
 /* Half Ink-Filled Color Layer with Torn-Paper Diagonal Edge */
@@ -383,41 +383,11 @@ img {
     46% 100%,
     0 100%
   );
-  opacity: 0.78;
-  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  opacity: 0.75;
+  transition: clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
   pointer-events: none;
 }
 
-/* Torn Paper Split Seam Line */
-.media-card-poster-wrap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent calc(49% - 2px),
-    rgba(255, 255, 255, 0.85) 50%,
-    transparent calc(51% + 2px)
-  );
-  clip-path: polygon(
-    45% 0,
-    56% 0,
-    47% 14%,
-    56% 28%,
-    45% 44%,
-    55% 60%,
-    44% 76%,
-    52% 90%,
-    46% 100%,
-    40% 100%
-  );
-  opacity: 0.65;
-  transition: opacity 0.35s ease, transform 0.5s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Hover: Full Color Ink Fills Across Entire Card */
 .media-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
@@ -430,23 +400,63 @@ img {
 }
 
 .media-card:hover .media-card-poster-wrap::after {
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 14%,
-    100% 28%,
-    100% 44%,
-    100% 60%,
-    100% 76%,
-    100% 90%,
-    100% 100%,
-    0 100%
-  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   opacity: 1;
 }
 
-.media-card:hover .media-card-poster-wrap::before {
+/* Top-Right Release Year Corner Ribbon */
+.ribbon-year {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  background: var(--accent-gold);
+  color: #050505;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  padding: 4px 12px 4px 16px;
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Red Ribbon with White Text for Series / Episodes / Status */
+.ribbon-series-red {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  z-index: 4;
+  background: var(--accent-red);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 14px 4px 10px;
+  clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45);
+}
+
+/* Hover Overlay Showing Film / Anime Name Smoothly */
+.media-card-hover-title {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  padding: 28px 12px 12px;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 5, 5, 0.94) 72%, #050505 100%);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
   opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  pointer-events: none;
+}
+
+.media-card:hover .media-card-hover-title {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .media-card-body {
@@ -454,7 +464,7 @@ img {
 }
 
 .media-card-title {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 750;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -464,15 +474,96 @@ img {
 
 .media-card-meta {
   margin-top: 4px;
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
   display: flex;
   justify-content: space-between;
   gap: 6px;
-}[cite: 8]
+}
 
 /* ==========================================================================
-   Chat Bars: Golden Admin Support vs. Blue Normal Chats
+   Site Footer (Logo, Description, Support & Terms Tabs, Emails & Socials)
+   ========================================================================== */
+
+.xth-footer {
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 36px 24px 24px;
+  margin-top: 48px;
+}
+
+.xth-footer-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  gap: 28px;
+}
+
+.xth-footer-heading {
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.xth-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.xth-footer-links a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.xth-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.xth-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: var(--transition);
+}
+
+.xth-social-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.xth-footer-bottom {
+  max-width: 1380px;
+  margin: 26px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Chat Bars, Drawers & Modals
    ========================================================================== */
 
 .chat-item {
@@ -525,10 +616,6 @@ img {
   font-weight: 600;
 }
 
-/* ==========================================================================
-   Drawers, Modals & Welcome Popup
-   ========================================================================== */
-
 .xth-drawer {
   position: fixed;
   top: var(--header-height);
@@ -572,6 +659,12 @@ img {
   padding: 24px;
 }
 
+@media (max-width: 960px) {
+  .xth-footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 768px) {
   .xth-navbar {
     padding: 0 14px;
@@ -585,4 +678,8 @@ img {
     grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
     gap: 12px;
   }
-}[cite: 8]
+
+  .xth-footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
