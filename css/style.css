@@ -16,7 +16,6 @@
   --border-subtle: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.24);
 
-  /* Semantic Role & Status Accents */
   --accent-gold: #f59e0b;
   --accent-gold-soft: rgba(245, 158, 11, 0.14);
   --accent-gold-border: rgba(245, 158, 11, 0.45);
@@ -52,29 +51,32 @@ html {
   background-color: var(--bg-pitch);
   color: var(--text-primary);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100vh;
+  width: 100%;
   background: radial-gradient(circle at top center, #141414 0%, var(--bg-pitch) 58%);
   color: var(--text-primary);
   font-size: 0.92rem;
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
 
 main.xth-container {
   flex: 1 0 auto;
+  min-width: 0;
 }
 
-/* Bold Main Headlines vs. Clean Small Details */
 h1,
 .xth-hero-title {
   font-weight: 850;
   letter-spacing: -0.03em;
   line-height: 1.12;
+  overflow-wrap: anywhere;
 }
 
 h2,
@@ -95,6 +97,7 @@ p,
   font-size: 0.82rem;
   color: var(--text-secondary);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 a {
@@ -121,7 +124,6 @@ img {
   max-width: 100%;
 }
 
-/* Custom Monochrome Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -141,22 +143,24 @@ img {
 }
 
 /* ==========================================================================
-   Top Navigation Bar & Custom Logo Slot
+   Top Navigation Bar & Responsive Alignment
    ========================================================================== */
 
 .xth-navbar {
   position: sticky;
   top: 0;
   z-index: 900;
-  height: var(--header-height);
-  padding: 0 24px;
+  min-height: var(--header-height);
+  padding: 8px 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: rgba(5, 5, 5, 0.86);
+  gap: 10px 14px;
+  background: rgba(5, 5, 5, 0.88);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
+  max-width: 100%;
 }
 
 .xth-brand {
@@ -166,7 +170,8 @@ img {
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 1rem;
+  font-size: 0.98rem;
+  flex-shrink: 0;
 }
 
 .xth-brand-mark,
@@ -191,7 +196,7 @@ img {
 .xth-brand-logo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .xth-nav-links {
@@ -199,10 +204,11 @@ img {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .xth-nav-link {
-  padding: 7px 13px;
+  padding: 7px 12px;
   border-radius: var(--radius-pill);
   font-size: 0.82rem;
   font-weight: 600;
@@ -210,6 +216,7 @@ img {
   border: 1px solid transparent;
   transition: var(--transition);
   position: relative;
+  white-space: nowrap;
 }
 
 .xth-nav-link:hover,
@@ -222,7 +229,9 @@ img {
 .xth-nav-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 /* ==========================================================================
@@ -240,6 +249,7 @@ img {
   font-weight: 700;
   transition: var(--transition);
   border: 1px solid var(--border-subtle);
+  white-space: nowrap;
 }
 
 .btn-primary {
@@ -304,14 +314,14 @@ img {
 }
 
 /* ==========================================================================
-   Layout Container, Hero & Cards (Year Ribbon + Red Series/EP Ribbon + Hover Title)
+   Layout Container, Hero & Cards
    ========================================================================== */
 
 .xth-container {
   max-width: 1380px;
   width: 100%;
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  padding: 24px 20px 52px;
 }
 
 .xth-hero {
@@ -320,22 +330,25 @@ img {
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   overflow: hidden;
-  padding: 40px;
-  margin-bottom: 36px;
+  padding: 36px;
+  margin-bottom: 34px;
+  max-width: 100%;
 }
 
 .xth-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
 }
 
 .xth-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
   gap: 18px;
+  min-width: 0;
 }
 
 .media-card {
@@ -344,6 +357,7 @@ img {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   overflow: hidden;
+  min-width: 0;
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -363,7 +377,6 @@ img {
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease;
 }
 
-/* Half Ink-Filled Color Layer with Torn-Paper Diagonal Edge */
 .media-card-poster-wrap::after {
   content: "";
   position: absolute;
@@ -404,7 +417,6 @@ img {
   opacity: 1;
 }
 
-/* Top-Right Release Year Corner Ribbon */
 .ribbon-year {
   position: absolute;
   top: 0;
@@ -420,7 +432,6 @@ img {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
-/* Red Ribbon with White Text for Series / Episodes / Status */
 .ribbon-series-red {
   position: absolute;
   top: 30px;
@@ -437,7 +448,6 @@ img {
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45);
 }
 
-/* Hover Overlay Showing Film / Anime Name Smoothly */
 .media-card-hover-title {
   position: absolute;
   inset: auto 0 0 0;
@@ -482,23 +492,41 @@ img {
 }
 
 /* ==========================================================================
-   Site Footer (Logo, Description, Support & Terms Tabs, Emails & Socials)
+   Site Footer, Normal Logo Sizing & 3D Social Color-Fuel Icons
    ========================================================================== */
 
 .xth-footer {
   flex-shrink: 0;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
-  padding: 36px 24px 24px;
+  padding: 36px 20px 24px;
   margin-top: 48px;
+  width: 100%;
 }
 
 .xth-footer-inner {
   max-width: 1380px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 28px;
+}
+
+.xth-footer-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  max-width: 48px;
+  flex-shrink: 0;
+}
+
+.xth-footer-logo-img {
+  max-height: 40px;
+  max-width: 48px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .xth-footer-heading {
@@ -526,26 +554,73 @@ img {
 .xth-social-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-top: 10px;
+  perspective: 600px;
 }
 
-.xth-social-pill {
+.xth-social-3d {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-elevated);
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1b1b1b, #0e0e0e);
   border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
   font-size: 0.76rem;
-  font-weight: 700;
-  transition: var(--transition);
+  font-weight: 750;
+  box-shadow: 0 5px 0 #040404, 0 8px 16px rgba(0, 0, 0, 0.55);
+  transform: translateY(0) rotateX(0deg);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
 }
 
-.xth-social-pill:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-hover);
+.xth-social-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.xth-social-3d:hover {
+  transform: translateY(-4px) rotateX(8deg);
+}
+
+.xth-social-3d:hover .xth-social-badge {
+  transform: scale(1.12);
+}
+
+/* Fuel with each platform's own brand color on hover */
+.xth-social-3d--yt:hover {
+  background: linear-gradient(145deg, #ff0033, #99001f);
+  border-color: #ff4d6d;
+  color: #ffffff;
+  box-shadow: 0 6px 0 #5c0012, 0 0 22px rgba(255, 0, 51, 0.72);
+}
+
+.xth-social-3d--tg:hover {
+  background: linear-gradient(145deg, #29b6f6, #0277bd);
+  border-color: #67daff;
+  color: #ffffff;
+  box-shadow: 0 6px 0 #01436b, 0 0 22px rgba(41, 182, 246, 0.72);
+}
+
+.xth-social-3d--dc:hover {
+  background: linear-gradient(145deg, #5865f2, #3b45b8);
+  border-color: #8ea1ff;
+  color: #ffffff;
+  box-shadow: 0 6px 0 #21276b, 0 0 22px rgba(88, 101, 242, 0.72);
+}
+
+.xth-social-3d--ig:hover {
+  background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+  border-color: #ff85a1;
+  color: #ffffff;
+  box-shadow: 0 6px 0 #591438, 0 0 22px rgba(221, 42, 123, 0.72);
 }
 
 .xth-footer-bottom {
@@ -661,25 +736,31 @@ img {
 
 @media (max-width: 960px) {
   .xth-footer-inner {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
   .xth-navbar {
-    padding: 0 14px;
+    padding: 8px 12px;
+  }
+
+  .xth-nav-link,
+  .btn {
+    padding: 7px 11px;
+    font-size: 0.78rem;
   }
 
   .xth-hero {
-    padding: 24px;
+    padding: 20px;
   }
 
   .xth-grid {
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 12px;
   }
 
   .xth-footer-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
