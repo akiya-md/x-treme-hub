@@ -34,7 +34,7 @@
   --radius-lg: 18px;
   --radius-pill: 999px;
   --header-height: 68px;
-  --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -56,8 +56,36 @@ body {
   min-height: 100vh;
   background: radial-gradient(circle at top center, #141414 0%, var(--bg-pitch) 58%);
   color: var(--text-primary);
-  line-height: 1.55;
+  font-size: 0.92rem;
+  line-height: 1.5;
   overflow-x: hidden;
+}
+
+/* Bold Main Headlines vs. Clean Small Details */
+h1,
+.xth-hero-title {
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+h2,
+.xth-section-title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h3 {
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+p,
+.xth-detail-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
 }
 
 a {
@@ -104,7 +132,7 @@ img {
 }
 
 /* ==========================================================================
-   Top Navigation Bar
+   Top Navigation Bar & Custom Logo Slot
    ========================================================================== */
 
 .xth-navbar {
@@ -117,7 +145,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgba(5, 5, 5, 0.82);
+  background: rgba(5, 5, 5, 0.84);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -126,23 +154,35 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 1.05rem;
+  font-size: 1rem;
+}
+
+.xth-brand-mark,
+.xth-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .xth-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
   background: var(--text-primary);
   color: var(--bg-pitch);
   display: grid;
   place-items: center;
   font-weight: 900;
   font-size: 0.95rem;
+}
+
+.xth-brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .xth-nav-links {
@@ -155,7 +195,8 @@ img {
 .xth-nav-link {
   padding: 7px 13px;
   border-radius: var(--radius-pill);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--text-secondary);
   border: 1px solid transparent;
   transition: var(--transition);
@@ -186,8 +227,8 @@ img {
   gap: 8px;
   padding: 9px 16px;
   border-radius: var(--radius-pill);
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   transition: var(--transition);
   border: 1px solid var(--border-subtle);
 }
@@ -224,7 +265,7 @@ img {
   border-color: var(--accent-blue-border);
 }
 
-/* Green Unread Dot (used on chat tabs, drawers, and active threads) */
+/* Green Unread Dot */
 .dot-green {
   width: 9px;
   height: 9px;
@@ -235,14 +276,14 @@ img {
   flex-shrink: 0;
 }
 
-/* Green Verification Badge (used in Global Chat, Private Chat, and Account Details) */
+/* Green Verification Badge */
 .badge-verified {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   background: var(--accent-green-soft);
   color: var(--accent-green);
@@ -256,7 +297,7 @@ img {
 }
 
 /* ==========================================================================
-   Layout Container, Hero & Cards (B&W Default -> Full Color on Hover)
+   Layout Container, Hero & Torn-Paper B&W -> Color Ink-Fill Cards
    ========================================================================== */
 
 .xth-container {
@@ -284,9 +325,9 @@ img {
 }
 
 .xth-section-title {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 
 .xth-grid {
@@ -295,39 +336,127 @@ img {
   gap: 18px;
 }
 
+/* Card with Torn-Paper Split & Ink-Fill Reveal on Hover */
 .media-card {
+  position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: var(--transition);
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
+.media-card-poster-wrap {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: #090909;
+}
+
+/* Base Monochrome Poster (B&W) */
+.media-card-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+
+/* Half Ink-Filled Color Layer with Torn-Paper Diagonal Edge */
+.media-card-poster-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--poster-url);
+  background-size: cover;
+  background-position: center;
+  clip-path: polygon(
+    0 0,
+    54% 0,
+    47% 14%,
+    56% 28%,
+    45% 44%,
+    55% 60%,
+    44% 76%,
+    52% 90%,
+    46% 100%,
+    0 100%
+  );
+  opacity: 0.78;
+  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  pointer-events: none;
+}
+
+/* Torn Paper Split Seam Line */
+.media-card-poster-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent calc(49% - 2px),
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent calc(51% + 2px)
+  );
+  clip-path: polygon(
+    45% 0,
+    56% 0,
+    47% 14%,
+    56% 28%,
+    45% 44%,
+    55% 60%,
+    44% 76%,
+    52% 90%,
+    46% 100%,
+    40% 100%
+  );
+  opacity: 0.65;
+  transition: opacity 0.35s ease, transform 0.5s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Hover: Full Color Ink Fills Across Entire Card */
 .media-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
-}
-
-.media-card-poster {
-  aspect-ratio: 2 / 3;
-  width: 100%;
-  object-fit: cover;
-  filter: grayscale(100%) contrast(1.08);
-  transition: filter 0.35s ease, transform 0.35s ease;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
 }
 
 .media-card:hover .media-card-poster {
-  filter: grayscale(0%) contrast(1);
-  transform: scale(1.03);
+  filter: grayscale(0%) contrast(1.03);
+  transform: scale(1.04);
+}
+
+.media-card:hover .media-card-poster-wrap::after {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 14%,
+    100% 28%,
+    100% 44%,
+    100% 60%,
+    100% 76%,
+    100% 90%,
+    100% 100%,
+    0 100%
+  );
+  opacity: 1;
+}
+
+.media-card:hover .media-card-poster-wrap::before {
+  opacity: 0;
 }
 
 .media-card-body {
-  padding: 12px;
+  padding: 11px 12px;
 }
 
 .media-card-title {
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -335,11 +464,12 @@ img {
 
 .media-card-meta {
   margin-top: 4px;
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   color: var(--text-secondary);
   display: flex;
   justify-content: space-between;
-}
+  gap: 6px;
+}[cite: 8]
 
 /* ==========================================================================
    Chat Bars: Golden Admin Support vs. Blue Normal Chats
@@ -375,6 +505,7 @@ img {
   border: 1px solid var(--border-subtle);
   max-width: 85%;
   word-break: break-word;
+  font-size: 0.84rem;
 }
 
 .msg-bubble--blue {
@@ -454,4 +585,4 @@ img {
     grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
     gap: 12px;
   }
-}
+}[cite: 8]
