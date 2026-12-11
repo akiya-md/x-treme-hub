@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Anime Sub-Catalog</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .xth-filter-panel {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, minmax(140px, 1fr));
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .xth-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+    }
+
+    .xth-control:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .xth-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .xth-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .xth-chip.active,
+    .xth-chip:hover {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    @media (max-width: 840px) {
+      .xth-filter-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <div class="xth-section-header">
+      <div>
+        <h1 style="font-size:1.6rem;font-weight:800;" data-i18n="navAnime">Anime</h1>
+        <p style="font-size:0.86rem;color:var(--text-secondary);">Filter anime by category, release year, series format, or Sub/Dub.</p>
+      </div>
+      <div style="font-size:0.84rem;color:var(--text-secondary);">
+        Showing <strong id="anime-result-count" style="color:var(--text-primary);">0</strong> titles
+      </div>
+    </div>
+
+    <!-- Live Search + Category + Year + Sub/Dub Filters -->
+    <section class="xth-filter-panel" aria-label="Anime Filters">
+      <input
+        type="search"
+        id="anime-search-input"
+        class="xth-control"
+        data-i18n-placeholder="searchPlaceholder"
+        placeholder="Search anime, genres, or years..."
+      />
+
+      <select id="anime-category-select" class="xth-control">
+        <option value="all" data-i18n="allCategories">All Categories</option>
+        <option value="Action">Action</option>
+        <option value="Sci-Fi">Sci-Fi</option>
+        <option value="Fantasy">Fantasy</option>
+        <option value="Mystery">Mystery</option>
+        <option value="Shounen">Shounen</option>
+        <option value="Supernatural">Supernatural</option>
+        <option value="Drama">Drama</option>
+        <option value="Adventure">Adventure</option>
+      </select>
+
+      <select id="anime-year-select" class="xth-control">
+        <option value="all" data-i18n="allYears">All Years</option>
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+      </select>
+
+      <select id="anime-audio-select" class="xth-control">
+        <option value="all">Sub & Dub</option>
+        <option value="SUB">SUB Only</option>
+        <option value="DUB">DUB Available</option>
+      </select>
+    </section>
+
+    <!-- Sub-Catalog Format Chips -->
+    <div class="xth-pill-row" id="anime-format-chips">
+      <button type="button" class="xth-chip active" data-format="all">All Anime</button>
+      <button type="button" class="xth-chip" data-format="series" data-i18n="animeSeries">Anime TV Series</button>
+      <button type="button" class="xth-chip" data-format="movie">Anime Movies</button>
+      <button type="button" class="xth-chip" data-format="airing">Airing</button>
+      <button type="button" class="xth-chip" data-format="completed">Completed</button>
+    </div>
+
+    <!-- Filtered Anime Grid -->
+    <section id="anime-catalog-grid" class="xth-grid"></section>
+  </main>
+
+  <script type="module">
+    import { mountShell } from "./js/shell.js";
+
+    mountShell("anime.html");
+
+    const ANIME_CATALOG = [
+      { id: "a1", title: "Blade of Ash", year: 2026, category: "Action", format: "series", status: "airing", audio: "DUB", episodes: "24 Eps", rating: "9.1", poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80" },
+      { id: "a2", title: "Tokyo Static 09", year: 2025, category: "Sci-Fi", format: "series", status: "completed", audio: "SUB", episodes: "12 Eps", rating: "8.8", poster: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=500&q=80" },
+      { id: "a3", title: "Lantern & Crow", year: 2025, category: "Fantasy", format: "movie", status: "completed", audio: "DUB", episodes: "Movie", rating: "8.6", poster: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=500&q=80" },
+      { id: "a4", title: "Kurogane Notes", year: 2024, category: "Mystery", format: "series", status: "completed", audio: "SUB", episodes: "13 Eps", rating: "8.5", poster: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500&q=80" },
+      { id: "a5", title: "Silver Ronin", year: 2026, category: "Adventure", format: "series", status: "airing", audio: "DUB", episodes: "16 Eps", rating: "8.9", poster: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500&q=80" },
+      { id: "as1", title: "Chronicle of Iron", year: 2025, category: "Shounen", format: "series", status: "completed", audio: "DUB", episodes: "48 Eps", rating: "9.0", poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80" },
+      { id: "as2", title: "Neon Shrine Chronicles", year: 2026, category: "Supernatural", format: "series", status: "airing", audio: "SUB", episodes: "12 Eps", rating: "8.7", poster: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=500&q=80" },
+      { id: "as3", title: "Starlight Academy", year: 2024, category: "Drama", format: "movie", status: "completed", audio: "DUB", episodes: "Movie", rating: "8.3", poster: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=500&q=80" },
+      { id: "as4", title: "Noir Requiem Zero", year: 2023, category: "Thriller", format: "movie", status: "completed", audio: "SUB", episodes: "Movie", rating: "8.8", poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let activeFormat = params.get("format") || "all";
+
+    const searchInput = document.getElementById("anime-search-input");
+    const categorySelect = document.getElementById("anime-category-select");
+    const yearSelect = document.getElementById("anime-year-select");
+    const audioSelect = document.getElementById("anime-audio-select");
+    const gridEl = document.getElementById("anime-catalog-grid");
+    const countEl = document.getElementById("anime-result-count");
+
+    function syncActiveChip() {
+      document.querySelectorAll("#anime-format-chips .xth-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.getAttribute("data-format") === activeFormat);
+      });
+    }
+
+    function renderAnimeCatalog() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categorySelect.value;
+      const yr = yearSelect.value;
+      const aud = audioSelect.value;
+
+      const filtered = ANIME_CATALOG.filter((item) => {
+        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || String(item.year).includes(q);
+        const matchCat = cat === "all" || item.category === cat;
+        const matchYear = yr === "all" || String(item.year) === yr;
+        const matchAudio = aud === "all" || item.audio === aud;
+        const matchFormat =
+          activeFormat === "all" ||
+          item.format === activeFormat ||
+          item.status === activeFormat;
+        return matchQuery && matchCat && matchYear && matchAudio && matchFormat;
+      });
+
+      countEl.textContent = String(filtered.length);
+      gridEl.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (item) => `
+              <a href="watch.html?type=anime&id=${encodeURIComponent(item.id)}" class="media-card">
+                <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
+                <div class="media-card-body">
+                  <div class="media-card-title">${item.title}</div>
+                  <div class="media-card-meta">
+                    <span>${item.category} • ${item.year}</span>
+                    <span>${item.audio} • ★ ${item.rating}</span>
+                  </div>
+                </div>
+              </a>
+            `
+            )
+            .join("")
+        : `<p style="color:var(--text-secondary);">No anime matched the selected filters.</p>`;
+    }
+
+    document.querySelectorAll("#anime-format-chips .xth-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeFormat = chip.getAttribute("data-format") || "all";
+        syncActiveChip();
+        renderAnimeCatalog();
+      });
+    });
+
+    [searchInput, categorySelect, yearSelect, audioSelect].forEach((el) => {
+      el?.addEventListener("input", renderAnimeCatalog);
+      el?.addEventListener("change", renderAnimeCatalog);
+    });
+
+    syncActiveChip();
+    renderAnimeCatalog();
+  </script>
+</body>
+</html>

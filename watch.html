@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Watch</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .watch-player-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .watch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .watch-server-group,
+    .watch-action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .server-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    .watch-details-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 28px;
+    }
+
+    .watch-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mirror-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .watch-details-grid {
+        grid-template-columns: 1fr;
+      }
+      .watch-poster {
+        max-width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <section class="watch-player-frame" id="player-stage">
+      <div id="player-container" style="width:100%;height:100%;display:grid;place-items:center;background:#000;">
+        <div style="text-align:center;padding:24px;">
+          <div id="player-badge" style="font-size:0.76rem;letter-spacing:0.12em;color:var(--text-secondary);margin-bottom:8px;">
+            READY TO STREAM • GUEST ACCESS ENABLED
+          </div>
+          <h2 id="player-now-playing" style="font-size:1.35rem;font-weight:800;margin-bottom:10px;">Loading Details...</h2>
+          <p id="player-stream-status" style="font-size:0.84rem;color:var(--text-secondary);max-width:480px;margin:0 auto;">
+            Choose a quality mirror (480p / 720p / 1080p) below to resolve and open the stream or download link.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="watch-toolbar">
+      <div class="watch-server-group">
+        <span style="font-size:0.8rem;color:var(--text-secondary);font-weight:600;">Mirrors:</span>
+        <button type="button" class="btn btn-ghost server-btn active" data-quality="480p">480p</button>
+        <button type="button" class="btn btn-ghost server-btn" data-quality="720p">720p</button>
+        <button type="button" class="btn btn-ghost server-btn" data-quality="1080p">1080p</button>
+      </div>
+
+      <div class="watch-action-group">
+        <button type="button" id="open-mirrors-btn" class="btn btn-primary" data-i18n="downloadQuality">
+          Quality & Mirrors (480p / 720p / 1080p)
+        </button>
+      </div>
+    </section>
+
+    <section class="watch-details-grid">
+      <img id="detail-poster" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" alt="Poster" class="watch-poster" />
+      <div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;">
+          <span id="detail-type-pill" class="badge-verified">MEDIA</span>
+          <span id="detail-meta" style="font-size:0.84rem;color:var(--text-secondary);"></span>
+        </div>
+        <h1 id="detail-title" style="font-size:1.75rem;font-weight:800;margin-bottom:10px;">Loading...</h1>
+        <p id="detail-synopsis" style="font-size:0.92rem;color:var(--text-secondary);max-width:760px;"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 480p / 720p / 1080p Mirrors Modal -->
+  <div id="mirrors-modal" class="xth-modal-backdrop">
+    <div class="xth-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1.08rem;" data-i18n="downloadQuality">Quality & Mirrors (480p / 720p / 1080p)</h3>
+        <button type="button" id="close-mirrors-modal" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">
+        Clicking "Resolve Link" calls the download endpoint for that mirror only (saves tokens).
+      </p>
+      <div id="mirrors-list"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { mountShell } from "./js/shell.js";
+    import {
+      fetchMovieOrTvDetails,
+      fetchAnimeDetails,
+      resolveDownloadMirror,
+      fetchAnimeEpisodeStream
+    } from "./js/media-api.js";
+
+    mountShell("watch.html");
+
+    const params = new URLSearchParams(window.location.search);
+    const mediaType = params.get("type") || "movie";
+    const targetUrl =
+      params.get("url") ||
+      "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/";
+
+    let loadedMirrors = [];
+    let currentSource = params.get("source") || "";
+
+    async function initWatchPage() {
+      try {
+        if (mediaType === "anime") {
+          const info = await fetchAnimeDetails(targetUrl);
+          currentSource = "animeheaven";
+          document.getElementById("detail-title").textContent = info.title;
+          document.getElementById("player-now-playing").textContent = info.title;
+          document.getElementById("detail-poster").src = info.poster;
+          document.getElementById("detail-synopsis").textContent = info.synopsis;
+          document.getElementById("detail-type-pill").textContent = "ANIME";
+          document.getElementById("detail-meta").textContent = `Episodes: ${info.totalEpisodes}`;
+          loadedMirrors = [
+            { quality: "480p Episode 1", size: "Anime DL", format: "MP4", ep: 1 },
+            { quality: "720p Episode 1", size: "Anime DL", format: "MP4", ep: 1 },
+            { quality: "1080p Episode 1", size: "Anime DL", format: "MP4", ep: 1 }
+          ];
+        } else {
+          const details = await fetchMovieOrTvDetails(targetUrl);
+          currentSource = details.source;
+          document.getElementById("detail-title").textContent = details.title;
+          document.getElementById("player-now-playing").textContent = details.title;
+          document.getElementById("detail-poster").src = details.poster;
+          document.getElementById("detail-synopsis").textContent = details.synopsis;
+          document.getElementById("detail-type-pill").textContent = details.source.toUpperCase();
+          document.getElementById("detail-meta").textContent = `${details.category} • ${details.year} • ★ ${details.rating}`;
+          loadedMirrors = details.mirrors;
+        }
+      } catch (err) {
+        document.getElementById("detail-title").textContent = "Stream Info Unavailable";
+        document.getElementById("detail-synopsis").textContent = err.message;
+      }
+    }
+
+    const mirrorsModal = document.getElementById("mirrors-modal");
+    const mirrorsList = document.getElementById("mirrors-list");
+
+    function openMirrorsModal() {
+      mirrorsList.innerHTML = loadedMirrors
+        .map(
+          (m, index) => `
+          <div class="mirror-row">
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">${m.quality}</div>
+              <div style="font-size:0.76rem;color:var(--text-secondary);">${m.format} • ${m.size}</div>
+            </div>
+            <button type="button" class="btn btn-primary resolve-mirror-btn" data-idx="${index}" style="padding:7px 14px;font-size:0.8rem;">
+              Resolve Link
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      mirrorsList.querySelectorAll(".resolve-mirror-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          const mirror = loadedMirrors[idx];
+          btn.textContent = "Resolving...";
+          try {
+            const finalUrl =
+              mediaType === "anime"
+                ? await fetchAnimeEpisodeStream(targetUrl, mirror.ep || 1)
+                : await resolveDownloadMirror(mirror.dlPageUrl || targetUrl, currentSource);
+
+            if (finalUrl) {
+              document.getElementById("player-stream-status").textContent = `Resolved link ready: ${finalUrl}`;
+              window.open(finalUrl, "_blank", "noopener,noreferrer");
+            }
+          } catch (err) {
+            alert(`Could not resolve mirror: ${err.message}`);
+          } finally {
+            btn.textContent = "Resolve Link";
+          }
+        });
+      });
+
+      mirrorsModal.classList.add("open");
+    }
+
+    document.getElementById("open-mirrors-btn")?.addEventListener("click", openMirrorsModal);
+    document.getElementById("close-mirrors-modal")?.addEventListener("click", () => {
+      mirrorsModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".server-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".server-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        openMirrorsModal();
+      });
+    });
+
+    initWatchPage();
+  </script>
+</body>
+</html>

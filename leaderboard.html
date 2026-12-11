@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Top Global 100 Users</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .lb-table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .lb-table th,
+    .lb-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lb-table th {
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--bg-elevated);
+    }
+
+    .rank-1 td:first-child {
+      color: var(--accent-gold);
+      font-weight: 800;
+    }
+
+    .rank-2 td:first-child {
+      color: #e4e4e7;
+      font-weight: 800;
+    }
+
+    .rank-3 td:first-child {
+      color: #d97706;
+      font-weight: 800;
+    }
+
+    .lb-user-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <div class="xth-section-header">
+      <div>
+        <h1 style="font-size:1.6rem;font-weight:800;" data-i18n="navLeaderboard">Top 100</h1>
+        <p style="font-size:0.86rem;color:var(--text-secondary);">
+          Top Global 100 X Treme HUB members ranked by XP across watching, playlists, likes, and community activity.
+        </p>
+      </div>
+    </div>
+
+    <div class="lb-table-wrap">
+      <table class="lb-table" aria-label="Top Global 100 Users Leaderboard">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Member</th>
+            <th>Level</th>
+            <th>XP Points</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-100-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script type="module">
+    import { XTH_CONFIG } from "./js/config.js";
+    import { mountShell } from "./js/shell.js";
+
+    mountShell("leaderboard.html");
+
+    // Builds a full 100-user leaderboard (Replace with live Firestore top-100 query in production)
+    const sampleNames = [
+      "Kenji Sato", "Elena Rostova", "Kusal Perera", "Min-Jun Park", "Zara Al-Mansoor",
+      "Kavindu Fernando", "Haruka Mori", "Devon Brooks", "Ananya Iyer", "Lucas Meyer",
+      "Sora Takahashi", "Tariq Hassan", "Ji-Woo Choi", "Nimal Silva", "Chloe Laurent"
+    ];
+
+    const top100 = Array.from({ length: 100 }, (_, idx) => {
+      const rank = idx + 1;
+      const baseName = sampleNames[idx % sampleNames.length];
+      const name = idx < sampleNames.length ? baseName : `${baseName} #${rank}`;
+      const xp = Math.max(250, 9850 - idx * 88);
+      const level = Math.max(1, Math.floor(xp / 250));
+      return {
+        rank,
+        name,
+        handle: `@member_${rank}`,
+        photoURL: `https://api.dicebear.com/9.x/avataaars/svg?seed=XTH_Rank_${rank}`,
+        isVerified: rank <= 10 || rank % 11 === 0,
+        level,
+        xp
+      };
+    });
+
+    const tbody = document.getElementById("leaderboard-100-body");
+    tbody.innerHTML = top100
+      .map((u) => {
+        const rankClass = u.rank === 1 ? "rank-1" : u.rank === 2 ? "rank-2" : u.rank === 3 ? "rank-3" : "";
+        const crown = u.rank === 1 ? " 👑" : "";
+        return `
+          <tr class="${rankClass}">
+            <td>#${u.rank}${crown}</td>
+            <td>
+              <div class="lb-user-cell">
+                <img src="${u.photoURL || XTH_CONFIG.brand.defaultAvatarFallback}" alt="${u.name}" class="lb-avatar" loading="lazy" />
+                <div>
+                  <div style="font-weight:700;">
+                    ${u.name}
+                    ${u.isVerified ? '<span class="badge-verified">Verified</span>' : ""}
+                  </div>
+                  <div style="font-size:0.74rem;color:var(--text-muted);">${u.handle}</div>
+                </div>
+              </div>
+            </td>
+            <td>Lv. ${u.level}</td>
+            <td style="font-weight:700;">${u.xp.toLocaleString()} XP</td>
+          </tr>
+        `;
+      })
+      .join("");
+  </script>
+</body>
+</html>

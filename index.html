@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Monochrome Cinema, Anime & Community</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .xth-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .xth-mode-switch {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .xth-mode-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .xth-mode-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+    }
+
+    .xth-search-wrap {
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
+
+    .xth-search-input {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+    }
+
+    .xth-search-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .xth-slider {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(175px, 195px);
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .xth-section-block {
+      margin-bottom: 34px;
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <!-- Mode Switcher (Anime / Movies) + Live Search -->
+    <section class="xth-mode-bar" aria-label="Mode Switcher and Live Search">
+      <div class="xth-mode-switch" role="tablist">
+        <button type="button" id="mode-all-btn" class="xth-mode-btn active" data-mode="all">All</button>
+        <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime" data-i18n="switchToAnime">Anime Mode</button>
+        <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies" data-i18n="switchToMovies">Movies Mode</button>
+      </div>
+
+      <div class="xth-search-wrap">
+        <input
+          type="search"
+          id="xth-home-search"
+          class="xth-search-input"
+          data-i18n-placeholder="searchPlaceholder"
+          placeholder="Search anime, movies, genres, or years..."
+        />
+      </div>
+    </section>
+
+    <!-- Hero Spotlight Banner -->
+    <section class="xth-hero" id="xth-hero-spotlight">
+      <div style="max-width:640px;">
+        <div id="hero-tag" style="font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:8px;">
+          FEATURED MONOCHROME SPOTLIGHT
+        </div>
+        <h1 id="hero-title" style="font-size:clamp(1.7rem,4vw,2.7rem);font-weight:800;line-height:1.15;margin-bottom:12px;">
+          X Treme HUB — Cinema & Anime
+        </h1>
+        <p id="hero-desc" style="font-size:0.94rem;color:var(--text-secondary);margin-bottom:20px;">
+          Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <a id="hero-watch-link" href="watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
+          <a href="movies.html" class="btn btn-ghost" data-i18n="navMovies">Movies</a>
+          <a href="anime.html" class="btn btn-ghost" data-i18n="navAnime">Anime</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live API Search Results Section -->
+    <section id="xth-search-results-section" class="xth-section-block" style="display:none;">
+      <div class="xth-section-header">
+        <h2 class="xth-section-title">
+          Live Search Results (<span id="xth-search-count">0</span>)
+          <span id="xth-search-source-badge" style="font-size:0.76rem;color:var(--accent-gold);margin-left:8px;"></span>
+        </h2>
+      </div>
+      <div id="xth-search-grid" class="xth-grid"></div>
+    </section>
+
+    <!-- Slider 1: Trending Movies -->
+    <section id="sec-trending-movies" class="xth-section-block">
+      <div class="xth-section-header">
+        <h2 class="xth-section-title" data-i18n="trendingMovies">Trending Movies</h2>
+        <a href="movies.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">View All</a>
+      </div>
+      <div id="slider-trending-movies" class="xth-slider"></div>
+    </section>
+
+    <!-- Slider 2: Trending Anime -->
+    <section id="sec-trending-anime" class="xth-section-block">
+      <div class="xth-section-header">
+        <h2 class="xth-section-title" data-i18n="trendingAnime">Trending Anime</h2>
+        <a href="anime.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">View All</a>
+      </div>
+      <div id="slider-trending-anime" class="xth-slider"></div>
+    </section>
+
+    <!-- Slider 3: Anime TV Series -->
+    <section id="sec-anime-series" class="xth-section-block">
+      <div class="xth-section-header">
+        <h2 class="xth-section-title" data-i18n="animeSeries">Anime TV Series</h2>
+        <a href="anime.html?format=series" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">View All</a>
+      </div>
+      <div id="slider-anime-series" class="xth-slider"></div>
+    </section>
+
+    <!-- Slider 4: Movie Series -->
+    <section id="sec-movie-series" class="xth-section-block">
+      <div class="xth-section-header">
+        <h2 class="xth-section-title" data-i18n="movieSeries">Movie Series</h2>
+        <a href="movies.html?format=series" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">View All</a>
+      </div>
+      <div id="slider-movie-series" class="xth-slider"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { mountShell } from "./js/shell.js";
+    import { searchMoviesSequential, searchAnime } from "./js/media-api.js";
+
+    mountShell("index.html");
+
+    const STARTER_CATALOG = [
+      { type: "movie", kind: "trending", title: "Spider-Man: Brand New Day (2026)", year: 2026, category: "Sinhala Sub", rating: "8.8", source: "cinesubz", targetUrl: "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/", poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" },
+      { type: "movie", kind: "trending", title: "Spider-Man (2002)", year: 2002, category: "Sinhala Sub", rating: "8.5", source: "sinhalasub", targetUrl: "https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/", poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80" },
+      { type: "movie", kind: "trending", title: "Microstar (2026)", year: 2026, category: "Sci-Fi", rating: "8.4", source: "cinevibes", targetUrl: "https://cinevibes.lk/movie/microstar-2026", poster: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80" },
+      { type: "anime", kind: "trending", title: "AnimeHeaven Featured Pick", year: 2026, category: "Action", rating: "9.0", source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80" },
+      { type: "anime", kind: "series", title: "Shounen & Action Anime Series", year: 2025, category: "TV Series", rating: "8.9", source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=500&q=80" },
+      { type: "movie", kind: "series", title: "Game of Thrones (TV Show)", year: 2011, category: "TV Series", rating: "9.2", source: "cinesubz", targetUrl: "https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/", poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=80" },
+      { type: "movie", kind: "series", title: "The Legend of Korra (2012)", year: 2012, category: "TV Series", rating: "8.7", source: "cinevibes", targetUrl: "https://cinevibes.lk/tv-show/the-legend-of-korra-2012", poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" }
+    ];
+
+    function buildWatchUrl(item) {
+      const u = new URL("watch.html", window.location.href);
+      u.searchParams.set("type", item.type || "movie");
+      if (item.targetUrl) u.searchParams.set("url", item.targetUrl);
+      if (item.source) u.searchParams.set("source", item.source);
+      return `${u.pathname}${u.search}`;
+    }
+
+    function renderCard(item) {
+      return `
+        <a href="${buildWatchUrl(item)}" class="media-card">
+          <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
+          <div class="media-card-body">
+            <div class="media-card-title">${item.title}</div>
+            <div class="media-card-meta">
+              <span>${item.category} • ${item.year}</span>
+              <span>★ ${item.rating}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderSliders(mode = "all") {
+      document.getElementById("slider-trending-movies").innerHTML =
+        STARTER_CATALOG.filter((i) => i.type === "movie").map(renderCard).join("");
+      document.getElementById("slider-trending-anime").innerHTML =
+        STARTER_CATALOG.filter((i) => i.type === "anime").map(renderCard).join("");
+      document.getElementById("slider-anime-series").innerHTML =
+        STARTER_CATALOG.filter((i) => i.type === "anime").map(renderCard).join("");
+      document.getElementById("slider-movie-series").innerHTML =
+        STARTER_CATALOG.filter((i) => i.category === "TV Series" || i.type === "movie").map(renderCard).join("");
+
+      const secTM = document.getElementById("sec-trending-movies");
+      const secTA = document.getElementById("sec-trending-anime");
+      const secAS = document.getElementById("sec-anime-series");
+      const secMS = document.getElementById("sec-movie-series");
+
+      if (mode === "anime") {
+        secTM.style.display = "none";
+        secMS.style.display = "none";
+        secTA.style.display = "block";
+        secAS.style.display = "block";
+      } else if (mode === "movies") {
+        secTA.style.display = "none";
+        secAS.style.display = "none";
+        secTM.style.display = "block";
+        secMS.style.display = "block";
+      } else {
+        secTM.style.display = "block";
+        secTA.style.display = "block";
+        secAS.style.display = "block";
+        secMS.style.display = "block";
+      }
+    }
+
+    let currentMode = "all";
+    renderSliders(currentMode);
+
+    document.querySelectorAll(".xth-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".xth-mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.getAttribute("data-mode") || "all";
+        renderSliders(currentMode);
+      });
+    });
+
+    // Debounced Live API Search (Calls sequential provider only after user pauses typing)
+    const searchInput = document.getElementById("xth-home-search");
+    const searchSection = document.getElementById("xth-search-results-section");
+    const searchGrid = document.getElementById("xth-search-grid");
+    const searchCount = document.getElementById("xth-search-count");
+    const sourceBadge = document.getElementById("xth-search-source-badge");
+
+    let searchTimer = null;
+
+    searchInput?.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      const q = searchInput.value.trim();
+
+      if (q.length < 2) {
+        searchSection.style.display = "none";
+        return;
+      }
+
+      searchTimer = setTimeout(async () => {
+        searchSection.style.display = "block";
+        sourceBadge.textContent = "Searching...";
+        searchGrid.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Fetching live results...</p>`;
+
+        try {
+          let results = [];
+          if (currentMode === "anime") {
+            results = await searchAnime(q);
+            sourceBadge.textContent = "via Anime Proxy";
+          } else if (currentMode === "movies") {
+            results = await searchMoviesSequential(q);
+            sourceBadge.textContent = results[0]?.source ? `via ${results[0].source.toUpperCase()}` : "via Movie Proxy";
+          } else {
+            const movieHits = await searchMoviesSequential(q);
+            const animeHits = movieHits.length ? [] : await searchAnime(q);
+            results = [...movieHits, ...animeHits];
+            sourceBadge.textContent = results[0]?.source ? `via ${results[0].source.toUpperCase()}` : "";
+          }
+
+          searchCount.textContent = String(results.length);
+          searchGrid.innerHTML = results.length
+            ? results.map(renderCard).join("")
+            : `<p style="color:var(--text-secondary);font-size:0.88rem;">No results found for "${q}".</p>`;
+        } catch (err) {
+          sourceBadge.textContent = "";
+          searchGrid.innerHTML = `<p style="color:#fca5a5;font-size:0.86rem;">Search error: ${err.message}</p>`;
+        }
+      }, 350);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Account & Library</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .profile-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .profile-dp {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border-strong);
+    }
+
+    .lib-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .lib-tab-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .lib-tab-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    .playlist-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <div id="profile-guest-gate" class="profile-card" style="display:none;justify-content:center;text-align:center;">
+      <div>
+        <h1 style="font-size:1.3rem;margin-bottom:8px;">Sign in to view your Account & Library</h1>
+        <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
+          Wishlist, Custom Playlists, Likes, Watch History, and Account Details require Google Sign-In.
+        </p>
+        <button type="button" id="profile-login-btn" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>
+      </div>
+    </div>
+
+    <div id="profile-content" style="display:none;">
+      <!-- Account Details & Green Verified Badge -->
+      <section class="profile-card">
+        <div class="profile-identity">
+          <img id="p-dp" src="" alt="Google DP" class="profile-dp" />
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h1 id="p-name" style="font-size:1.45rem;font-weight:800;">User Name</h1>
+              <span id="p-badge-slot"></span>
+            </div>
+            <div id="p-handle" style="font-size:0.84rem;color:var(--text-secondary);">@handle</div>
+            <div id="p-email" style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">email@example.com</div>
+            <div id="p-expiry-note" style="font-size:0.75rem;color:var(--accent-green);margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="friends.html" class="btn btn-ghost" data-i18n="navFriends">Friends & Chat</a>
+          <a href="leaderboard.html" class="btn btn-ghost" data-i18n="navLeaderboard">Top 100</a>
+        </div>
+      </section>
+
+      <!-- Library Tabs: Wishlist | Playlists | Likes | Watch History -->
+      <div class="lib-tabs" role="tablist">
+        <button type="button" class="lib-tab-btn active" data-tab="wishlist" data-i18n="wishlist">Wishlist</button>
+        <button type="button" class="lib-tab-btn" data-tab="playlists" data-i18n="playlists">Playlists</button>
+        <button type="button" class="lib-tab-btn" data-tab="likes" data-i18n="likes">Liked</button>
+        <button type="button" class="lib-tab-btn" data-tab="history" data-i18n="watchHistory">Watch History</button>
+      </div>
+
+      <!-- Custom Playlist Creator (Visible in Playlists tab) -->
+      <div id="custom-playlist-creator" class="playlist-box" style="display:none;">
+        <form id="create-playlist-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input
+            type="text"
+            id="new-playlist-name"
+            placeholder="New playlist name (e.g. Late Night Noir, Best Anime)..."
+            style="flex:1;min-width:220px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;"
+          />
+          <button type="submit" class="btn btn-primary" style="padding:8px 16px;">Create Playlist</button>
+        </form>
+        <div id="custom-playlists-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"></div>
+      </div>
+
+      <!-- Library Items Grid -->
+      <section id="profile-library-grid" class="xth-grid"></section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { XTH_CONFIG } from "./js/config.js";
+    import { mountShell, openLoginModal } from "./js/shell.js";
+
+    mountShell("profile.html");
+
+    const rawUser = localStorage.getItem("xth_current_user");
+    const user = rawUser ? JSON.parse(rawUser) : null;
+
+    document.getElementById("profile-login-btn")?.addEventListener("click", openLoginModal);
+
+    if (!user) {
+      document.getElementById("profile-guest-gate").style.display = "flex";
+    } else {
+      document.getElementById("profile-content").style.display = "block";
+
+      // Check scheduled expiry if any
+      let isBadgeActive = Boolean(user.isVerified);
+      if (isBadgeActive && user.verifiedUntil && Date.now() > new Date(user.verifiedUntil).getTime()) {
+        isBadgeActive = false;
+      }
+
+      document.getElementById("p-dp").src = user.photoURL || XTH_CONFIG.brand.defaultAvatarFallback;
+      document.getElementById("p-name").textContent = user.name;
+      document.getElementById("p-handle").textContent = user.handle || "";
+      document.getElementById("p-email").textContent = user.email || "";
+
+      if (isBadgeActive) {
+        document.getElementById("p-badge-slot").innerHTML = `<span class="badge-verified">${XTH_CONFIG.verification.badgeLabel}</span>`;
+        if (user.verifiedUntil) {
+          document.getElementById("p-expiry-note").textContent = `Verified badge active until: ${new Date(user.verifiedUntil).toLocaleString()}`;
+        }
+      }
+
+      let activeTab = "wishlist";
+      const playlistsKey = `xth_playlists_${user.uid}`;
+
+      function getCustomPlaylists() {
+        try {
+          return JSON.parse(localStorage.getItem(playlistsKey) || '["Default Playlist"]');
+        } catch {
+          return ["Default Playlist"];
+        }
+      }
+
+      function renderPlaylistsChips() {
+        const list = getCustomPlaylists();
+        const chipsEl = document.getElementById("custom-playlists-chips");
+        if (!chipsEl) return;
+        chipsEl.innerHTML = list
+          .map((pl) => `<span class="btn btn-ghost" style="padding:5px 12px;font-size:0.78rem;">${pl}</span>`)
+          .join("");
+      }
+
+      document.getElementById("create-playlist-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("new-playlist-name");
+        const name = (input?.value || "").trim();
+        if (!name) return;
+        const current = getCustomPlaylists();
+        if (!current.includes(name)) {
+          current.push(name);
+          localStorage.setItem(playlistsKey, JSON.stringify(current));
+        }
+        input.value = "";
+        renderPlaylistsChips();
+      });
+
+      function loadTabItems(tab) {
+        const storageMap = {
+          wishlist: `xth_wishlist_${user.uid}`,
+          playlists: `xth_playlist_default_${user.uid}`,
+          likes: `xth_likes_${user.uid}`,
+          history: `xth_history_${user.uid}`
+        };
+
+        let items = [];
+        try {
+          items = JSON.parse(localStorage.getItem(storageMap[tab]) || "[]");
+        } catch {
+          items = [];
+        }
+
+        const grid = document.getElementById("profile-library-grid");
+        if (!items.length) {
+          grid.innerHTML = `<p style="color:var(--text-secondary);font-size:0.88rem;">No items saved in ${tab} yet. Open any movie or anime to add items.</p>`;
+          return;
+        }
+
+        grid.innerHTML = items
+          .map(
+            (item) => `
+            <a href="watch.html?type=${encodeURIComponent(item.type || "movie")}&id=${encodeURIComponent(item.id)}" class="media-card">
+              <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
+              <div class="media-card-body">
+                <div class="media-card-title">${item.title}</div>
+                <div class="media-card-meta">
+                  <span>${item.category || ""}</span>
+                  <span>${String(item.type || "").toUpperCase()}</span>
+                </div>
+              </div>
+            </a>
+          `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll(".lib-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".lib-tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.getAttribute("data-tab") || "wishlist";
+          document.getElementById("custom-playlist-creator").style.display = activeTab === "playlists" ? "block" : "none";
+          renderPlaylistsChips();
+          loadTabItems(activeTab);
+        });
+      });
+
+      renderPlaylistsChips();
+      loadTabItems(activeTab);
+    }
+  </script>
+</body>
+</html>

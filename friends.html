@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Friends & Direct Chats</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .friends-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .thread-row {
+      cursor: pointer;
+    }
+
+    .thread-row.active {
+      outline: 2px solid var(--text-primary);
+    }
+
+    .dm-feed {
+      height: 360px;
+      overflow-y: auto;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-pitch);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 880px) {
+      .friends-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <div class="xth-section-header">
+      <div>
+        <h1 style="font-size:1.55rem;font-weight:800;" data-i18n="navFriends">Friends & Chat</h1>
+        <p style="font-size:0.84rem;color:var(--text-secondary);">
+          100 private messages/day limit • Private chats auto-clear after 14 days • Admin Support cannot be blocked.
+        </p>
+      </div>
+      <div id="dm-daily-quota" style="font-size:0.82rem;color:var(--text-secondary);">
+        Daily DMs left: <strong style="color:var(--text-primary);">100 / 100</strong>
+      </div>
+    </div>
+
+    <div id="friends-auth-gate" class="panel-box" style="display:none;text-align:center;padding:36px;">
+      <h2 style="font-size:1.15rem;margin-bottom:8px;">Sign in to access Friends & Private Chats</h2>
+      <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
+        Guest mode lets you browse and watch freely. Sign in with Google to add friends, block/unblock users, and message.
+      </p>
+      <button type="button" id="friends-login-trigger" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>
+    </div>
+
+    <div id="friends-main-grid" class="friends-layout">
+      <!-- Left Column: Add Friend + Golden Admin Support + Blue Friends + Blocked List -->
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="panel-box">
+          <h2 style="font-size:1rem;font-weight:700;margin-bottom:10px;">Add Friend</h2>
+          <form id="add-friend-form" style="display:flex;gap:8px;">
+            <input
+              type="text"
+              id="add-friend-input"
+              placeholder="Enter @username or name..."
+              style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:8px 14px;font-size:0.84rem;"
+            />
+            <button type="submit" class="btn btn-primary" style="padding:7px 14px;font-size:0.8rem;">Add</button>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h2 style="font-size:1rem;font-weight:700;">Chats & Friends</h2>
+
+          <div class="thread-list" id="threads-container">
+            <!-- Golden Admin Support (No Block / No Unblock) -->
+            <div class="chat-item chat-item--admin-support thread-row active" data-thread-id="admin_support" data-thread-type="admin">
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;color:var(--accent-gold);">
+                  ★ <span data-i18n="adminSupport">Admin Support</span>
+                  <span class="badge-verified">Official</span>
+                </div>
+                <div style="font-size:0.73rem;color:var(--text-secondary);">Locked thread • Block/Unblock disabled</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="blue-friends-list" class="thread-list"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2 style="font-size:0.96rem;font-weight:700;margin-bottom:8px;">Blocked Users</h2>
+          <div id="blocked-users-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:var(--text-secondary);">
+            <span>No blocked users.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Active Conversation Feed -->
+      <div class="panel-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+          <div>
+            <div id="active-thread-title" style="font-size:1.05rem;font-weight:800;color:var(--accent-gold);">★ Admin Support</div>
+            <div id="active-thread-sub" style="font-size:0.76rem;color:var(--text-secondary);">
+              Official support channel • Block/Unblock disabled
+            </div>
+          </div>
+          <div id="active-thread-actions"></div>
+        </div>
+
+        <div id="dm-messages-feed" class="dm-feed"></div>
+
+        <form id="dm-send-form" style="display:flex;gap:8px;">
+          <input
+            type="text"
+            id="dm-message-input"
+            placeholder="Write a message (Text, Links, Emojis, GIFs)..."
+            style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:10px 14px;font-size:0.86rem;"
+          />
+          <button type="submit" class="btn btn-primary" style="padding:9px 18px;">Send</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { XTH_CONFIG, getTodayKey } from "./js/config.js";
+    import { mountShell, openLoginModal, requireAuthOrPrompt } from "./js/shell.js";
+
+    mountShell("friends.html");
+
+    const RETENTION_MS = XTH_CONFIG.messaging.autoClear.privateChatRetentionDays * 24 * 60 * 60 * 1000;
+    const DAILY_LIMIT = XTH_CONFIG.messaging.normalUserDailyPrivateLimit;
+
+    function getSessionUser() {
+      try {
+        return JSON.parse(localStorage.getItem("xth_current_user") || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function getFriends() {
+      const defaultFriends = [
+        { id: "u_cinema", name: "Nimal Silva", handle: "@nimal_xth", isVerified: true, verifiedUntil: null },
+        { id: "u_anime", name: "Aya Takahashi", handle: "@aya_anime", isVerified: false, verifiedUntil: null }
+      ];
+      try {
+        return JSON.parse(localStorage.getItem("xth_friends_list") || JSON.stringify(defaultFriends));
+      } catch {
+        return defaultFriends;
+      }
+    }
+
+    function saveFriends(list) {
+      localStorage.setItem("xth_friends_list", JSON.stringify(list));
+    }
+
+    function getBlocked() {
+      try {
+        return JSON.parse(localStorage.getItem("xth_blocked_users") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBlocked(list) {
+      localStorage.setItem("xth_blocked_users", JSON.stringify(list));
+    }
+
+    function getThreadMessages(threadId) {
+      const key = `xth_dm_thread_${threadId}`;
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(key) || "[]");
+      } catch {
+        list = [];
+      }
+      // 14-day auto-clear filter for private/support messages
+      const cutoff = Date.now() - RETENTION_MS;
+      const pruned = list.filter((m) => new Date(m.createdAt).getTime() >= cutoff);
+      if (pruned.length !== list.length) {
+        localStorage.setItem(key, JSON.stringify(pruned));
+      }
+      return pruned;
+    }
+
+    function saveThreadMessage(threadId, msgObj) {
+      const key = `xth_dm_thread_${threadId}`;
+      const list = getThreadMessages(threadId);
+      list.push(msgObj);
+      localStorage.setItem(key, JSON.stringify(list));
+    }
+
+    function getDmQuotaToday() {
+      const today = getTodayKey();
+      const quotaKey = "xth_dm_daily_quota";
+      try {
+        const q = JSON.parse(localStorage.getItem(quotaKey) || "{}");
+        return q.date === today ? q.count || 0 : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function incrementDmQuotaToday() {
+      const today = getTodayKey();
+      const nextCount = getDmQuotaToday() + 1;
+      localStorage.setItem("xth_dm_daily_quota", JSON.stringify({ date: today, count: nextCount }));
+      updateQuotaBadge();
+    }
+
+    function updateQuotaBadge() {
+      const used = getDmQuotaToday();
+      const left = Math.max(0, DAILY_LIMIT - used);
+      const el = document.getElementById("dm-daily-quota");
+      if (el) {
+        el.innerHTML = `Daily DMs left: <strong style="color:var(--text-primary);">${left} / ${DAILY_LIMIT}</strong>`;
+      }
+    }
+
+    let activeThread = { id: "admin_support", type: "admin", name: "Admin Support", handle: "@admin_support", isVerified: true };
+
+    function renderLeftLists() {
+      const friends = getFriends().filter((f) => !getBlocked().some((b) => b.id === f.id));
+      const blueList = document.getElementById("blue-friends-list");
+
+      // Admin Support click handler (Golden bar, never blockable/unblockable)
+      const adminBar = document.querySelector('[data-thread-id="admin_support"]');
+      adminBar?.classList.toggle("active", activeThread.id === "admin_support");
+      adminBar?.addEventListener("click", () => {
+        activeThread = { id: "admin_support", type: "admin", name: "Admin Support", handle: "@admin_support", isVerified: true };
+        renderLeftLists();
+        renderActiveThread();
+      });
+
+      if (!friends.length) {
+        blueList.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);padding:6px;">No active friends in your blue chat list.</div>`;
+      } else {
+        blueList.innerHTML = friends
+          .map(
+            (f) => `
+            <div class="chat-item thread-row ${activeThread.id === f.id ? "active" : ""}" data-open-dm="${f.id}">
+              <div>
+                <div style="font-weight:700;font-size:0.86rem;color:#93c5fd;">
+                  ${f.name}
+                  ${f.isVerified ? '<span class="badge-verified">Verified</span>' : ""}
+                </div>
+                <div style="font-size:0.73rem;color:var(--text-secondary);">${f.handle} • Blue Chat</div>
+              </div>
+              <button type="button" class="btn btn-ghost" data-block-id="${f.id}" style="padding:4px 9px;font-size:0.72rem;border-color:rgba(239,68,68,0.45);color:#fca5a5;">
+                Block
+              </button>
+            </div>
+          `
+          )
+          .join("");
+
+        blueList.querySelectorAll("[data-open-dm]").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest("[data-block-id]")) return;
+            const fid = row.getAttribute("data-open-dm");
+            const found = friends.find((x) => x.id === fid);
+            if (found) {
+              activeThread = { ...found, type: "friend" };
+              renderLeftLists();
+              renderActiveThread();
+            }
+          });
+        });
+
+        blueList.querySelectorAll("[data-block-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const bid = btn.getAttribute("data-block-id");
+            const target = getFriends().find((x) => x.id === bid);
+            if (!target || target.id === "admin_support") return;
+            const blocked = getBlocked();
+            if (!blocked.some((x) => x.id === target.id)) {
+              blocked.push(target);
+              saveBlocked(blocked);
+            }
+            if (activeThread.id === target.id) {
+              activeThread = { id: "admin_support", type: "admin", name: "Admin Support", handle: "@admin_support", isVerified: true };
+            }
+            renderLeftLists();
+            renderBlockedList();
+            renderActiveThread();
+          });
+        });
+      }
+
+      renderBlockedList();
+    }
+
+    function renderBlockedList() {
+      const blocked = getBlocked();
+      const box = document.getElementById("blocked-users-list");
+      if (!blocked.length) {
+        box.innerHTML = `<span>No blocked users.</span>`;
+        return;
+      }
+
+      box.innerHTML = blocked
+        .map(
+          (u) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--bg-elevated);border:1px solid var(--border-subtle);">
+            <span>${u.name} (${u.handle})</span>
+            <button type="button" class="btn btn-ghost" data-unblock-id="${u.id}" style="padding:4px 10px;font-size:0.74rem;">Unblock</button>
+          </div>
+        `
+        )
+        .join("");
+
+      box.querySelectorAll("[data-unblock-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const uid = btn.getAttribute("data-unblock-id");
+          const nextBlocked = getBlocked().filter((x) => x.id !== uid);
+          saveBlocked(nextBlocked);
+          renderLeftLists();
+        });
+      });
+    }
+
+    function renderActiveThread() {
+      const titleEl = document.getElementById("active-thread-title");
+      const subEl = document.getElementById("active-thread-sub");
+      const actionsEl = document.getElementById("active-thread-actions");
+      const feedEl = document.getElementById("dm-messages-feed");
+
+      if (activeThread.type === "admin") {
+        titleEl.style.color = "var(--accent-gold)";
+        titleEl.innerHTML = `★ Admin Support <span class="badge-verified">Verified</span>`;
+        subEl.textContent = "Golden Support Thread • Block/Unblock disabled • Cleared after 14 days";
+        actionsEl.innerHTML = `<span class="btn btn-gold" style="padding:5px 11px;font-size:0.74rem;">Block Disabled</span>`;
+      } else {
+        titleEl.style.color = "#93c5fd";
+        titleEl.innerHTML = `${activeThread.name} ${activeThread.isVerified ? '<span class="badge-verified">Verified</span>' : ""}`;
+        subEl.textContent = `${activeThread.handle} • Blue Private Thread • Auto-clears in 14 days`;
+        actionsEl.innerHTML = `<button type="button" id="active-block-btn" class="btn btn-ghost" style="padding:5px 11px;font-size:0.74rem;">Block User</button>`;
+        document.getElementById("active-block-btn")?.addEventListener("click", () => {
+          const blocked = getBlocked();
+          if (!blocked.some((x) => x.id === activeThread.id)) {
+            blocked.push(activeThread);
+            saveBlocked(blocked);
+          }
+          activeThread = { id: "admin_support", type: "admin", name: "Admin Support", handle: "@admin_support", isVerified: true };
+          renderLeftLists();
+          renderActiveThread();
+        });
+      }
+
+      const msgs = getThreadMessages(activeThread.id);
+      if (!msgs.length) {
+        feedEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:0.84rem;margin:auto;">No messages in this thread yet.</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = msgs
+        .map((m) => {
+          const cls = activeThread.type === "admin" ? "msg-bubble msg-bubble--gold" : "msg-bubble msg-bubble--blue";
+          return `
+            <div class="${cls}">
+              <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:3px;">
+                <strong>${m.senderName}</strong> • ${new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </div>
+              <div style="font-size:0.86rem;">${m.text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      feedEl.scrollTop = feedEl.scrollHeight;
+    }
+
+    document.getElementById("add-friend-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      requireAuthOrPrompt(() => {
+        const input = document.getElementById("add-friend-input");
+        const raw = (input?.value || "").trim();
+        if (!raw) return;
+        const cleanHandle = raw.startsWith("@") ? raw : `@${raw.toLowerCase().replace(/\s+/g, "_")}`;
+        const friends = getFriends();
+        friends.push({
+          id: `u_${Date.now()}`,
+          name: raw.replace(/^@/, ""),
+          handle: cleanHandle,
+          isVerified: false,
+          verifiedUntil: null
+        });
+        saveFriends(friends);
+        input.value = "";
+        renderLeftLists();
+      });
+    });
+
+    document.getElementById("dm-send-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      requireAuthOrPrompt((user) => {
+        const input = document.getElementById("dm-message-input");
+        const text = (input?.value || "").trim();
+        if (!text) return;
+
+        if (getDmQuotaToday() >= DAILY_LIMIT) {
+          alert(`Daily private/inbox message limit reached (${DAILY_LIMIT}/${DAILY_LIMIT} today).`);
+          return;
+        }
+
+        saveThreadMessage(activeThread.id, {
+          id: `dm_${Date.now()}`,
+          senderUid: user.uid,
+          senderName: user.name,
+          text,
+          createdAt: new Date().toISOString()
+        });
+        incrementDmQuotaToday();
+        input.value = "";
+        renderActiveThread();
+      });
+    });
+
+    document.getElementById("friends-login-trigger")?.addEventListener("click", openLoginModal);
+
+    // Gate check for Friends & Private Chat
+    const user = getSessionUser();
+    if (!user) {
+      document.getElementById("friends-main-grid").style.display = "none";
+      document.getElementById("friends-auth-gate").style.display = "block";
+      openLoginModal();
+    } else {
+      updateQuotaBadge();
+      renderLeftLists();
+      renderActiveThread();
+    }
+  </script>
+</body>
+</html>

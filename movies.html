@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Movies Sub-Catalog</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .xth-filter-panel {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, minmax(140px, 1fr));
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .xth-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+    }
+
+    .xth-control:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .xth-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .xth-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .xth-chip.active,
+    .xth-chip:hover {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    @media (max-width: 840px) {
+      .xth-filter-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="xth-container">
+    <div class="xth-section-header">
+      <div>
+        <h1 style="font-size:1.6rem;font-weight:800;" data-i18n="navMovies">Movies</h1>
+        <p style="font-size:0.86rem;color:var(--text-secondary);">Explore films and movie franchises by category, year, and quality tier.</p>
+      </div>
+      <div style="font-size:0.84rem;color:var(--text-secondary);">
+        Showing <strong id="movies-result-count" style="color:var(--text-primary);">0</strong> titles
+      </div>
+    </div>
+
+    <!-- Live Search + Category + Year + Quality Filter -->
+    <section class="xth-filter-panel" aria-label="Movies Filters">
+      <input
+        type="search"
+        id="movies-search-input"
+        class="xth-control"
+        data-i18n-placeholder="searchPlaceholder"
+        placeholder="Search movies, genres, or years..."
+      />
+
+      <select id="movies-category-select" class="xth-control">
+        <option value="all" data-i18n="allCategories">All Categories</option>
+        <option value="Thriller">Thriller</option>
+        <option value="Sci-Fi">Sci-Fi</option>
+        <option value="Action">Action</option>
+        <option value="Drama">Drama</option>
+        <option value="Mystery">Mystery</option>
+        <option value="Crime">Crime</option>
+        <option value="Horror">Horror</option>
+      </select>
+
+      <select id="movies-year-select" class="xth-control">
+        <option value="all" data-i18n="allYears">All Years</option>
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+      </select>
+
+      <select id="movies-quality-select" class="xth-control">
+        <option value="all">480p / 720p / 1080p</option>
+        <option value="1080p">1080p Full HD</option>
+        <option value="720p">720p HD</option>
+        <option value="480p">480p Saver</option>
+      </select>
+    </section>
+
+    <!-- Sub-Catalog Format Chips -->
+    <div class="xth-pill-row" id="movies-format-chips">
+      <button type="button" class="xth-chip active" data-format="all">All Movies</button>
+      <button type="button" class="xth-chip" data-format="single">Feature Films</button>
+      <button type="button" class="xth-chip" data-format="series" data-i18n="movieSeries">Movie Series</button>
+      <button type="button" class="xth-chip" data-format="top">Top Rated (8.5+)</button>
+    </div>
+
+    <!-- Filtered Movies Grid -->
+    <section id="movies-catalog-grid" class="xth-grid"></section>
+  </main>
+
+  <script type="module">
+    import { mountShell } from "./js/shell.js";
+
+    mountShell("movies.html");
+
+    const MOVIES_CATALOG = [
+      { id: "m1", title: "Shadow Over Kowloon", year: 2025, category: "Thriller", format: "single", maxQuality: "1080p", rating: 8.7, poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" },
+      { id: "m2", title: "Glass Horizon", year: 2026, category: "Sci-Fi", format: "single", maxQuality: "1080p", rating: 8.4, poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80" },
+      { id: "m3", title: "Silent Harbour", year: 2024, category: "Drama", format: "single", maxQuality: "720p", rating: 8.1, poster: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80" },
+      { id: "m4", title: "Nightfall Express", year: 2025, category: "Action", format: "single", maxQuality: "1080p", rating: 7.9, poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=80" },
+      { id: "m5", title: "Echoes in Rain", year: 2023, category: "Mystery", format: "single", maxQuality: "480p", rating: 8.2, poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" },
+      { id: "ms1", title: "The Obsidian Saga (Part I-IV)", year: 2024, category: "Action", format: "series", maxQuality: "1080p", rating: 8.8, poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" },
+      { id: "ms2", title: "Zero Gravity Files", year: 2025, category: "Sci-Fi", format: "series", maxQuality: "1080p", rating: 8.5, poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80" },
+      { id: "ms3", title: "Crimson Crown Trilogy", year: 2023, category: "Crime", format: "series", maxQuality: "1080p", rating: 8.6, poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=80" },
+      { id: "ms4", title: "The Winter Archive", year: 2026, category: "Horror", format: "series", maxQuality: "720p", rating: 8.4, poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let activeFormat = params.get("format") || "all";
+
+    const searchInput = document.getElementById("movies-search-input");
+    const categorySelect = document.getElementById("movies-category-select");
+    const yearSelect = document.getElementById("movies-year-select");
+    const qualitySelect = document.getElementById("movies-quality-select");
+    const gridEl = document.getElementById("movies-catalog-grid");
+    const countEl = document.getElementById("movies-result-count");
+
+    function syncActiveChip() {
+      document.querySelectorAll("#movies-format-chips .xth-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.getAttribute("data-format") === activeFormat);
+      });
+    }
+
+    function renderMoviesCatalog() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categorySelect.value;
+      const yr = yearSelect.value;
+      const qual = qualitySelect.value;
+
+      const filtered = MOVIES_CATALOG.filter((item) => {
+        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || String(item.year).includes(q);
+        const matchCat = cat === "all" || item.category === cat;
+        const matchYear = yr === "all" || String(item.year) === yr;
+        const matchQuality = qual === "all" || item.maxQuality === qual;
+        const matchFormat =
+          activeFormat === "all" ||
+          (activeFormat === "top" ? item.rating >= 8.5 : item.format === activeFormat);
+        return matchQuery && matchCat && matchYear && matchQuality && matchFormat;
+      });
+
+      countEl.textContent = String(filtered.length);
+      gridEl.innerHTML = filtered.length
+        ? filtered
+            .map(
+              (item) => `
+              <a href="watch.html?type=movie&id=${encodeURIComponent(item.id)}" class="media-card">
+                <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
+                <div class="media-card-body">
+                  <div class="media-card-title">${item.title}</div>
+                  <div class="media-card-meta">
+                    <span>${item.category} • ${item.year}</span>
+                    <span>${item.maxQuality} • ★ ${item.rating}</span>
+                  </div>
+                </div>
+              </a>
+            `
+            )
+            .join("")
+        : `<p style="color:var(--text-secondary);">No movies matched the selected filters.</p>`;
+    }
+
+    document.querySelectorAll("#movies-format-chips .xth-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeFormat = chip.getAttribute("data-format") || "all";
+        syncActiveChip();
+        renderMoviesCatalog();
+      });
+    });
+
+    [searchInput, categorySelect, yearSelect, qualitySelect].forEach((el) => {
+      el?.addEventListener("input", renderMoviesCatalog);
+      el?.addEventListener("change", renderMoviesCatalog);
+    });
+
+    syncActiveChip();
+    renderMoviesCatalog();
+  </script>
+</body>
+</html>
