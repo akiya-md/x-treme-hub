@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>X Treme HUB — Monochrome Cinema, Anime & Community</title>
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="icon" type="image/png" href="assets/footer-logo.png" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     .xth-mode-bar {
@@ -18,24 +18,28 @@
       border-radius: var(--radius-lg);
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
+      min-width: 0;
     }
 
     .xth-mode-switch {
       display: inline-flex;
+      flex-wrap: wrap;
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-pill);
       padding: 4px;
       gap: 4px;
+      max-width: 100%;
     }
 
     .xth-mode-btn {
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: var(--radius-pill);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text-secondary);
       transition: var(--transition);
+      white-space: nowrap;
     }
 
     .xth-mode-btn.active {
@@ -44,13 +48,14 @@
     }
 
     .xth-search-wrap {
-      flex: 1;
-      min-width: 240px;
+      flex: 1 1 240px;
+      min-width: 0;
       max-width: 440px;
     }
 
     .xth-search-input {
       width: 100%;
+      min-width: 0;
       padding: 10px 16px;
       border-radius: var(--radius-pill);
       background: var(--bg-elevated);
@@ -63,12 +68,15 @@
       border-color: var(--border-strong);
     }
 
-    /* Trending Spotlight Banner */
     .xth-hero-banner {
       display: grid;
-      grid-template-columns: 1.45fr 0.85fr;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
       gap: 28px;
       align-items: center;
+    }
+
+    .xth-hero-banner > div {
+      min-width: 0;
     }
 
     .xth-banner-poster-box {
@@ -78,6 +86,7 @@
       border: 1px solid var(--border-strong);
       aspect-ratio: 16 / 10;
       background: #090909;
+      width: 100%;
     }
 
     .xth-banner-poster-box img {
@@ -124,15 +133,17 @@
     .xth-slider {
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: minmax(175px, 195px);
+      grid-auto-columns: minmax(165px, 195px);
       gap: 16px;
       overflow-x: auto;
       padding-bottom: 10px;
       scrollbar-width: thin;
+      max-width: 100%;
     }
 
     .xth-section-block {
       margin-bottom: 36px;
+      min-width: 0;
     }
 
     @media (max-width: 860px) {
@@ -144,7 +155,6 @@
 </head>
 <body>
   <main class="xth-container">
-    <!-- Mode Switcher (Anime / Movies) + Live Search -->
     <section class="xth-mode-bar" aria-label="Mode Switcher and Live Search">
       <div class="xth-mode-switch" role="tablist">
         <button type="button" id="mode-all-btn" class="xth-mode-btn active" data-mode="all">All</button>
@@ -163,14 +173,13 @@
       </div>
     </section>
 
-    <!-- Trending Spotlight Banner Slider -->
     <section class="xth-hero" id="xth-hero-spotlight">
       <div class="xth-hero-banner">
         <div>
           <div id="hero-tag" style="font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-gold);font-weight:800;margin-bottom:8px;">
             TRENDING SPOTLIGHT
           </div>
-          <h1 id="hero-title" class="xth-hero-title" style="font-size:clamp(1.65rem,3.6vw,2.5rem);margin-bottom:10px;">
+          <h1 id="hero-title" class="xth-hero-title" style="font-size:clamp(1.55rem,3.6vw,2.45rem);margin-bottom:10px;">
             Spider-Man: Brand New Day (2026)
           </h1>
           <p id="hero-desc" style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:18px;max-width:560px;">
@@ -194,7 +203,6 @@
       </div>
     </section>
 
-    <!-- Live API Search Results Section -->
     <section id="xth-search-results-section" class="xth-section-block" style="display:none;">
       <div class="xth-section-header">
         <h2 class="xth-section-title">
@@ -205,7 +213,6 @@
       <div id="xth-search-grid" class="xth-grid"></div>
     </section>
 
-    <!-- Top 10 Movies -->
     <section id="sec-top10-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Movies</h2>
@@ -214,7 +221,6 @@
       <div id="slider-top10-movies" class="xth-slider"></div>
     </section>
 
-    <!-- Top 10 Anime -->
     <section id="sec-top10-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Anime</h2>
@@ -223,7 +229,6 @@
       <div id="slider-top10-anime" class="xth-slider"></div>
     </section>
 
-    <!-- More Movies (20 Cards Grid) -->
     <section id="sec-more-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">More Movies (20)</h2>
@@ -232,7 +237,6 @@
       <div id="grid-more-movies" class="xth-grid"></div>
     </section>
 
-    <!-- More Anime (20 Cards Grid) -->
     <section id="sec-more-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">More Anime (20)</h2>
@@ -244,7 +248,7 @@
 
   <script type="module">
     import { mountShell, renderMediaCardHtml } from "./js/shell.js";
-    import { searchMoviesSequential, searchAnime } from "./js/media-api.js";
+    import { searchMoviesSequential, searchAnime, loadWeeklyRealBannersAndCatalog } from "./js/media-api.js";
 
     mountShell("index.html");
 
@@ -355,7 +359,9 @@
       document.getElementById("hero-title").textContent = item.title;
       document.getElementById("hero-desc").textContent = item.desc;
       document.getElementById("hero-watch-link").setAttribute("href", item.url);
-      document.getElementById("hero-banner-img").setAttribute("src", item.poster);
+      const bannerImg = document.getElementById("hero-banner-img");
+      bannerImg.setAttribute("src", item.poster);
+      bannerImg.setAttribute("alt", item.title);
 
       const dotsEl = document.getElementById("hero-dots");
       dotsEl.innerHTML = TRENDING_BANNERS.map((_, i) =>
@@ -390,6 +396,8 @@
       return `${u.pathname}${u.search}`;
     }
 
+    let currentMode = "all";
+
     function renderHomeSections(mode = "all") {
       document.getElementById("slider-top10-movies").innerHTML =
         TOP_10_MOVIES.map((i) => renderMediaCardHtml(i, buildWatchUrl)).join("");
@@ -423,8 +431,47 @@
       }
     }
 
-    let currentMode = "all";
     renderHomeSections(currentMode);
+
+    // Hydrate banners & real covers from API once per week
+    loadWeeklyRealBannersAndCatalog({
+      movieSeedQuery: "spider",
+      animeSeedQuery: "naruto"
+    }).then((pack) => {
+      if (pack?.banners?.length) {
+        TRENDING_BANNERS.splice(
+          0,
+          TRENDING_BANNERS.length,
+          ...pack.banners.map((b) => ({
+            tag: b.tag,
+            title: b.title,
+            desc: b.desc,
+            poster: b.poster,
+            url: b.url
+              ? `watch.html?type=${encodeURIComponent(b.type)}&url=${encodeURIComponent(b.url)}&source=${encodeURIComponent(b.source || "")}`
+              : "movies.html"
+          }))
+        );
+        bannerIdx = 0;
+        renderTrendingBanner();
+      }
+
+      if (Array.isArray(pack?.movies) && pack.movies.length) {
+        pack.movies.slice(0, TOP_10_MOVIES.length).forEach((m, idx) => {
+          if (m.poster) TOP_10_MOVIES[idx].poster = m.poster;
+          if (m.targetUrl) TOP_10_MOVIES[idx].targetUrl = m.targetUrl;
+        });
+      }
+
+      if (Array.isArray(pack?.animes) && pack.animes.length) {
+        pack.animes.slice(0, TOP_10_ANIME.length).forEach((a, idx) => {
+          if (a.poster) TOP_10_ANIME[idx].poster = a.poster;
+          if (a.targetUrl) TOP_10_ANIME[idx].targetUrl = a.targetUrl;
+        });
+      }
+
+      renderHomeSections(currentMode);
+    }).catch(() => {});
 
     document.querySelectorAll(".xth-mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
