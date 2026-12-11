@@ -572,3 +572,85 @@ function bindShellEvents() {
     });
   });
 }
+
+ export function renderMediaCardHtml(item, buildWatchUrlFn) {
+  const yearBadge = item.year ? `<span class="ribbon-year">${item.year}</span>` : "";
+  const seriesLabel =
+    item.seriesBadge ||
+    (item.isCompleted ? "COMPLETED" : item.episodes ? `EP ${item.episodes}` : "");
+  const redRibbon = seriesLabel
+    ? `<span class="ribbon-series-red">${seriesLabel}</span>`
+    : "";
+
+  return `
+    <a href="${buildWatchUrlFn(item)}" class="media-card" title="${item.title}">
+      <div class="media-card-poster-wrap" style="--poster-url: url('${item.poster}');">
+        ${yearBadge}
+        ${redRibbon}
+        <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
+        <div class="media-card-hover-title">${item.title}</div>
+      </div>
+      <div class="media-card-body">
+        <div class="media-card-title">${item.title}</div>
+        <div class="media-card-meta">
+          <span>${item.category || "Media"}</span>
+          <span>★ ${item.rating || "8.5"}</span>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
+export function mountSiteFooter() {
+  if (document.getElementById("xth-site-footer")) return;
+  const footer = document.createElement("footer");
+  footer.id = "xth-site-footer";
+  footer.className = "xth-footer";
+  footer.innerHTML = `
+    <div class="xth-footer-inner">
+      <div>
+        <div class="xth-brand" style="margin-bottom:10px;">
+          <span class="xth-brand-mark">X</span>
+          <span>X Treme HUB</span>
+        </div>
+        <p>
+          X Treme HUB is a monochrome cinema, Sinhala subtitles, anime, and global community platform built for fast browsing, quality mirrors, and real-time discussions.
+        </p>
+      </div>
+
+      <div>
+        <div class="xth-footer-heading">Legal & Help</div>
+        <div class="xth-footer-links">
+          <a href="support.html">Support Center</a>
+          <a href="terms.html">Terms &amp; Conditions</a>
+          <a href="friends.html">Admin Support Thread</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="xth-footer-heading">Contact Emails</div>
+        <div class="xth-footer-links">
+          <a href="mailto:support@xtremehub.lk">support@xtremehub.lk</a>
+          <a href="mailto:admin@xtremehub.lk">admin@xtremehub.lk</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="xth-footer-heading">Social Media</div>
+        <p style="margin-bottom:6px;">Follow X Treme HUB channels:</p>
+        <div class="xth-social-row">
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="xth-social-pill">▶ YouTube</a>
+          <a href="https://telegram.org" target="_blank" rel="noopener noreferrer" class="xth-social-pill">✈ Telegram</a>
+          <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="xth-social-pill">💬 Discord</a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="xth-social-pill">◎ Instagram</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="xth-footer-bottom">
+      <span>© ${new Date().getFullYear()} X Treme HUB. All rights reserved.</span>
+      <span>Monochrome Cinema &amp; Community</span>
+    </div>
+  `;
+  document.body.appendChild(footer);
+}
