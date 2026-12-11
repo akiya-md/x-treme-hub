@@ -1,0 +1,574 @@
+/**
+ * X Treme HUB - Shared UI Shell (Navbar, Welcome Popup, Chat Drawer, AI Drawer)
+ * Enforces:
+ * - Guest browse/watch without login; Google login for social & AI
+ * - Welcome popup upon Google sign-in using Google DP
+ * - Auto-joined Global Community (cannot leave, hide toggle, @mention, green dot, last timestamp, 12:00 PM clear)
+ * - Golden Admin Support thread (no block/unblock) & Blue normal user chat bars
+ * - AI Supporter connected to askXtremeAiSequential() (max 10 messages/day, max 60 words per message)
+ */
+
+import { XTH_CONFIG, countWords, getTodayKey } from "./config.js";
+import { applyTranslations, getCurrentLanguage, setLanguage, t } from "./i18n.js";
+import { askXtremeAiSequential } from "./media-api.js";
+
+const SESSION_USER_KEY = "xth_current_user";
+const WELCOME_SEEN_PREFIX = "xth_welcome_shown_";
+const GLOBAL_MSGS_KEY = "xth_global_messages";
+const GLOBAL_CLEAR_STAMP_KEY = "xth_global_last_clear_slot";
+const HIDE_GLOBAL_KEY = "xth_hide_global_msgs";
+const UNREAD_GLOBAL_KEY = "xth_unread_global_dot";
+const UNREAD_DM_KEY = "xth_unread_dm_dot";
+const AI_USAGE_KEY = "xth_ai_daily_usage";
+
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_USER_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function getLatest12PMCycleStamp(now = new Date()) {
+  const cycle = new Date(now);
+  cycle.setHours(12, 0, 0, 0);
+  if (now < cycle) {
+    cycle.setDate(cycle.getDate() - 1);
+  }
+  return cycle.toISOString();
+}
+
+function enforceDaily12PMGlobalClear() {
+  const currentSlot = getLatest12PMCycleStamp();
+  const savedSlot = localStorage.getItem(GLOBAL_CLEAR_STAMP_KEY);
+  if (savedSlot !== currentSlot) {
+    localStorage.setItem(GLOBAL_CLEAR_STAMP_KEY, currentSlot);
+    localStorage.setItem(GLOBAL_MSGS_KEY, JSON.stringify([]));
+  }
+}
+
+function getGlobalMessages() {
+  enforceDaily12PMGlobalClear();
+  try {
+    return JSON.parse(localStorage.getItem(GLOBAL_MSGS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveGlobalMessages(msgs) {
+  enforceDaily12PMGlobalClear();
+  localStorage.setItem(GLOBAL_MSGS_KEY, JSON.stringify(msgs));
+}
+
+function getAiUsageToday() {
+  const today = getTodayKey();
+  try {
+    const data = JSON.parse(localStorage.getItem(AI_USAGE_KEY) || "{}");
+    if (data.date !== today) {
+      return { date: today, count: 0 };
+    }
+    return data;
+  } catch {
+    return { date: today, count: 0 };
+  }
+}
+
+function formatMentions(text = "") {
+  const escaped = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return escaped.replace(/(^|\s)(@[a-zA-Z0-9_.-]+)/g, '$1<span class="mention-tag">$2</span>');
+}
+
+function formatTimeShort(isoString) {
+  if (!isoString) return "--:--";
+  const d = new Date(isoString);
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function renderVerifiedBadge(userObj) {
+  if (!userObj?.isVerified) return "";
+  if (userObj.verifiedUntil && Date.now() > new Date(userObj.verifiedUntil).getTime()) {
+    return "";
+  }
+  return `<span class="badge-verified">${XTH_CONFIG.verification.badgeLabel}</span>`;
+}
+
+export function mountShell(activePage = "index.html") {
+  enforceDaily12PMGlobalClear();
+  const lang = getCurrentLanguage();
+  const user = getCurrentUser();
+  const hasGlobalUnread = localStorage.getItem(UNREAD_GLOBAL_KEY) === "1";
+  const hasDmUnread = localStorage.getItem(UNREAD_DM_KEY) === "1";
+
+  const shellRoot = document.createElement("div");
+  shellRoot.id = "xth-shell-root";
+  shellRoot.innerHTML = `
+    <header class="xth-navbar">
+      <a href="index.html" class="xth-brand">
+        <span class="xth-brand-mark">X</span>
+        <span data-i18n="brandName">X Treme HUB</span>
+      </a>
+
+      <nav class="xth-nav-links">
+        <a href="index.html" class="xth-nav-link ${activePage === "index.html" ? "active" : ""}" data-i18n="navHome">Home</a>
+        <a href="anime.html" class="xth-nav-link ${activePage === "anime.html" ? "active" : ""}" data-i18n="navAnime">Anime</a>
+        <a href="movies.html" class="xth-nav-link ${activePage === "movies.html" ? "active" : ""}" data-i18n="navMovies">Movies</a>
+        <a href="friends.html" class="xth-nav-link ${activePage === "friends.html" ? "active" : ""}">
+          <span data-i18n="navFriends">Friends & Chat</span>
+          ${hasDmUnread ? '<span class="dot-green" id="nav-dm-dot"></span>' : '<span class="dot-green" id="nav-dm-dot" style="display:none;"></span>'}
+        </a>
+        <a href="profile.html" class="xth-nav-link ${activePage === "profile.html" ? "active" : ""}" data-i18n="navProfile">Profile</a>
+        <a href="leaderboard.html" class="xth-nav-link ${activePage === "leaderboard.html" ? "active" : ""}" data-i18n="navLeaderboard">Top 100</a>
+      </nav>
+
+      <div class="xth-nav-actions">
+        <select id="xth-lang-select" aria-label="Language" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:7px 12px;font-size:0.82rem;">
+          ${XTH_CONFIG.languages.map((l) => `<option value="${l.code}" ${l.code === lang ? "selected" : ""}>${l.native}</option>`).join("")}
+        </select>
+
+        <button type="button" id="xth-open-chat-btn" class="btn btn-ghost">
+          <span>Chat</span>
+          <span class="dot-green" id="shell-chat-dot" style="${hasGlobalUnread || hasDmUnread ? "" : "display:none;"}"></span>
+        </button>
+
+        <button type="button" id="xth-open-ai-btn" class="btn btn-ghost" data-i18n="aiSupporter">X Treme AI</button>
+
+        <div id="xth-auth-slot"></div>
+      </div>
+    </header>
+
+    <!-- Chat Drawer: Golden Admin Support + Blue Normal Chats + Auto-Joined Global Community -->
+    <aside id="xth-chat-drawer" class="xth-drawer" aria-label="Chat Drawer">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-weight:700;font-size:0.95rem;" data-i18n="globalChat">Global Community</div>
+          <div id="xth-last-msg-time" style="font-size:0.75rem;color:var(--text-secondary);">Last message: --:--</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="xth-toggle-hide-global" class="btn btn-ghost" style="padding:5px 10px;font-size:0.76rem;" data-i18n="hideMessages">Hide Messages</button>
+          <button type="button" id="xth-close-chat-drawer" class="btn btn-ghost" style="padding:5px 10px;">✕</button>
+        </div>
+      </div>
+
+      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border-subtle);">
+        <!-- Golden Admin Support (Cannot be blocked or unblocked by users) -->
+        <div class="chat-item chat-item--admin-support" id="xth-admin-support-bar">
+          <div>
+            <div style="font-weight:700;font-size:0.86rem;color:var(--accent-gold);">★ <span data-i18n="adminSupport">Admin Support</span></div>
+            <div style="font-size:0.73rem;color:var(--text-secondary);">Pinned • Block/Unblock disabled</div>
+          </div>
+          <span class="btn btn-gold" style="padding:4px 10px;font-size:0.73rem;">Official</span>
+        </div>
+
+        <!-- Sample Blue Normal Chat Thread Bar -->
+        <div class="chat-item" id="xth-normal-chat-bar">
+          <div>
+            <div style="font-weight:600;font-size:0.85rem;color:#93c5fd;">Direct Chats (Blue)</div>
+            <div style="font-size:0.73rem;color:var(--text-secondary);">Auto-clears in 14 days • 100 msgs/day</div>
+          </div>
+          <span class="dot-green" id="drawer-dm-dot" style="${hasDmUnread ? "" : "display:none;"}"></span>
+        </div>
+      </div>
+
+      <div id="xth-global-messages-list" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;"></div>
+
+      <div id="xth-mention-suggestions" style="display:none;padding:6px 14px;background:var(--bg-elevated);border-top:1px solid var(--border-subtle);font-size:0.78rem;gap:6px;flex-wrap:wrap;"></div>
+
+      <form id="xth-global-chat-form" style="padding:12px 14px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;">
+        <input type="text" id="xth-global-input" placeholder="Type message... use @username to mention" style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;" />
+        <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Send</button>
+      </form>
+    </aside>
+
+    <!-- AI Supporter Drawer: Daily 10 Messages + Max 60 Words per Message -->
+    <aside id="xth-ai-drawer" class="xth-drawer" aria-label="X Treme AI Supporter">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-weight:700;font-size:0.95rem;" data-i18n="aiSupporter">X Treme AI</div>
+          <div id="xth-ai-quota-status" style="font-size:0.74rem;color:var(--text-secondary);"></div>
+        </div>
+        <button type="button" id="xth-close-ai-drawer" class="btn btn-ghost" style="padding:5px 10px;">✕</button>
+      </div>
+
+      <div style="padding:8px 16px;font-size:0.74rem;color:var(--text-muted);border-bottom:1px solid var(--border-subtle);" data-i18n="aiWordLimitNote">
+        Max 60 words per message • 10 messages/day
+      </div>
+
+      <div id="xth-ai-messages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;"></div>
+
+      <form id="xth-ai-form" style="padding:12px 14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="xth-ai-input" placeholder="Ask X Treme AI (max 60 words)..." style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;" />
+          <button type="submit" id="xth-ai-submit-btn" class="btn btn-primary" style="padding:8px 14px;">Ask</button>
+        </div>
+        <div id="xth-ai-word-counter" style="font-size:0.72rem;color:var(--text-secondary);text-align:right;">0 / 60 words</div>
+      </form>
+    </aside>
+
+    <!-- Google Login Prompt Modal -->
+    <div id="xth-login-modal" class="xth-modal-backdrop">
+      <div class="xth-modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-size:1.1rem;" data-i18n="signInGoogle">Continue with Google</h3>
+          <button type="button" id="xth-close-login-modal" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="guestNotice">
+          Guest mode active: browse and watch anytime. Sign in with Google for chats, friends, library, and AI.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" id="xth-demo-google-login" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Welcome Popup Modal -->
+    <div id="xth-welcome-modal" class="xth-modal-backdrop">
+      <div class="xth-modal" style="text-align:center;">
+        <img id="xth-welcome-dp" src="${XTH_CONFIG.brand.defaultAvatarFallback}" alt="Google DP" style="width:68px;height:68px;border-radius:50%;margin:0 auto 12px;border:2px solid var(--border-strong);object-fit:cover;" />
+        <h3 style="font-size:1.2rem;margin-bottom:6px;" data-i18n="welcomeTitle">Welcome to X Treme HUB</h3>
+        <p id="xth-welcome-user-name" style="font-size:0.9rem;color:var(--accent-gold);font-weight:600;margin-bottom:8px;"></p>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="welcomeMessage">
+          Step into the monochrome cinema & community hub.
+        </p>
+        <button type="button" id="xth-close-welcome-modal" class="btn btn-primary">Enter X Treme HUB</button>
+      </div>
+    </div>
+  `;
+
+  document.body.prepend(shellRoot);
+  renderAuthButton(user);
+  applyTranslations(lang);
+  bindShellEvents();
+  renderGlobalChat();
+  updateAiQuotaUI();
+}
+
+function renderAuthButton(user) {
+  const slot = document.getElementById("xth-auth-slot");
+  if (!slot) return;
+
+  if (!user) {
+    slot.innerHTML = `<button type="button" id="xth-nav-login-btn" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>`;
+    document.getElementById("xth-nav-login-btn")?.addEventListener("click", () => {
+      openLoginModal();
+    });
+  } else {
+    const dp = user.photoURL || XTH_CONFIG.brand.defaultAvatarFallback;
+    slot.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <img src="${dp}" alt="${user.name}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);" />
+        <span style="font-size:0.82rem;font-weight:600;">${user.name}</span>
+        ${renderVerifiedBadge(user)}
+        <button type="button" id="xth-nav-logout-btn" class="btn btn-ghost" style="padding:6px 11px;font-size:0.78rem;" data-i18n="signOut">Sign Out</button>
+      </div>
+    `;
+    document.getElementById("xth-nav-logout-btn")?.addEventListener("click", () => {
+      localStorage.removeItem(SESSION_USER_KEY);
+      window.location.reload();
+    });
+  }
+}
+
+export function openLoginModal() {
+  document.getElementById("xth-login-modal")?.classList.add("open");
+}
+
+function closeLoginModal() {
+  document.getElementById("xth-login-modal")?.classList.remove("open");
+}
+
+export function requireAuthOrPrompt(onAuthenticated) {
+  const user = getCurrentUser();
+  if (user) {
+    onAuthenticated(user);
+    return true;
+  }
+  openLoginModal();
+  return false;
+}
+
+function showWelcomePopupIfNeeded(user) {
+  const key = `${WELCOME_SEEN_PREFIX}${user.uid}`;
+  if (sessionStorage.getItem(key) === "1") return;
+  sessionStorage.setItem(key, "1");
+
+  const dpEl = document.getElementById("xth-welcome-dp");
+  const nameEl = document.getElementById("xth-welcome-user-name");
+  if (dpEl) dpEl.src = user.photoURL || XTH_CONFIG.brand.defaultAvatarFallback;
+  if (nameEl) nameEl.textContent = `${user.name} (${user.email})`;
+  document.getElementById("xth-welcome-modal")?.classList.add("open");
+}
+
+function completeGoogleSignIn(profile) {
+  const userRecord = {
+    uid: profile.uid || `u_${Date.now()}`,
+    name: profile.name || "Member",
+    handle: profile.handle || `@${(profile.name || "member").toLowerCase().replace(/\s+/g, "_")}`,
+    email: profile.email || "member@gmail.com",
+    photoURL: profile.photoURL || XTH_CONFIG.brand.defaultAvatarFallback,
+    isVerified: Boolean(profile.isVerified),
+    verifiedUntil: profile.verifiedUntil || null,
+    joinedGlobalCommunity: true
+  };
+
+  localStorage.setItem(SESSION_USER_KEY, JSON.stringify(userRecord));
+  closeLoginModal();
+  renderAuthButton(userRecord);
+  showWelcomePopupIfNeeded(userRecord);
+  renderGlobalChat();
+}
+
+function renderGlobalChat() {
+  const listEl = document.getElementById("xth-global-messages-list");
+  const lastTimeEl = document.getElementById("xth-last-msg-time");
+  const hideBtn = document.getElementById("xth-toggle-hide-global");
+  if (!listEl) return;
+
+  const msgs = getGlobalMessages();
+  const isHidden = localStorage.getItem(HIDE_GLOBAL_KEY) === "1";
+
+  if (hideBtn) {
+    hideBtn.textContent = isHidden ? t("showMessages") : t("hideMessages");
+  }
+
+  if (lastTimeEl) {
+    const latest = msgs[msgs.length - 1];
+    lastTimeEl.textContent = `${t("lastMessageAt")}: ${latest ? formatTimeShort(latest.createdAt) : "--:--"} (Clears 12:00 PM)`;
+  }
+
+  if (isHidden) {
+    listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:0.84rem;">Global messages hidden. Click "${t("showMessages")}" to view.</div>`;
+    return;
+  }
+
+  if (!msgs.length) {
+    listEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:0.84rem;">No messages since 12:00 PM reset. Start the conversation!</div>`;
+    return;
+  }
+
+  listEl.innerHTML = msgs
+    .map((m) => {
+      const bubbleClass = m.isAdmin ? "msg-bubble msg-bubble--gold" : "msg-bubble msg-bubble--blue";
+      return `
+        <div class="${bubbleClass}">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:0.76rem;">
+            <img src="${m.photoURL || XTH_CONFIG.brand.defaultAvatarFallback}" alt="${m.senderName}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" />
+            <strong style="color:${m.isAdmin ? "var(--accent-gold)" : "#93c5fd"};">${m.senderName}</strong>
+            <span style="color:var(--text-muted);">${m.handle || ""}</span>
+            ${renderVerifiedBadge(m)}
+            <span style="margin-left:auto;color:var(--text-muted);font-size:0.7rem;">${formatTimeShort(m.createdAt)}</span>
+          </div>
+          <div style="font-size:0.86rem;">${formatMentions(m.text)}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  listEl.scrollTop = listEl.scrollHeight;
+}
+
+function updateAiQuotaUI() {
+  const quotaEl = document.getElementById("xth-ai-quota-status");
+  if (!quotaEl) return;
+  const usage = getAiUsageToday();
+  const remaining = Math.max(0, XTH_CONFIG.aiLimits.dailyMessageLimit - usage.count);
+  quotaEl.textContent = `${t("aiQuotaLabel")}: ${remaining} / ${XTH_CONFIG.aiLimits.dailyMessageLimit}`;
+}
+
+function bindShellEvents() {
+  const chatDrawer = document.getElementById("xth-chat-drawer");
+  const aiDrawer = document.getElementById("xth-ai-drawer");
+
+  document.getElementById("xth-lang-select")?.addEventListener("change", (e) => {
+    setLanguage(e.target.value);
+    renderGlobalChat();
+    updateAiQuotaUI();
+  });
+
+  document.getElementById("xth-open-chat-btn")?.addEventListener("click", () => {
+    requireAuthOrPrompt(() => {
+      aiDrawer?.classList.remove("open");
+      chatDrawer?.classList.toggle("open");
+      localStorage.setItem(UNREAD_GLOBAL_KEY, "0");
+      localStorage.setItem(UNREAD_DM_KEY, "0");
+      const navDot = document.getElementById("nav-dm-dot");
+      const shellDot = document.getElementById("shell-chat-dot");
+      const drawerDot = document.getElementById("drawer-dm-dot");
+      if (navDot) navDot.style.display = "none";
+      if (shellDot) shellDot.style.display = "none";
+      if (drawerDot) drawerDot.style.display = "none";
+      renderGlobalChat();
+    });
+  });
+
+  document.getElementById("xth-close-chat-drawer")?.addEventListener("click", () => {
+    chatDrawer?.classList.remove("open");
+  });
+
+  document.getElementById("xth-open-ai-btn")?.addEventListener("click", () => {
+    requireAuthOrPrompt(() => {
+      chatDrawer?.classList.remove("open");
+      aiDrawer?.classList.toggle("open");
+      updateAiQuotaUI();
+    });
+  });
+
+  document.getElementById("xth-close-ai-drawer")?.addEventListener("click", () => {
+    aiDrawer?.classList.remove("open");
+  });
+
+  document.getElementById("xth-toggle-hide-global")?.addEventListener("click", () => {
+    const next = localStorage.getItem(HIDE_GLOBAL_KEY) === "1" ? "0" : "1";
+    localStorage.setItem(HIDE_GLOBAL_KEY, next);
+    renderGlobalChat();
+  });
+
+  // @Mention quick suggestion bar when typing '@'
+  const globalInput = document.getElementById("xth-global-input");
+  const mentionBox = document.getElementById("xth-mention-suggestions");
+  const sampleMembers = ["@admin_support", "@cinema_pro", "@anime_otaku", "@noir_watcher"];
+
+  globalInput?.addEventListener("input", () => {
+    const val = globalInput.value;
+    const match = val.match(/@([a-zA-Z0-9_]*)$/);
+    if (!match || !mentionBox) {
+      if (mentionBox) mentionBox.style.display = "none";
+      return;
+    }
+    const query = match[1].toLowerCase();
+    const matches = sampleMembers.filter((m) => m.toLowerCase().includes(`@${query}`));
+    if (!matches.length) {
+      mentionBox.style.display = "none";
+      return;
+    }
+    mentionBox.style.display = "flex";
+    mentionBox.innerHTML = matches
+      .map((tag) => `<button type="button" class="btn btn-blue" style="padding:3px 9px;font-size:0.74rem;" data-mention="${tag}">${tag}</button>`)
+      .join("");
+
+    mentionBox.querySelectorAll("[data-mention]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tag = btn.getAttribute("data-mention");
+        globalInput.value = val.replace(/@([a-zA-Z0-9_]*)$/, `${tag} `);
+        mentionBox.style.display = "none";
+        globalInput.focus();
+      });
+    });
+  });
+
+  // Global Chat Send
+  document.getElementById("xth-global-chat-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    requireAuthOrPrompt((user) => {
+      const text = (globalInput?.value || "").trim();
+      if (!text) return;
+      const msgs = getGlobalMessages();
+      msgs.push({
+        id: `gm_${Date.now()}`,
+        senderUid: user.uid,
+        senderName: user.name,
+        handle: user.handle,
+        photoURL: user.photoURL,
+        isVerified: user.isVerified,
+        verifiedUntil: user.verifiedUntil,
+        isAdmin: false,
+        text,
+        createdAt: new Date().toISOString()
+      });
+      saveGlobalMessages(msgs);
+      if (globalInput) globalInput.value = "";
+      if (mentionBox) mentionBox.style.display = "none";
+      renderGlobalChat();
+    });
+  });
+
+  // AI Supporter Word Counter (Max 60 Words) & Sequential AI Connection
+  const aiInput = document.getElementById("xth-ai-input");
+  const wordCounter = document.getElementById("xth-ai-word-counter");
+  const aiSubmitBtn = document.getElementById("xth-ai-submit-btn");
+
+  aiInput?.addEventListener("input", () => {
+    const words = countWords(aiInput.value);
+    if (wordCounter) {
+      wordCounter.textContent = `${words} / ${XTH_CONFIG.aiLimits.maxWordsPerMessage} words`;
+      wordCounter.style.color = words > XTH_CONFIG.aiLimits.maxWordsPerMessage ? "var(--danger)" : "var(--text-secondary)";
+    }
+  });
+
+  document.getElementById("xth-ai-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    requireAuthOrPrompt(async () => {
+      const promptText = (aiInput?.value || "").trim();
+      if (!promptText) return;
+
+      const wordCount = countWords(promptText);
+      if (wordCount > XTH_CONFIG.aiLimits.maxWordsPerMessage) {
+        alert(`Limit exceeded: maximum ${XTH_CONFIG.aiLimits.maxWordsPerMessage} words per AI message.`);
+        return;
+      }
+
+      const aiFeed = document.getElementById("xth-ai-messages");
+      const cappedWords = promptText
+        .split(/\s+/)
+        .slice(0, XTH_CONFIG.aiLimits.maxWordsPerMessage)
+        .join(" ");
+
+      if (aiSubmitBtn) {
+        aiSubmitBtn.disabled = true;
+        aiSubmitBtn.textContent = "...";
+      }
+
+      try {
+        const result = await askXtremeAiSequential(cappedWords);
+        updateAiQuotaUI();
+
+        if (aiFeed) {
+          aiFeed.innerHTML += `
+            <div class="msg-bubble msg-bubble--blue" style="align-self:flex-end;">
+              <div style="font-size:0.84rem;">${cappedWords}</div>
+            </div>
+            <div class="msg-bubble msg-bubble--gold" style="align-self:flex-start;">
+              <div style="font-size:0.72rem;color:var(--accent-gold);margin-bottom:2px;">X Treme AI (${result.remainingToday} left today)</div>
+              <div style="font-size:0.84rem;">${result.reply}</div>
+            </div>
+          `;
+          aiFeed.scrollTop = aiFeed.scrollHeight;
+        }
+
+        if (aiInput) aiInput.value = "";
+        if (wordCounter) {
+          wordCounter.textContent = `0 / ${XTH_CONFIG.aiLimits.maxWordsPerMessage} words`;
+          wordCounter.style.color = "var(--text-secondary)";
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        if (aiSubmitBtn) {
+          aiSubmitBtn.disabled = false;
+          aiSubmitBtn.textContent = "Ask";
+        }
+      }
+    });
+  });
+
+  // Login & Welcome Modal Controls
+  document.getElementById("xth-close-login-modal")?.addEventListener("click", closeLoginModal);
+  document.getElementById("xth-close-welcome-modal")?.addEventListener("click", () => {
+    document.getElementById("xth-welcome-modal")?.classList.remove("open");
+  });
+
+  document.getElementById("xth-demo-google-login")?.addEventListener("click", () => {
+    completeGoogleSignIn({
+      uid: "google_user_001",
+      name: "Kusal Perera",
+      handle: "@kusal_xth",
+      email: "kusal.perera@gmail.com",
+      photoURL: "https://api.dicebear.com/9.x/avataaars/svg?seed=Kusal",
+      isVerified: false,
+      verifiedUntil: null
+    });
+  });
+}
