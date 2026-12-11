@@ -20,7 +20,7 @@ const HIDE_GLOBAL_KEY = "xth_hide_global_msgs";
 const UNREAD_GLOBAL_KEY = "xth_unread_global_dot";
 const UNREAD_DM_KEY = "xth_unread_dm_dot";
 const AI_USAGE_KEY = "xth_ai_daily_usage";
-const LOGO_SRC = "assets/logo.png";
+const LOGO_SRC = "assets/footer-logo.png";
 
 function ensureFavicon() {
   if (document.querySelector('link[rel="icon"]')) return;
@@ -31,13 +31,26 @@ function ensureFavicon() {
   document.head.appendChild(link);
 }
 
-function renderBrandLogoHtml() {
+function renderNavLogoHtml() {
   return `
     <span class="xth-brand-logo">
       <img
         src="${LOGO_SRC}"
         alt="X Treme HUB Logo"
         onerror="this.parentElement.outerHTML='<span class=&quot;xth-brand-mark&quot;>X</span>';"
+      />
+    </span>
+  `;
+}
+
+function renderFooterLogoHtml() {
+  return `
+    <span class="xth-footer-logo-wrap">
+      <img
+        src="${LOGO_SRC}"
+        alt="X Treme HUB"
+        class="xth-footer-logo-img"
+        onerror="this.outerHTML='<span class=&quot;xth-brand-mark&quot;>X</span>';"
       />
     </span>
   `;
@@ -131,7 +144,7 @@ export function mountShell(activePage = "index.html") {
   shellRoot.innerHTML = `
     <header class="xth-navbar">
       <a href="index.html" class="xth-brand">
-        ${renderBrandLogoHtml()}
+        ${renderNavLogoHtml()}
         <span data-i18n="brandName">X Treme HUB</span>
       </a>
 
@@ -163,7 +176,6 @@ export function mountShell(activePage = "index.html") {
       </div>
     </header>
 
-    <!-- Chat Drawer: Golden Admin Support + Blue Normal Chats + Auto-Joined Global Community -->
     <aside id="xth-chat-drawer" class="xth-drawer" aria-label="Chat Drawer">
       <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div>
@@ -204,7 +216,6 @@ export function mountShell(activePage = "index.html") {
       </form>
     </aside>
 
-    <!-- AI Supporter Drawer: Daily 10 Messages + Max 60 Words per Message -->
     <aside id="xth-ai-drawer" class="xth-drawer" aria-label="X Treme AI Supporter">
       <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
         <div>
@@ -229,7 +240,6 @@ export function mountShell(activePage = "index.html") {
       </form>
     </aside>
 
-    <!-- Google Login Prompt Modal -->
     <div id="xth-login-modal" class="xth-modal-backdrop">
       <div class="xth-modal">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -245,7 +255,6 @@ export function mountShell(activePage = "index.html") {
       </div>
     </div>
 
-    <!-- Welcome Popup Modal -->
     <div id="xth-welcome-modal" class="xth-modal-backdrop">
       <div class="xth-modal" style="text-align:center;">
         <img id="xth-welcome-dp" src="${XTH_CONFIG.brand.defaultAvatarFallback}" alt="Google DP" style="width:68px;height:68px;border-radius:50%;margin:0 auto 12px;border:2px solid var(--border-strong);object-fit:cover;" />
@@ -280,11 +289,11 @@ function renderAuthButton(user) {
   } else {
     const dp = user.photoURL || XTH_CONFIG.brand.defaultAvatarFallback;
     slot.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;">
-        <img src="${dp}" alt="${user.name}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);" />
-        <span style="font-size:0.82rem;font-weight:600;">${user.name}</span>
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <img src="${dp}" alt="${user.name}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);flex-shrink:0;" />
+        <span style="font-size:0.82rem;font-weight:600;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${user.name}</span>
         ${renderVerifiedBadge(user)}
-        <button type="button" id="xth-nav-logout-btn" class="btn btn-ghost" style="padding:6px 11px;font-size:0.78rem;" data-i18n="signOut">Sign Out</button>
+        <button type="button" id="xth-nav-logout-btn" class="btn btn-ghost" style="padding:6px 11px;font-size:0.78rem;flex-shrink:0;" data-i18n="signOut">Sign Out</button>
       </div>
     `;
     document.getElementById("xth-nav-logout-btn")?.addEventListener("click", () => {
@@ -627,8 +636,8 @@ export function mountSiteFooter() {
   footer.innerHTML = `
     <div class="xth-footer-inner">
       <div>
-        <div class="xth-brand" style="margin-bottom:10px;">
-          ${renderBrandLogoHtml()}
+        <div class="xth-brand" style="margin-bottom:12px;">
+          ${renderFooterLogoHtml()}
           <span>X Treme HUB</span>
         </div>
         <p>
@@ -655,12 +664,24 @@ export function mountSiteFooter() {
 
       <div>
         <div class="xth-footer-heading">Social Media</div>
-        <p style="margin-bottom:6px;">Follow X Treme HUB channels:</p>
+        <p style="margin-bottom:8px;">Follow X Treme HUB channels:</p>
         <div class="xth-social-row">
-          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="xth-social-pill">▶ YouTube</a>
-          <a href="https://telegram.org" target="_blank" rel="noopener noreferrer" class="xth-social-pill">✈ Telegram</a>
-          <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="xth-social-pill">💬 Discord</a>
-          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="xth-social-pill">◎ Instagram</a>
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--yt" aria-label="YouTube">
+            <span class="xth-social-badge">▶</span>
+            <span>YouTube</span>
+          </a>
+          <a href="https://telegram.org" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--tg" aria-label="Telegram">
+            <span class="xth-social-badge">✈</span>
+            <span>Telegram</span>
+          </a>
+          <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--dc" aria-label="Discord">
+            <span class="xth-social-badge">💬</span>
+            <span>Discord</span>
+          </a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--ig" aria-label="Instagram">
+            <span class="xth-social-badge">◎</span>
+            <span>Instagram</span>
+          </a>
         </div>
       </div>
     </div>
