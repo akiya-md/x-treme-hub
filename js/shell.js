@@ -1,11 +1,5 @@
 /**
  * X Treme HUB - Shared UI Shell (Navbar, Welcome Popup, Chat Drawer, AI Drawer)
- * Enforces:
- * - Guest browse/watch without login; Google login for social & AI
- * - Welcome popup upon Google sign-in using Google DP
- * - Auto-joined Global Community (cannot leave, hide toggle, @mention, green dot, last timestamp, 12:00 PM clear)
- * - Golden Admin Support thread (no block/unblock) & Blue normal user chat bars
- * - AI Supporter connected to askXtremeAiSequential() (max 10 messages/day, max 60 words per message)
  */
 
 import { XTH_CONFIG, countWords, getTodayKey } from "./config.js";
@@ -20,23 +14,27 @@ const HIDE_GLOBAL_KEY = "xth_hide_global_msgs";
 const UNREAD_GLOBAL_KEY = "xth_unread_global_dot";
 const UNREAD_DM_KEY = "xth_unread_dm_dot";
 const AI_USAGE_KEY = "xth_ai_daily_usage";
-const LOGO_SRC = "assets/footer-logo.png";
+
+const NAV_LOGO_SRC = "assets/logo.png";
+const FOOTER_LOGO_SRC = "assets/footer-logo.png";
 
 function ensureFavicon() {
-  if (document.querySelector('link[rel="icon"]')) return;
-  const link = document.createElement("link");
-  link.rel = "icon";
-  link.type = "image/png";
-  link.href = LOGO_SRC;
-  document.head.appendChild(link);
+  let link = document.querySelector('link[rel="icon"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/png";
+    document.head.appendChild(link);
+  }
+  link.href = NAV_LOGO_SRC;
 }
 
 function renderNavLogoHtml() {
   return `
     <span class="xth-brand-logo">
       <img
-        src="${LOGO_SRC}"
-        alt="X Treme HUB Logo"
+        src="${NAV_LOGO_SRC}"
+        alt="X Treme HUB"
         onerror="this.parentElement.outerHTML='<span class=&quot;xth-brand-mark&quot;>X</span>';"
       />
     </span>
@@ -47,10 +45,10 @@ function renderFooterLogoHtml() {
   return `
     <span class="xth-footer-logo-wrap">
       <img
-        src="${LOGO_SRC}"
+        src="${FOOTER_LOGO_SRC}"
         alt="X Treme HUB"
         class="xth-footer-logo-img"
-        onerror="this.outerHTML='<span class=&quot;xth-brand-mark&quot;>X</span>';"
+        onerror="this.src='${NAV_LOGO_SRC}';"
       />
     </span>
   `;
@@ -139,136 +137,138 @@ export function mountShell(activePage = "index.html") {
   const hasGlobalUnread = localStorage.getItem(UNREAD_GLOBAL_KEY) === "1";
   const hasDmUnread = localStorage.getItem(UNREAD_DM_KEY) === "1";
 
-  const shellRoot = document.createElement("div");
-  shellRoot.id = "xth-shell-root";
-  shellRoot.innerHTML = `
-    <header class="xth-navbar">
-      <a href="index.html" class="xth-brand">
-        ${renderNavLogoHtml()}
-        <span data-i18n="brandName">X Treme HUB</span>
-      </a>
-
-      <nav class="xth-nav-links">
-        <a href="index.html" class="xth-nav-link ${activePage === "index.html" ? "active" : ""}" data-i18n="navHome">Home</a>
-        <a href="anime.html" class="xth-nav-link ${activePage === "anime.html" ? "active" : ""}" data-i18n="navAnime">Anime</a>
-        <a href="movies.html" class="xth-nav-link ${activePage === "movies.html" ? "active" : ""}" data-i18n="navMovies">Movies</a>
-        <a href="friends.html" class="xth-nav-link ${activePage === "friends.html" ? "active" : ""}">
-          <span data-i18n="navFriends">Friends & Chat</span>
-          ${hasDmUnread ? '<span class="dot-green" id="nav-dm-dot"></span>' : '<span class="dot-green" id="nav-dm-dot" style="display:none;"></span>'}
+  if (!document.getElementById("xth-shell-root")) {
+    const shellRoot = document.createElement("div");
+    shellRoot.id = "xth-shell-root";
+    shellRoot.innerHTML = `
+      <header class="xth-navbar">
+        <a href="index.html" class="xth-brand">
+          ${renderNavLogoHtml()}
+          <span data-i18n="brandName">X Treme HUB</span>
         </a>
-        <a href="profile.html" class="xth-nav-link ${activePage === "profile.html" ? "active" : ""}" data-i18n="navProfile">Profile</a>
-        <a href="leaderboard.html" class="xth-nav-link ${activePage === "leaderboard.html" ? "active" : ""}" data-i18n="navLeaderboard">Top 100</a>
-      </nav>
 
-      <div class="xth-nav-actions">
-        <select id="xth-lang-select" aria-label="Language" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:7px 12px;font-size:0.82rem;">
-          ${XTH_CONFIG.languages.map((l) => `<option value="${l.code}" ${l.code === lang ? "selected" : ""}>${l.native}</option>`).join("")}
-        </select>
+        <nav class="xth-nav-links">
+          <a href="index.html" class="xth-nav-link ${activePage === "index.html" ? "active" : ""}" data-i18n="navHome">Home</a>
+          <a href="anime.html" class="xth-nav-link ${activePage === "anime.html" ? "active" : ""}" data-i18n="navAnime">Anime</a>
+          <a href="movies.html" class="xth-nav-link ${activePage === "movies.html" ? "active" : ""}" data-i18n="navMovies">Movies</a>
+          <a href="friends.html" class="xth-nav-link ${activePage === "friends.html" ? "active" : ""}">
+            <span data-i18n="navFriends">Friends & Chat</span>
+            ${hasDmUnread ? '<span class="dot-green" id="nav-dm-dot"></span>' : '<span class="dot-green" id="nav-dm-dot" style="display:none;"></span>'}
+          </a>
+          <a href="profile.html" class="xth-nav-link ${activePage === "profile.html" ? "active" : ""}" data-i18n="navProfile">Profile</a>
+          <a href="leaderboard.html" class="xth-nav-link ${activePage === "leaderboard.html" ? "active" : ""}" data-i18n="navLeaderboard">Top 100</a>
+        </nav>
 
-        <button type="button" id="xth-open-chat-btn" class="btn btn-ghost">
-          <span>Chat</span>
-          <span class="dot-green" id="shell-chat-dot" style="${hasGlobalUnread || hasDmUnread ? "" : "display:none;"}"></span>
-        </button>
+        <div class="xth-nav-actions">
+          <select id="xth-lang-select" aria-label="Language" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:7px 12px;font-size:0.82rem;">
+            ${XTH_CONFIG.languages.map((l) => `<option value="${l.code}" ${l.code === lang ? "selected" : ""}>${l.native}</option>`).join("")}
+          </select>
 
-        <button type="button" id="xth-open-ai-btn" class="btn btn-ghost" data-i18n="aiSupporter">X Treme AI</button>
+          <button type="button" id="xth-open-chat-btn" class="btn btn-ghost">
+            <span>Chat</span>
+            <span class="dot-green" id="shell-chat-dot" style="${hasGlobalUnread || hasDmUnread ? "" : "display:none;"}"></span>
+          </button>
 
-        <div id="xth-auth-slot"></div>
-      </div>
-    </header>
+          <button type="button" id="xth-open-ai-btn" class="btn btn-ghost" data-i18n="aiSupporter">X Treme AI</button>
 
-    <aside id="xth-chat-drawer" class="xth-drawer" aria-label="Chat Drawer">
-      <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div>
-          <div style="font-weight:700;font-size:0.95rem;" data-i18n="globalChat">Global Community</div>
-          <div id="xth-last-msg-time" style="font-size:0.75rem;color:var(--text-secondary);">Last message: --:--</div>
+          <div id="xth-auth-slot"></div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" id="xth-toggle-hide-global" class="btn btn-ghost" style="padding:5px 10px;font-size:0.76rem;" data-i18n="hideMessages">Hide Messages</button>
-          <button type="button" id="xth-close-chat-drawer" class="btn btn-ghost" style="padding:5px 10px;">✕</button>
-        </div>
-      </div>
+      </header>
 
-      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border-subtle);">
-        <div class="chat-item chat-item--admin-support" id="xth-admin-support-bar">
+      <aside id="xth-chat-drawer" class="xth-drawer" aria-label="Chat Drawer">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
-            <div style="font-weight:700;font-size:0.86rem;color:var(--accent-gold);">★ <span data-i18n="adminSupport">Admin Support</span></div>
-            <div style="font-size:0.73rem;color:var(--text-secondary);">Pinned • Block/Unblock disabled</div>
+            <div style="font-weight:700;font-size:0.95rem;" data-i18n="globalChat">Global Community</div>
+            <div id="xth-last-msg-time" style="font-size:0.75rem;color:var(--text-secondary);">Last message: --:--</div>
           </div>
-          <span class="btn btn-gold" style="padding:4px 10px;font-size:0.73rem;">Official</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="xth-toggle-hide-global" class="btn btn-ghost" style="padding:5px 10px;font-size:0.76rem;" data-i18n="hideMessages">Hide Messages</button>
+            <button type="button" id="xth-close-chat-drawer" class="btn btn-ghost" style="padding:5px 10px;">✕</button>
+          </div>
         </div>
 
-        <div class="chat-item" id="xth-normal-chat-bar">
+        <div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border-subtle);">
+          <div class="chat-item chat-item--admin-support" id="xth-admin-support-bar">
+            <div>
+              <div style="font-weight:700;font-size:0.86rem;color:var(--accent-gold);">★ <span data-i18n="adminSupport">Admin Support</span></div>
+              <div style="font-size:0.73rem;color:var(--text-secondary);">Pinned • Block/Unblock disabled</div>
+            </div>
+            <span class="btn btn-gold" style="padding:4px 10px;font-size:0.73rem;">Official</span>
+          </div>
+
+          <div class="chat-item" id="xth-normal-chat-bar">
+            <div>
+              <div style="font-weight:600;font-size:0.85rem;color:#93c5fd;">Direct Chats (Blue)</div>
+              <div style="font-size:0.73rem;color:var(--text-secondary);">Auto-clears in 14 days • 100 msgs/day</div>
+            </div>
+            <span class="dot-green" id="drawer-dm-dot" style="${hasDmUnread ? "" : "display:none;"}"></span>
+          </div>
+        </div>
+
+        <div id="xth-global-messages-list" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div id="xth-mention-suggestions" style="display:none;padding:6px 14px;background:var(--bg-elevated);border-top:1px solid var(--border-subtle);font-size:0.78rem;gap:6px;flex-wrap:wrap;"></div>
+
+        <form id="xth-global-chat-form" style="padding:12px 14px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;">
+          <input type="text" id="xth-global-input" placeholder="Type message... use @username to mention" style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;" />
+          <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Send</button>
+        </form>
+      </aside>
+
+      <aside id="xth-ai-drawer" class="xth-drawer" aria-label="X Treme AI Supporter">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
           <div>
-            <div style="font-weight:600;font-size:0.85rem;color:#93c5fd;">Direct Chats (Blue)</div>
-            <div style="font-size:0.73rem;color:var(--text-secondary);">Auto-clears in 14 days • 100 msgs/day</div>
+            <div style="font-weight:700;font-size:0.95rem;" data-i18n="aiSupporter">X Treme AI</div>
+            <div id="xth-ai-quota-status" style="font-size:0.74rem;color:var(--text-secondary);"></div>
           </div>
-          <span class="dot-green" id="drawer-dm-dot" style="${hasDmUnread ? "" : "display:none;"}"></span>
+          <button type="button" id="xth-close-ai-drawer" class="btn btn-ghost" style="padding:5px 10px;">✕</button>
+        </div>
+
+        <div style="padding:8px 16px;font-size:0.74rem;color:var(--text-muted);border-bottom:1px solid var(--border-subtle);" data-i18n="aiWordLimitNote">
+          Max 60 words per message • 10 messages/day
+        </div>
+
+        <div id="xth-ai-messages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;"></div>
+
+        <form id="xth-ai-form" style="padding:12px 14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="xth-ai-input" placeholder="Ask X Treme AI (max 60 words)..." style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;" />
+            <button type="submit" id="xth-ai-submit-btn" class="btn btn-primary" style="padding:8px 14px;">Ask</button>
+          </div>
+          <div id="xth-ai-word-counter" style="font-size:0.72rem;color:var(--text-secondary);text-align:right;">0 / 60 words</div>
+        </form>
+      </aside>
+
+      <div id="xth-login-modal" class="xth-modal-backdrop">
+        <div class="xth-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="font-size:1.1rem;" data-i18n="signInGoogle">Continue with Google</h3>
+            <button type="button" id="xth-close-login-modal" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
+          </div>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="guestNotice">
+            Guest mode active: browse and watch anytime. Sign in with Google for chats, friends, library, and AI.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button type="button" id="xth-demo-google-login" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>
+          </div>
         </div>
       </div>
 
-      <div id="xth-global-messages-list" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;"></div>
-
-      <div id="xth-mention-suggestions" style="display:none;padding:6px 14px;background:var(--bg-elevated);border-top:1px solid var(--border-subtle);font-size:0.78rem;gap:6px;flex-wrap:wrap;"></div>
-
-      <form id="xth-global-chat-form" style="padding:12px 14px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;">
-        <input type="text" id="xth-global-input" placeholder="Type message... use @username to mention" style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;" />
-        <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Send</button>
-      </form>
-    </aside>
-
-    <aside id="xth-ai-drawer" class="xth-drawer" aria-label="X Treme AI Supporter">
-      <div style="padding:14px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
-        <div>
-          <div style="font-weight:700;font-size:0.95rem;" data-i18n="aiSupporter">X Treme AI</div>
-          <div id="xth-ai-quota-status" style="font-size:0.74rem;color:var(--text-secondary);"></div>
-        </div>
-        <button type="button" id="xth-close-ai-drawer" class="btn btn-ghost" style="padding:5px 10px;">✕</button>
-      </div>
-
-      <div style="padding:8px 16px;font-size:0.74rem;color:var(--text-muted);border-bottom:1px solid var(--border-subtle);" data-i18n="aiWordLimitNote">
-        Max 60 words per message • 10 messages/day
-      </div>
-
-      <div id="xth-ai-messages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;"></div>
-
-      <form id="xth-ai-form" style="padding:12px 14px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="xth-ai-input" placeholder="Ask X Treme AI (max 60 words)..." style="flex:1;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:9px 14px;font-size:0.85rem;" />
-          <button type="submit" id="xth-ai-submit-btn" class="btn btn-primary" style="padding:8px 14px;">Ask</button>
-        </div>
-        <div id="xth-ai-word-counter" style="font-size:0.72rem;color:var(--text-secondary);text-align:right;">0 / 60 words</div>
-      </form>
-    </aside>
-
-    <div id="xth-login-modal" class="xth-modal-backdrop">
-      <div class="xth-modal">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 style="font-size:1.1rem;" data-i18n="signInGoogle">Continue with Google</h3>
-          <button type="button" id="xth-close-login-modal" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
-        </div>
-        <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="guestNotice">
-          Guest mode active: browse and watch anytime. Sign in with Google for chats, friends, library, and AI.
-        </p>
-        <div style="display:flex;gap:10px;justify-content:flex-end;">
-          <button type="button" id="xth-demo-google-login" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>
+      <div id="xth-welcome-modal" class="xth-modal-backdrop">
+        <div class="xth-modal" style="text-align:center;">
+          <img id="xth-welcome-dp" src="${XTH_CONFIG.brand.defaultAvatarFallback}" alt="Google DP" style="width:68px;height:68px;border-radius:50%;margin:0 auto 12px;border:2px solid var(--border-strong);object-fit:cover;" />
+          <h3 style="font-size:1.2rem;margin-bottom:6px;" data-i18n="welcomeTitle">Welcome to X Treme HUB</h3>
+          <p id="xth-welcome-user-name" style="font-size:0.9rem;color:var(--accent-gold);font-weight:600;margin-bottom:8px;"></p>
+          <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="welcomeMessage">
+            Step into the monochrome cinema & community hub.
+          </p>
+          <button type="button" id="xth-close-welcome-modal" class="btn btn-primary">Enter X Treme HUB</button>
         </div>
       </div>
-    </div>
+    `;
+    document.body.prepend(shellRoot);
+  }
 
-    <div id="xth-welcome-modal" class="xth-modal-backdrop">
-      <div class="xth-modal" style="text-align:center;">
-        <img id="xth-welcome-dp" src="${XTH_CONFIG.brand.defaultAvatarFallback}" alt="Google DP" style="width:68px;height:68px;border-radius:50%;margin:0 auto 12px;border:2px solid var(--border-strong);object-fit:cover;" />
-        <h3 style="font-size:1.2rem;margin-bottom:6px;" data-i18n="welcomeTitle">Welcome to X Treme HUB</h3>
-        <p id="xth-welcome-user-name" style="font-size:0.9rem;color:var(--accent-gold);font-weight:600;margin-bottom:8px;"></p>
-        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="welcomeMessage">
-          Step into the monochrome cinema & community hub.
-        </p>
-        <button type="button" id="xth-close-welcome-modal" class="btn btn-primary">Enter X Treme HUB</button>
-      </div>
-    </div>
-  `;
-
-  document.body.prepend(shellRoot);
   renderAuthButton(user);
   applyTranslations(lang);
   bindShellEvents();
@@ -283,9 +283,7 @@ function renderAuthButton(user) {
 
   if (!user) {
     slot.innerHTML = `<button type="button" id="xth-nav-login-btn" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>`;
-    document.getElementById("xth-nav-login-btn")?.addEventListener("click", () => {
-      openLoginModal();
-    });
+    document.getElementById("xth-nav-login-btn")?.addEventListener("click", openLoginModal);
   } else {
     const dp = user.photoURL || XTH_CONFIG.brand.defaultAvatarFallback;
     slot.innerHTML = `
@@ -611,7 +609,7 @@ export function renderMediaCardHtml(item, buildWatchUrlFn) {
 
   return `
     <a href="${buildWatchUrlFn(item)}" class="media-card" title="${item.title}">
-      <div class="media-card-poster-wrap" style="--poster-url: url('${item.poster}');">
+      <div class="media-card-poster-wrap">
         ${yearBadge}
         ${redRibbon}
         <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
@@ -641,7 +639,7 @@ export function mountSiteFooter() {
           <span>X Treme HUB</span>
         </div>
         <p>
-          X Treme HUB is a monochrome cinema, Sinhala subtitles, anime, and global community platform built for fast browsing, quality mirrors, and real-time discussions.
+          X Treme HUB is a cinema, Sinhala subtitles, anime, and global community platform built for fast browsing, quality mirrors, and real-time discussions.
         </p>
       </div>
 
@@ -688,7 +686,7 @@ export function mountSiteFooter() {
 
     <div class="xth-footer-bottom">
       <span>© ${new Date().getFullYear()} X Treme HUB. All rights reserved.</span>
-      <span>Monochrome Cinema &amp; Community</span>
+      <span>Cinema &amp; Community Hub</span>
     </div>
   `;
   document.body.appendChild(footer);
