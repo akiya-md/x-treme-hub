@@ -68,7 +68,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Full Trending Banner (Original Colors) */
     .xth-full-banner {
       position: relative;
       border-radius: var(--radius-lg);
@@ -145,7 +144,6 @@
       background: var(--accent-gold);
     }
 
-    /* Keep original full colors on all posters */
     .media-card-poster,
     .media-card-poster-wrap::after {
       filter: none !important;
@@ -171,7 +169,6 @@
       min-width: 0;
     }
 
-    /* Pagination Bar (Pages 1 to 10) */
     .xth-pagination {
       display: flex;
       flex-wrap: wrap;
@@ -219,8 +216,8 @@
     <section class="xth-mode-bar" aria-label="Mode Switcher and Live Search">
       <div class="xth-mode-switch" role="tablist">
         <button type="button" id="mode-all-btn" class="xth-mode-btn active" data-mode="all">All</button>
-        <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime" data-i18n="switchToAnime">Anime Mode</button>
-        <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies" data-i18n="switchToMovies">Movies Mode</button>
+        <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime">Anime Mode</button>
+        <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies">Movies Mode</button>
       </div>
 
       <div class="xth-search-wrap">
@@ -228,13 +225,11 @@
           type="search"
           id="xth-home-search"
           class="xth-search-input"
-          data-i18n-placeholder="searchPlaceholder"
           placeholder="Search anime, movies, genres, or years..."
         />
       </div>
     </section>
 
-    <!-- Full Trending Banner -->
     <section class="xth-full-banner" id="xth-hero-spotlight">
       <img
         id="hero-banner-img"
@@ -254,9 +249,9 @@
           Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <a id="hero-watch-link" href="watch.html" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
-          <a href="movies.html" class="btn btn-ghost" data-i18n="navMovies">Movies</a>
-          <a href="anime.html" class="btn btn-ghost" data-i18n="navAnime">Anime</a>
+          <a id="hero-watch-link" href="watch.html" class="btn btn-primary">Watch Now</a>
+          <a href="movies.html" class="btn btn-ghost">Movies</a>
+          <a href="anime.html" class="btn btn-ghost">Anime</a>
         </div>
         <div class="xth-banner-controls">
           <button type="button" id="hero-prev-btn" class="btn btn-ghost" style="padding:6px 12px;">← Prev</button>
@@ -266,18 +261,15 @@
       </div>
     </section>
 
-    <!-- Live API Search Results -->
     <section id="xth-search-results-section" class="xth-section-block" style="display:none;">
       <div class="xth-section-header">
         <h2 class="xth-section-title">
-          Live Search Results (<span id="xth-search-count">0</span>)
-          <span id="xth-search-source-badge" style="font-size:0.76rem;color:var(--accent-gold);margin-left:8px;"></span>
+          Search Results (<span id="xth-search-count">0</span>)
         </h2>
       </div>
       <div id="xth-search-grid" class="xth-grid"></div>
     </section>
 
-    <!-- Top 10 Movies -->
     <section id="sec-top10-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Movies</h2>
@@ -286,7 +278,6 @@
       <div id="slider-top10-movies" class="xth-slider"></div>
     </section>
 
-    <!-- Top 10 Anime -->
     <section id="sec-top10-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Anime</h2>
@@ -295,7 +286,6 @@
       <div id="slider-top10-anime" class="xth-slider"></div>
     </section>
 
-    <!-- Browse Movies (20 Cards per Page • Pages 1 to 10) -->
     <section id="sec-more-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Movies Catalog — Page <span id="movies-page-num">1</span></h2>
@@ -305,7 +295,6 @@
       <div id="movies-pagination" class="xth-pagination" aria-label="Movies Pagination"></div>
     </section>
 
-    <!-- Browse Anime (20 Cards per Page • Pages 1 to 10) -->
     <section id="sec-more-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Anime Catalog — Page <span id="anime-page-num">1</span></h2>
@@ -316,348 +305,402 @@
     </section>
   </main>
 
+  <footer id="xth-site-footer" class="xth-footer">
+    <div class="xth-footer-inner">
+      <div>
+        <div class="xth-brand" style="margin-bottom:12px;">
+          <span class="xth-footer-logo-wrap">
+            <img
+              src="assets/footer-logo.png"
+              alt="X Treme HUB"
+              class="xth-footer-logo-img"
+              onerror="this.src='assets/logo.png';"
+            />
+          </span>
+          <span>X Treme HUB</span>
+        </div>
+        <p>
+          X Treme HUB is a cinema, Sinhala subtitles, anime, and global community platform built for fast browsing, quality mirrors, and real-time discussions.
+        </p>
+      </div>
+
+      <div>
+        <div class="xth-footer-heading">Legal &amp; Help</div>
+        <div class="xth-footer-links">
+          <a href="support.html">Support Center</a>
+          <a href="terms.html">Terms &amp; Conditions</a>
+          <a href="friends.html">Admin Support Thread</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="xth-footer-heading">Contact Emails</div>
+        <div class="xth-footer-links">
+          <a href="mailto:support@xtremehub.lk">support@xtremehub.lk</a>
+          <a href="mailto:admin@xtremehub.lk">admin@xtremehub.lk</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="xth-footer-heading">Social Media</div>
+        <p style="margin-bottom:8px;">Follow X Treme HUB channels:</p>
+        <div class="xth-social-row">
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--yt" aria-label="YouTube">
+            <span class="xth-social-badge">▶</span>
+            <span>YouTube</span>
+          </a>
+          <a href="https://telegram.org" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--tg" aria-label="Telegram">
+            <span class="xth-social-badge">✈</span>
+            <span>Telegram</span>
+          </a>
+          <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--dc" aria-label="Discord">
+            <span class="xth-social-badge">💬</span>
+            <span>Discord</span>
+          </a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="xth-social-3d xth-social-3d--ig" aria-label="Instagram">
+            <span class="xth-social-badge">◎</span>
+            <span>Instagram</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="xth-footer-bottom">
+      <span>© 2026 X Treme HUB. All rights reserved.</span>
+      <span>Cinema &amp; Community Hub</span>
+    </div>
+  </footer>
+
+  <!-- Standalone Core Home Renderer (Zero Import-Failure Risk) -->
+  <script>
+    (function () {
+      const MOVIE_POSTERS = [
+        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",
+        "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=85",
+        "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=85",
+        "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=85",
+        "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=85"
+      ];
+
+      const ANIME_POSTERS = [
+        "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85",
+        "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=85",
+        "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&q=85",
+        "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&q=85"
+      ];
+
+      const TOP_10_MOVIES = [
+        { type: "movie", title: "Spider-Man: Brand New Day", year: 2026, category: "Sinhala Sub", rating: "8.8", source: "cinesubz", targetUrl: "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/", poster: MOVIE_POSTERS[0] },
+        { type: "movie", title: "Spider-Man (2002)", year: 2002, category: "Sinhala Sub", rating: "8.5", source: "sinhalasub", targetUrl: "https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/", poster: MOVIE_POSTERS[1] },
+        { type: "movie", title: "Microstar (2026)", year: 2026, category: "Sci-Fi", rating: "8.4", source: "cinevibes", targetUrl: "https://cinevibes.lk/movie/microstar-2026", poster: MOVIE_POSTERS[2] },
+        { type: "movie", title: "Game of Thrones Series", year: 2011, category: "TV Series", rating: "9.2", episodes: 73, isCompleted: true, source: "cinesubz", targetUrl: "https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/", poster: MOVIE_POSTERS[3] },
+        { type: "movie", title: "The Legend of Korra", year: 2012, category: "TV Series", rating: "8.7", episodes: 52, isCompleted: true, source: "cinevibes", targetUrl: "https://cinevibes.lk/tv-show/the-legend-of-korra-2012", poster: MOVIE_POSTERS[4] },
+        { type: "movie", title: "Nightfall Protocol", year: 2026, category: "Action", rating: "8.3", source: "cinesubz", targetUrl: "https://cinesubz.lk", poster: MOVIE_POSTERS[0] },
+        { type: "movie", title: "Shadow Syndicate S1", year: 2025, category: "Crime Series", rating: "8.6", episodes: 10, source: "sinhalasub", targetUrl: "https://sinhalasub.lk", poster: MOVIE_POSTERS[1] },
+        { type: "movie", title: "Echoes of Orion", year: 2026, category: "Thriller", rating: "8.2", source: "cinevibes", targetUrl: "https://cinevibes.lk", poster: MOVIE_POSTERS[2] },
+        { type: "movie", title: "Chronicles of Ash", year: 2024, category: "Fantasy Series", rating: "8.5", isCompleted: true, source: "cinesubz", targetUrl: "https://cinesubz.lk", poster: MOVIE_POSTERS[3] },
+        { type: "movie", title: "Zero Hour", year: 2025, category: "Drama", rating: "8.1", source: "sinhalasub", targetUrl: "https://sinhalasub.lk", poster: MOVIE_POSTERS[4] }
+      ];
+
+      const TOP_10_ANIME = [
+        { type: "anime", title: "Solo Leveling: Arise", year: 2026, category: "Action Anime", rating: "9.3", episodes: 12, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[0] },
+        { type: "anime", title: "Jujutsu Kaisen Final Arc", year: 2026, category: "Shounen", rating: "9.1", episodes: 10, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] },
+        { type: "anime", title: "Demon Slayer Infinity", year: 2025, category: "Fantasy Anime", rating: "9.2", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[2] },
+        { type: "anime", title: "Cyber Ronin 2099", year: 2026, category: "Sci-Fi Anime", rating: "8.7", episodes: 8, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[3] },
+        { type: "anime", title: "Blade of the Astral", year: 2025, category: "Action", rating: "8.6", episodes: 24, isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[0] },
+        { type: "anime", title: "Crimson Phantom", year: 2026, category: "Mystery", rating: "8.5", episodes: 6, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] },
+        { type: "anime", title: "Starlight Academy", year: 2024, category: "Adventure", rating: "8.3", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[2] },
+        { type: "anime", title: "Ironbound Vanguard", year: 2025, category: "Mecha", rating: "8.4", episodes: 12, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[3] },
+        { type: "anime", title: "Moonlit Requiem", year: 2026, category: "Supernatural", rating: "8.8", episodes: 10, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[0] },
+        { type: "anime", title: "Horizon Drifters", year: 2024, category: "Action", rating: "8.2", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] }
+      ];
+
+      const CARDS_PER_PAGE = 20;
+      const TOTAL_PAGES = 10;
+
+      const MOVIE_NAMES = [
+        "Spider-Man: Brand New Day",
+        "Microstar",
+        "Game of Thrones",
+        "The Legend of Korra",
+        "Nightfall Protocol",
+        "Shadow Syndicate",
+        "Echoes of Orion",
+        "Chronicles of Ash",
+        "Zero Hour",
+        "Apex Horizon"
+      ];
+
+      const ANIME_NAMES = [
+        "Solo Leveling: Arise",
+        "Jujutsu Kaisen Final Arc",
+        "Demon Slayer Infinity",
+        "Cyber Ronin 2099",
+        "Blade of the Astral",
+        "Crimson Phantom",
+        "Starlight Academy",
+        "Ironbound Vanguard",
+        "Moonlit Requiem",
+        "Horizon Drifters"
+      ];
+
+      const ALL_200_MOVIES = Array.from({ length: CARDS_PER_PAGE * TOTAL_PAGES }, (_, idx) => {
+        const n = idx + 1;
+        const isSeries = n % 4 === 0;
+        return {
+          type: "movie",
+          title: MOVIE_NAMES[idx % MOVIE_NAMES.length] + " • #" + n,
+          year: 2020 + (n % 7),
+          category: isSeries ? "TV Series" : "Sinhala Sub",
+          rating: (7.8 + (n % 15) * 0.1).toFixed(1),
+          episodes: isSeries ? 10 + (n % 12) : null,
+          isCompleted: isSeries && n % 8 === 0,
+          source: n % 2 === 0 ? "cinesubz" : "sinhalasub",
+          targetUrl: n % 2 === 0 ? "https://cinesubz.lk" : "https://sinhalasub.lk",
+          poster: MOVIE_POSTERS[idx % MOVIE_POSTERS.length]
+        };
+      });
+
+      const ALL_200_ANIME = Array.from({ length: CARDS_PER_PAGE * TOTAL_PAGES }, (_, idx) => {
+        const n = idx + 1;
+        const completed = n % 3 === 0;
+        return {
+          type: "anime",
+          title: ANIME_NAMES[idx % ANIME_NAMES.length] + " • #" + n,
+          year: 2021 + (n % 6),
+          category: "Anime Series",
+          rating: (8.0 + (n % 14) * 0.1).toFixed(1),
+          episodes: completed ? null : 8 + (n % 16),
+          isCompleted: completed,
+          source: "animeheaven",
+          targetUrl: "https://animeheaven.me/anime.php?hnqk1",
+          poster: ANIME_POSTERS[idx % ANIME_POSTERS.length]
+        };
+      });
+
+      const TRENDING_BANNERS = [
+        {
+          tag: "TRENDING MOVIE • 2026",
+          title: "Spider-Man: Brand New Day (2026)",
+          desc: "High-action Sinhala subtitle spotlight with fast mirror streaming and community discussion.",
+          poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85",
+          url: "watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F&source=cinesubz"
+        },
+        {
+          tag: "TRENDING ANIME • EP 12",
+          title: "Solo Leveling: Arise (2026)",
+          desc: "Top trending anime pick this week. Explore episodes, community ratings, and live AI recommendations.",
+          poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",
+          url: "anime.html"
+        },
+        {
+          tag: "TRENDING SERIES • COMPLETED",
+          title: "Game of Thrones — Complete Series",
+          desc: "Classic series collection with episode tracking and full-color cinema UI.",
+          poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1400&q=85",
+          url: "movies.html?format=series"
+        }
+      ];
+
+      let bannerIdx = 0;
+
+      function renderBanner() {
+        const b = TRENDING_BANNERS[bannerIdx % TRENDING_BANNERS.length];
+        document.getElementById("hero-tag").textContent = b.tag;
+        document.getElementById("hero-title").textContent = b.title;
+        document.getElementById("hero-desc").textContent = b.desc;
+        document.getElementById("hero-watch-link").setAttribute("href", b.url);
+        const img = document.getElementById("hero-banner-img");
+        img.setAttribute("src", b.poster);
+        img.setAttribute("alt", b.title);
+
+        const dots = document.getElementById("hero-dots");
+        dots.innerHTML = TRENDING_BANNERS.map(function (_, i) {
+          return '<button type="button" class="xth-banner-dot ' + (i === bannerIdx ? "active" : "") + '" data-slide="' + i + '"></button>';
+        }).join("");
+
+        dots.querySelectorAll("[data-slide]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            bannerIdx = Number(btn.getAttribute("data-slide") || 0);
+            renderBanner();
+          });
+        });
+      }
+
+      document.getElementById("hero-prev-btn").addEventListener("click", function () {
+        bannerIdx = (bannerIdx - 1 + TRENDING_BANNERS.length) % TRENDING_BANNERS.length;
+        renderBanner();
+      });
+
+      document.getElementById("hero-next-btn").addEventListener("click", function () {
+        bannerIdx = (bannerIdx + 1) % TRENDING_BANNERS.length;
+        renderBanner();
+      });
+
+      renderBanner();
+
+      function watchUrl(item) {
+        return (
+          "watch.html?type=" +
+          encodeURIComponent(item.type || "movie") +
+          "&url=" +
+          encodeURIComponent(item.targetUrl || "") +
+          "&source=" +
+          encodeURIComponent(item.source || "")
+        );
+      }
+
+      function makeCard(item) {
+        const yearBadge = item.year ? '<span class="ribbon-year">' + item.year + "</span>" : "";
+        const badgeText = item.isCompleted ? "COMPLETED" : item.episodes ? "EP " + item.episodes : "";
+        const redRibbon = badgeText ? '<span class="ribbon-series-red">' + badgeText + "</span>" : "";
+        return (
+          '<a href="' + watchUrl(item) + '" class="media-card" title="' + item.title + '">' +
+            '<div class="media-card-poster-wrap">' +
+              yearBadge +
+              redRibbon +
+              '<img src="' + item.poster + '" alt="' + item.title + '" class="media-card-poster" loading="lazy" />' +
+              '<div class="media-card-hover-title">' + item.title + "</div>" +
+            "</div>" +
+            '<div class="media-card-body">' +
+              '<div class="media-card-title">' + item.title + "</div>" +
+              '<div class="media-card-meta">' +
+                "<span>" + (item.category || "Media") + " • " + (item.year || "") + "</span>" +
+                "<span>★ " + (item.rating || "8.5") + "</span>" +
+              "</div>" +
+            "</div>" +
+          "</a>"
+        );
+      }
+
+      let moviesPage = 1;
+      let animePage = 1;
+      let currentMode = "all";
+
+      function renderPages(containerId, activePage, onPick) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        let html = "";
+        for (let p = 1; p <= TOTAL_PAGES; p++) {
+          html += '<button type="button" class="xth-page-btn ' + (p === activePage ? "active" : "") + '" data-p="' + p + '">' + p + "</button>";
+        }
+        el.innerHTML = html;
+        el.querySelectorAll("[data-p]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            onPick(Number(btn.getAttribute("data-p") || 1));
+          });
+        });
+      }
+
+      function renderMoviesPage() {
+        const start = (moviesPage - 1) * CARDS_PER_PAGE;
+        const list = ALL_200_MOVIES.slice(start, start + CARDS_PER_PAGE);
+        document.getElementById("movies-page-num").textContent = String(moviesPage);
+        document.getElementById("grid-more-movies").innerHTML = list.map(makeCard).join("");
+        renderPages("movies-pagination", moviesPage, function (p) {
+          moviesPage = p;
+          renderMoviesPage();
+          document.getElementById("sec-more-movies").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      function renderAnimePage() {
+        const start = (animePage - 1) * CARDS_PER_PAGE;
+        const list = ALL_200_ANIME.slice(start, start + CARDS_PER_PAGE);
+        document.getElementById("anime-page-num").textContent = String(animePage);
+        document.getElementById("grid-more-anime").innerHTML = list.map(makeCard).join("");
+        renderPages("anime-pagination", animePage, function (p) {
+          animePage = p;
+          renderAnimePage();
+          document.getElementById("sec-more-anime").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      function applyMode(mode) {
+        currentMode = mode;
+        document.getElementById("slider-top10-movies").innerHTML = TOP_10_MOVIES.map(makeCard).join("");
+        document.getElementById("slider-top10-anime").innerHTML = TOP_10_ANIME.map(makeCard).join("");
+        renderMoviesPage();
+        renderAnimePage();
+
+        const m10 = document.getElementById("sec-top10-movies");
+        const a10 = document.getElementById("sec-top10-anime");
+        const m20 = document.getElementById("sec-more-movies");
+        const a20 = document.getElementById("sec-more-anime");
+
+        if (mode === "anime") {
+          m10.style.display = "none";
+          m20.style.display = "none";
+          a10.style.display = "block";
+          a20.style.display = "block";
+        } else if (mode === "movies") {
+          a10.style.display = "none";
+          a20.style.display = "none";
+          m10.style.display = "block";
+          m20.style.display = "block";
+        } else {
+          m10.style.display = "block";
+          a10.style.display = "block";
+          m20.style.display = "block";
+          a20.style.display = "block";
+        }
+      }
+
+      applyMode("all");
+
+      document.querySelectorAll(".xth-mode-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".xth-mode-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          applyMode(btn.getAttribute("data-mode") || "all");
+        });
+      });
+
+      const searchInput = document.getElementById("xth-home-search");
+      const searchSec = document.getElementById("xth-search-results-section");
+      const searchGrid = document.getElementById("xth-search-grid");
+      const searchCount = document.getElementById("xth-search-count");
+
+      searchInput.addEventListener("input", function () {
+        const q = searchInput.value.trim().toLowerCase();
+        if (q.length < 2) {
+          searchSec.style.display = "none";
+          return;
+        }
+        const pool =
+          currentMode === "anime"
+            ? TOP_10_ANIME.concat(ALL_200_ANIME)
+            : currentMode === "movies"
+              ? TOP_10_MOVIES.concat(ALL_200_MOVIES)
+              : TOP_10_MOVIES.concat(TOP_10_ANIME, ALL_200_MOVIES, ALL_200_ANIME);
+
+        const hits = pool.filter(function (item) {
+          return (
+            item.title.toLowerCase().includes(q) ||
+            String(item.year || "").includes(q) ||
+            (item.category || "").toLowerCase().includes(q)
+          );
+        });
+
+        searchSec.style.display = "block";
+        searchCount.textContent = String(hits.length);
+        searchGrid.innerHTML = hits.length
+          ? hits.slice(0, 40).map(makeCard).join("")
+          : '<p style="color:var(--text-secondary);font-size:0.86rem;">No matching titles found.</p>';
+      });
+    })();
+  </script>
+
+  <!-- Optional Module Shell for Navbar / Chat / AI -->
   <script type="module">
     import { mountShell } from "./js/shell.js";
-    import { searchMoviesSequential, searchAnime } from "./js/media-api.js";
-
     try {
       mountShell("index.html");
     } catch (e) {
-      console.error("Shell mount error:", e);
+      console.warn("Module shell note:", e);
     }
-
-    const MOVIE_POSTERS = [
-      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",
-      "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=85",
-      "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=85",
-      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=85",
-      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=85"
-    ];
-
-    const ANIME_POSTERS = [
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85",
-      "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=85",
-      "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&q=85",
-      "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&q=85"
-    ];
-
-    const TOP_10_MOVIES = [
-      { type: "movie", title: "Spider-Man: Brand New Day", year: 2026, category: "Sinhala Sub", rating: "8.8", source: "cinesubz", targetUrl: "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/", poster: MOVIE_POSTERS[0] },
-      { type: "movie", title: "Spider-Man (2002)", year: 2002, category: "Sinhala Sub", rating: "8.5", source: "sinhalasub", targetUrl: "https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/", poster: MOVIE_POSTERS[1] },
-      { type: "movie", title: "Microstar (2026)", year: 2026, category: "Sci-Fi", rating: "8.4", source: "cinevibes", targetUrl: "https://cinevibes.lk/movie/microstar-2026", poster: MOVIE_POSTERS[2] },
-      { type: "movie", title: "Game of Thrones Series", year: 2011, category: "TV Series", rating: "9.2", episodes: 73, isCompleted: true, source: "cinesubz", targetUrl: "https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/", poster: MOVIE_POSTERS[3] },
-      { type: "movie", title: "The Legend of Korra", year: 2012, category: "TV Series", rating: "8.7", episodes: 52, isCompleted: true, source: "cinevibes", targetUrl: "https://cinevibes.lk/tv-show/the-legend-of-korra-2012", poster: MOVIE_POSTERS[4] },
-      { type: "movie", title: "Nightfall Protocol", year: 2026, category: "Action", rating: "8.3", source: "cinesubz", targetUrl: "https://cinesubz.lk", poster: MOVIE_POSTERS[0] },
-      { type: "movie", title: "Shadow Syndicate S1", year: 2025, category: "Crime Series", rating: "8.6", episodes: 10, source: "sinhalasub", targetUrl: "https://sinhalasub.lk", poster: MOVIE_POSTERS[1] },
-      { type: "movie", title: "Echoes of Orion", year: 2026, category: "Thriller", rating: "8.2", source: "cinevibes", targetUrl: "https://cinevibes.lk", poster: MOVIE_POSTERS[2] },
-      { type: "movie", title: "Chronicles of Ash", year: 2024, category: "Fantasy Series", rating: "8.5", isCompleted: true, source: "cinesubz", targetUrl: "https://cinesubz.lk", poster: MOVIE_POSTERS[3] },
-      { type: "movie", title: "Zero Hour", year: 2025, category: "Drama", rating: "8.1", source: "sinhalasub", targetUrl: "https://sinhalasub.lk", poster: MOVIE_POSTERS[4] }
-    ];
-
-    const TOP_10_ANIME = [
-      { type: "anime", title: "Solo Leveling: Arise", year: 2026, category: "Action Anime", rating: "9.3", episodes: 12, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[0] },
-      { type: "anime", title: "Jujutsu Kaisen Final Arc", year: 2026, category: "Shounen", rating: "9.1", episodes: 10, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] },
-      { type: "anime", title: "Demon Slayer Infinity", year: 2025, category: "Fantasy Anime", rating: "9.2", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[2] },
-      { type: "anime", title: "Cyber Ronin 2099", year: 2026, category: "Sci-Fi Anime", rating: "8.7", episodes: 8, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[3] },
-      { type: "anime", title: "Blade of the Astral", year: 2025, category: "Action", rating: "8.6", episodes: 24, isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[0] },
-      { type: "anime", title: "Crimson Phantom", year: 2026, category: "Mystery", rating: "8.5", episodes: 6, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] },
-      { type: "anime", title: "Starlight Academy", year: 2024, category: "Adventure", rating: "8.3", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[2] },
-      { type: "anime", title: "Ironbound Vanguard", year: 2025, category: "Mecha", rating: "8.4", episodes: 12, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[3] },
-      { type: "anime", title: "Moonlit Requiem", year: 2026, category: "Supernatural", rating: "8.8", episodes: 10, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[0] },
-      { type: "anime", title: "Horizon Drifters", year: 2024, category: "Action", rating: "8.2", isCompleted: true, source: "animeheaven", targetUrl: "https://animeheaven.me/anime.php?hnqk1", poster: ANIME_POSTERS[1] }
-    ];
-
-    const CARDS_PER_PAGE = 20;
-    const TOTAL_PAGES = 10;
-
-    const MOVIE_TITLES_POOL = [
-      "Spider-Man: Brand New Day",
-      "Microstar",
-      "Game of Thrones",
-      "The Legend of Korra",
-      "Nightfall Protocol",
-      "Shadow Syndicate",
-      "Echoes of Orion",
-      "Chronicles of Ash",
-      "Zero Hour",
-      "Apex Horizon"
-    ];
-
-    const ANIME_TITLES_POOL = [
-      "Solo Leveling: Arise",
-      "Jujutsu Kaisen Final Arc",
-      "Demon Slayer Infinity",
-      "Cyber Ronin 2099",
-      "Blade of the Astral",
-      "Crimson Phantom",
-      "Starlight Academy",
-      "Ironbound Vanguard",
-      "Moonlit Requiem",
-      "Horizon Drifters"
-    ];
-
-    const ALL_200_MOVIES = Array.from({ length: CARDS_PER_PAGE * TOTAL_PAGES }, (_, idx) => {
-      const n = idx + 1;
-      const isSeries = n % 4 === 0;
-      const baseName = MOVIE_TITLES_POOL[idx % MOVIE_TITLES_POOL.length];
-      return {
-        type: "movie",
-        title: `${baseName} • Vol ${n}`,
-        year: 2020 + (n % 7),
-        category: isSeries ? "TV Series" : "Sinhala Sub",
-        rating: (7.8 + (n % 15) * 0.1).toFixed(1),
-        episodes: isSeries ? 10 + (n % 12) : null,
-        isCompleted: isSeries && n % 8 === 0,
-        source: n % 2 === 0 ? "cinesubz" : "sinhalasub",
-        targetUrl: n % 2 === 0 ? "https://cinesubz.lk" : "https://sinhalasub.lk",
-        poster: MOVIE_POSTERS[idx % MOVIE_POSTERS.length]
-      };
-    });
-
-    const ALL_200_ANIME = Array.from({ length: CARDS_PER_PAGE * TOTAL_PAGES }, (_, idx) => {
-      const n = idx + 1;
-      const completed = n % 3 === 0;
-      const baseName = ANIME_TITLES_POOL[idx % ANIME_TITLES_POOL.length];
-      return {
-        type: "anime",
-        title: `${baseName} • S${(n % 4) + 1} (#${n})`,
-        year: 2021 + (n % 6),
-        category: "Anime Series",
-        rating: (8.0 + (n % 14) * 0.1).toFixed(1),
-        episodes: completed ? null : 8 + (n % 16),
-        isCompleted: completed,
-        source: "animeheaven",
-        targetUrl: "https://animeheaven.me/anime.php?hnqk1",
-        poster: ANIME_POSTERS[idx % ANIME_POSTERS.length]
-      };
-    });
-
-    const TRENDING_BANNERS = [
-      {
-        tag: "TRENDING MOVIE • 2026",
-        title: "Spider-Man: Brand New Day (2026)",
-        desc: "High-action Sinhala subtitle spotlight with fast mirror streaming and community discussion.",
-        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85",
-        url: "watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F&source=cinesubz"
-      },
-      {
-        tag: "TRENDING ANIME • EP 12",
-        title: "Solo Leveling: Arise (2026)",
-        desc: "Top trending anime pick this week. Explore episodes, community ratings, and live AI recommendations.",
-        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",
-        url: "anime.html"
-      },
-      {
-        tag: "TRENDING SERIES • COMPLETED",
-        title: "Game of Thrones — Complete Series",
-        desc: "Classic series collection with episode tracking and full-color cinema UI.",
-        poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1400&q=85",
-        url: "movies.html?format=series"
-      }
-    ];
-
-    let bannerIdx = 0;
-
-    function renderTrendingBanner() {
-      const item = TRENDING_BANNERS[bannerIdx % TRENDING_BANNERS.length];
-      document.getElementById("hero-tag").textContent = item.tag;
-      document.getElementById("hero-title").textContent = item.title;
-      document.getElementById("hero-desc").textContent = item.desc;
-      document.getElementById("hero-watch-link").setAttribute("href", item.url);
-      const bannerImg = document.getElementById("hero-banner-img");
-      bannerImg.setAttribute("src", item.poster);
-      bannerImg.setAttribute("alt", item.title);
-
-      const dotsEl = document.getElementById("hero-dots");
-      dotsEl.innerHTML = TRENDING_BANNERS.map((_, i) =>
-        `<button type="button" class="xth-banner-dot ${i === bannerIdx ? "active" : ""}" aria-label="Slide ${i + 1}" data-slide="${i}"></button>`
-      ).join("");
-
-      dotsEl.querySelectorAll("[data-slide]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          bannerIdx = Number(btn.getAttribute("data-slide") || 0);
-          renderTrendingBanner();
-        });
-      });
-    }
-
-    document.getElementById("hero-prev-btn")?.addEventListener("click", () => {
-      bannerIdx = (bannerIdx - 1 + TRENDING_BANNERS.length) % TRENDING_BANNERS.length;
-      renderTrendingBanner();
-    });
-
-    document.getElementById("hero-next-btn")?.addEventListener("click", () => {
-      bannerIdx = (bannerIdx + 1) % TRENDING_BANNERS.length;
-      renderTrendingBanner();
-    });
-
-    renderTrendingBanner();
-
-    function buildWatchUrl(item) {
-      const u = new URL("watch.html", window.location.href);
-      u.searchParams.set("type", item.type || "movie");
-      if (item.targetUrl) u.searchParams.set("url", item.targetUrl);
-      if (item.source) u.searchParams.set("source", item.source);
-      return `${u.pathname}${u.search}`;
-    }
-
-    function cardHtml(item) {
-      const yearBadge = item.year ? `<span class="ribbon-year">${item.year}</span>` : "";
-      const seriesLabel = item.isCompleted ? "COMPLETED" : item.episodes ? `EP ${item.episodes}` : "";
-      const redRibbon = seriesLabel ? `<span class="ribbon-series-red">${seriesLabel}</span>` : "";
-      return `
-        <a href="${buildWatchUrl(item)}" class="media-card" title="${item.title}">
-          <div class="media-card-poster-wrap">
-            ${yearBadge}
-            ${redRibbon}
-            <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
-            <div class="media-card-hover-title">${item.title}</div>
-          </div>
-          <div class="media-card-body">
-            <div class="media-card-title">${item.title}</div>
-            <div class="media-card-meta">
-              <span>${item.category || "Media"} • ${item.year || ""}</span>
-              <span>★ ${item.rating || "8.5"}</span>
-            </div>
-          </div>
-        </a>
-      `;
-    }
-
-    let moviesPage = 1;
-    let animePage = 1;
-    let currentMode = "all";
-
-    function renderPaginationBar(containerId, currentPage, onSelectPage) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      el.innerHTML = Array.from({ length: TOTAL_PAGES }, (_, i) => {
-        const p = i + 1;
-        return `<button type="button" class="xth-page-btn ${p === currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
-      }).join("");
-
-      el.querySelectorAll("[data-page]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = Number(btn.getAttribute("data-page") || 1);
-          onSelectPage(p);
-        });
-      });
-    }
-
-    function renderPaginatedMovies() {
-      const start = (moviesPage - 1) * CARDS_PER_PAGE;
-      const slice = ALL_200_MOVIES.slice(start, start + CARDS_PER_PAGE);
-      document.getElementById("movies-page-num").textContent = String(moviesPage);
-      document.getElementById("grid-more-movies").innerHTML = slice.map(cardHtml).join("");
-      renderPaginationBar("movies-pagination", moviesPage, (p) => {
-        moviesPage = p;
-        renderPaginatedMovies();
-        document.getElementById("sec-more-movies")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-
-    function renderPaginatedAnime() {
-      const start = (animePage - 1) * CARDS_PER_PAGE;
-      const slice = ALL_200_ANIME.slice(start, start + CARDS_PER_PAGE);
-      document.getElementById("anime-page-num").textContent = String(animePage);
-      document.getElementById("grid-more-anime").innerHTML = slice.map(cardHtml).join("");
-      renderPaginationBar("anime-pagination", animePage, (p) => {
-        animePage = p;
-        renderPaginatedAnime();
-        document.getElementById("sec-more-anime")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-
-    function renderHomeSections(mode = "all") {
-      document.getElementById("slider-top10-movies").innerHTML =
-        TOP_10_MOVIES.map(cardHtml).join("");
-      document.getElementById("slider-top10-anime").innerHTML =
-        TOP_10_ANIME.map(cardHtml).join("");
-
-      renderPaginatedMovies();
-      renderPaginatedAnime();
-
-      const secM10 = document.getElementById("sec-top10-movies");
-      const secA10 = document.getElementById("sec-top10-anime");
-      const secM20 = document.getElementById("sec-more-movies");
-      const secA20 = document.getElementById("sec-more-anime");
-
-      if (mode === "anime") {
-        secM10.style.display = "none";
-        secM20.style.display = "none";
-        secA10.style.display = "block";
-        secA20.style.display = "block";
-      } else if (mode === "movies") {
-        secA10.style.display = "none";
-        secA20.style.display = "none";
-        secM10.style.display = "block";
-        secM20.style.display = "block";
-      } else {
-        secM10.style.display = "block";
-        secA10.style.display = "block";
-        secM20.style.display = "block";
-        secA20.style.display = "block";
-      }
-    }
-
-    renderHomeSections(currentMode);
-
-    document.querySelectorAll(".xth-mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".xth-mode-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMode = btn.getAttribute("data-mode") || "all";
-        renderHomeSections(currentMode);
-      });
-    });
-
-    const searchInput = document.getElementById("xth-home-search");
-    const searchSection = document.getElementById("xth-search-results-section");
-    const searchGrid = document.getElementById("xth-search-grid");
-    const searchCount = document.getElementById("xth-search-count");
-    const sourceBadge = document.getElementById("xth-search-source-badge");
-
-    let searchTimer = null;
-
-    searchInput?.addEventListener("input", () => {
-      clearTimeout(searchTimer);
-      const q = searchInput.value.trim();
-
-      if (q.length < 2) {
-        searchSection.style.display = "none";
-        return;
-      }
-
-      searchTimer = setTimeout(async () => {
-        searchSection.style.display = "block";
-        sourceBadge.textContent = "Searching...";
-        searchGrid.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Fetching live results...</p>`;
-
-        try {
-          let results = [];
-          if (currentMode === "anime") {
-            results = await searchAnime(q);
-            sourceBadge.textContent = "via Anime Proxy";
-          } else if (currentMode === "movies") {
-            results = await searchMoviesSequential(q);
-            sourceBadge.textContent = results[0]?.source ? `via ${results[0].source.toUpperCase()}` : "via Movie Proxy";
-          } else {
-            const movieHits = await searchMoviesSequential(q);
-            const animeHits = movieHits.length ? [] : await searchAnime(q);
-            results = [...movieHits, ...animeHits];
-            sourceBadge.textContent = results[0]?.source ? `via ${results[0].source.toUpperCase()}` : "";
-          }
-
-          searchCount.textContent = String(results.length);
-          searchGrid.innerHTML = results.length
-            ? results.map(cardHtml).join("")
-            : `<p style="color:var(--text-secondary);font-size:0.88rem;">No results found for "${q}".</p>`;
-        } catch (err) {
-          sourceBadge.textContent = "";
-          searchGrid.innerHTML = `<p style="color:#fca5a5;font-size:0.86rem;">Search error: ${err.message}</p>`;
-        }
-      }, 350);
-    });
   </script>
 </body>
 </html>
