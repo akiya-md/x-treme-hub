@@ -21,6 +21,68 @@ export const XTH_CONFIG = {
   ],
   defaultLanguage: "en",
 
+  // 22 Main Film Categories
+  mainCategories: [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Biography",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "18+",
+    "Family",
+    "Fantasy",
+    "History",
+    "Horror",
+    "Musical",
+    "Mystery",
+    "Romance",
+    "Sci-Fi",
+    "Sport",
+    "Superhero",
+    "Thriller",
+    "War",
+    "Western"
+  ],
+
+  // Sub-Categories
+  subCategories: [
+    "Sinhala",
+    "English",
+    "Tamil",
+    "Hindi",
+    "Telugu",
+    "Malayalam",
+    "Korean",
+    "Chinese",
+    "Japanese",
+    "TV Series",
+    "Anime"
+  ],
+
+  // Admin-Controlled Site Control, Announcement & Effects (2027 & weather off until Admin enables)
+  siteControl: {
+    maintenanceEnabled: false,
+    maintenanceTitle: "Site Under Scheduled Maintenance",
+    maintenanceMessage: "X Treme HUB is temporarily paused by Admin for maintenance and API updates. Please check back shortly.",
+    announcement: null, // { id, title, message, type: "info" | "warning" | "gold", createdAt }
+    effects: {
+      snow: false,
+      fire: false,
+      iceShards: false,
+      year2027: false
+    }
+  },
+
+  // Security & Route Masking Settings
+  security: {
+    maskRawHtmlPaths: true,
+    preventDirectKeyLeak: true,
+    openExternalInNewTab: true
+  },
+
   // Access Policy: Guest can browse & watch; login required for social/AI/library
   accessPolicy: {
     guestCanBrowseAndWatch: true,
@@ -79,7 +141,7 @@ export const XTH_CONFIG = {
     supportsScheduledExpiry: true
   },
 
-  // ShaggyTech Proxy APIs (Replace apiKey with your real key)
+  // ShaggyTech Proxy APIs (Keep your real key / override securely via storage/env)
   apis: {
     baseUrl: "https://free.shaggytech.online/api/proxy/v1",
     apiKey: "shaggy_5236b99603ab629848f4503628d9a942",
@@ -127,13 +189,16 @@ export const XTH_CONFIG = {
     ]
   },
 
+  // Firebase Placeholders — fill in your Firebase project details when ready
   firebase: {
     apiKey: "",
     authDomain: "",
+    databaseURL: "",
     projectId: "",
     storageBucket: "",
     messagingSenderId: "",
     appId: "",
+    measurementId: "",
     adminEmails: []
   }
 };
