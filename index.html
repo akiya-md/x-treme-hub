@@ -68,45 +68,60 @@
       border-color: var(--border-strong);
     }
 
-    .xth-hero-banner {
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
-      gap: 28px;
-      align-items: center;
-    }
-
-    .xth-hero-banner > div {
-      min-width: 0;
-    }
-
-    .xth-banner-poster-box {
+    /* Full-Width Original Color Trending Banner */
+    .xth-full-banner {
       position: relative;
-      border-radius: var(--radius-md);
-      overflow: hidden;
+      border-radius: var(--radius-lg);
       border: 1px solid var(--border-strong);
-      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      min-height: clamp(320px, 46vw, 460px);
+      margin-bottom: 34px;
+      display: flex;
+      align-items: flex-end;
       background: #090909;
-      width: 100%;
     }
 
-    .xth-banner-poster-box img {
+    .xth-full-banner-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: grayscale(100%) contrast(1.08);
-      transition: filter 0.35s ease, transform 0.35s ease;
+      object-position: center;
+      filter: none !important;
+      z-index: 0;
+      transition: transform 0.5s ease;
     }
 
-    .xth-banner-poster-box:hover img {
-      filter: grayscale(0%) contrast(1.02);
+    .xth-full-banner:hover .xth-full-banner-bg {
       transform: scale(1.03);
+    }
+
+    .xth-full-banner-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(5, 5, 5, 0.12) 0%,
+        rgba(5, 5, 5, 0.55) 52%,
+        rgba(5, 5, 5, 0.94) 100%
+      );
+      z-index: 1;
+    }
+
+    .xth-full-banner-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 32px;
+      max-width: 780px;
     }
 
     .xth-banner-controls {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 16px;
       flex-wrap: wrap;
     }
 
@@ -120,7 +135,7 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--border-strong);
+      background: rgba(255, 255, 255, 0.35);
       transition: var(--transition);
     }
 
@@ -128,6 +143,16 @@
       width: 22px;
       border-radius: 999px;
       background: var(--accent-gold);
+    }
+
+    /* Keep card images in their original colors without grayscale */
+    .media-card-poster,
+    .media-card-poster-wrap::after {
+      filter: none !important;
+    }
+
+    .media-card-poster-wrap::after {
+      opacity: 0 !important;
     }
 
     .xth-slider {
@@ -146,9 +171,9 @@
       min-width: 0;
     }
 
-    @media (max-width: 860px) {
-      .xth-hero-banner {
-        grid-template-columns: 1fr;
+    @media (max-width: 768px) {
+      .xth-full-banner-content {
+        padding: 20px;
       }
     }
   </style>
@@ -173,36 +198,39 @@
       </div>
     </section>
 
-    <section class="xth-hero" id="xth-hero-spotlight">
-      <div class="xth-hero-banner">
-        <div>
-          <div id="hero-tag" style="font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-gold);font-weight:800;margin-bottom:8px;">
-            TRENDING SPOTLIGHT
-          </div>
-          <h1 id="hero-title" class="xth-hero-title" style="font-size:clamp(1.55rem,3.6vw,2.45rem);margin-bottom:10px;">
-            Spider-Man: Brand New Day (2026)
-          </h1>
-          <p id="hero-desc" style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:18px;max-width:560px;">
-            Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a id="hero-watch-link" href="watch.html" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
-            <a href="movies.html" class="btn btn-ghost" data-i18n="navMovies">Movies</a>
-            <a href="anime.html" class="btn btn-ghost" data-i18n="navAnime">Anime</a>
-          </div>
-          <div class="xth-banner-controls">
-            <button type="button" id="hero-prev-btn" class="btn btn-ghost" style="padding:6px 12px;">← Prev</button>
-            <button type="button" id="hero-next-btn" class="btn btn-ghost" style="padding:6px 12px;">Next →</button>
-            <div id="hero-dots" class="xth-banner-dots"></div>
-          </div>
+    <!-- Full Trending Banner (Original Colors) -->
+    <section class="xth-full-banner" id="xth-hero-spotlight">
+      <img
+        id="hero-banner-img"
+        class="xth-full-banner-bg"
+        src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85"
+        alt="Trending Banner"
+      />
+      <div class="xth-full-banner-scrim"></div>
+      <div class="xth-full-banner-content">
+        <div id="hero-tag" style="font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-gold);font-weight:800;margin-bottom:8px;">
+          TRENDING SPOTLIGHT
         </div>
-
-        <div class="xth-banner-poster-box">
-          <img id="hero-banner-img" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=900&q=80" alt="Trending Banner" />
+        <h1 id="hero-title" class="xth-hero-title" style="font-size:clamp(1.6rem,3.8vw,2.65rem);margin-bottom:10px;">
+          Spider-Man: Brand New Day (2026)
+        </h1>
+        <p id="hero-desc" style="font-size:0.88rem;color:#e4e4e7;margin-bottom:18px;max-width:620px;">
+          Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a id="hero-watch-link" href="watch.html" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
+          <a href="movies.html" class="btn btn-ghost" data-i18n="navMovies">Movies</a>
+          <a href="anime.html" class="btn btn-ghost" data-i18n="navAnime">Anime</a>
+        </div>
+        <div class="xth-banner-controls">
+          <button type="button" id="hero-prev-btn" class="btn btn-ghost" style="padding:6px 12px;">← Prev</button>
+          <button type="button" id="hero-next-btn" class="btn btn-ghost" style="padding:6px 12px;">Next →</button>
+          <div id="hero-dots" class="xth-banner-dots"></div>
         </div>
       </div>
     </section>
 
+    <!-- Live API Search Results Section -->
     <section id="xth-search-results-section" class="xth-section-block" style="display:none;">
       <div class="xth-section-header">
         <h2 class="xth-section-title">
@@ -213,6 +241,7 @@
       <div id="xth-search-grid" class="xth-grid"></div>
     </section>
 
+    <!-- Top 10 Movies -->
     <section id="sec-top10-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Movies</h2>
@@ -221,6 +250,7 @@
       <div id="slider-top10-movies" class="xth-slider"></div>
     </section>
 
+    <!-- Top 10 Anime -->
     <section id="sec-top10-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Anime</h2>
@@ -229,6 +259,7 @@
       <div id="slider-top10-anime" class="xth-slider"></div>
     </section>
 
+    <!-- More Movies (20 Cards Grid) -->
     <section id="sec-more-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">More Movies (20)</h2>
@@ -237,6 +268,7 @@
       <div id="grid-more-movies" class="xth-grid"></div>
     </section>
 
+    <!-- More Anime (20 Cards Grid) -->
     <section id="sec-more-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">More Anime (20)</h2>
@@ -248,23 +280,27 @@
 
   <script type="module">
     import { mountShell, renderMediaCardHtml } from "./js/shell.js";
-    import { searchMoviesSequential, searchAnime, loadWeeklyRealBannersAndCatalog } from "./js/media-api.js";
+    import { searchMoviesSequential, searchAnime } from "./js/media-api.js";
 
-    mountShell("index.html");
+    try {
+      mountShell("index.html");
+    } catch (err) {
+      console.error("[XTH Shell]", err);
+    }
 
     const MOVIE_POSTERS = [
-      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80",
-      "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80",
-      "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80",
-      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=80",
-      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80"
+      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",
+      "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=85",
+      "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=85",
+      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=85",
+      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=85"
     ];
 
     const ANIME_POSTERS = [
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80",
-      "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=500&q=80",
-      "https://images.unsplash.com/photo-1541562232579-512a21360020?w=500&q=80",
-      "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=500&q=80"
+      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85",
+      "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=85",
+      "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&q=85",
+      "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&q=85"
     ];
 
     const TOP_10_MOVIES = [
@@ -332,21 +368,21 @@
         tag: "TRENDING MOVIE • 2026",
         title: "Spider-Man: Brand New Day (2026)",
         desc: "High-action Sinhala subtitle spotlight with fast mirror streaming and community discussion.",
-        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1000&q=80",
+        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85",
         url: "watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F&source=cinesubz"
       },
       {
         tag: "TRENDING ANIME • EP 12",
         title: "Solo Leveling: Arise (2026)",
         desc: "Top trending anime pick this week. Explore episodes, community ratings, and live AI recommendations.",
-        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1000&q=80",
+        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",
         url: "anime.html"
       },
       {
         tag: "TRENDING SERIES • COMPLETED",
         title: "Game of Thrones — Complete Series",
-        desc: "Classic series collection with episode tracking and monochrome cinema UI.",
-        poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1000&q=80",
+        desc: "Classic series collection with episode tracking and full-color cinema UI.",
+        poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1400&q=85",
         url: "movies.html?format=series"
       }
     ];
@@ -396,17 +432,47 @@
       return `${u.pathname}${u.search}`;
     }
 
+    function fallbackCardHtml(item) {
+      const yearBadge = item.year ? `<span class="ribbon-year">${item.year}</span>` : "";
+      const seriesLabel = item.isCompleted ? "COMPLETED" : item.episodes ? `EP ${item.episodes}` : "";
+      const redRibbon = seriesLabel ? `<span class="ribbon-series-red">${seriesLabel}</span>` : "";
+      return `
+        <a href="${buildWatchUrl(item)}" class="media-card" title="${item.title}">
+          <div class="media-card-poster-wrap">
+            ${yearBadge}
+            ${redRibbon}
+            <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
+            <div class="media-card-hover-title">${item.title}</div>
+          </div>
+          <div class="media-card-body">
+            <div class="media-card-title">${item.title}</div>
+            <div class="media-card-meta">
+              <span>${item.category || "Media"} • ${item.year || ""}</span>
+              <span>★ ${item.rating || "8.5"}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function cardHtml(item) {
+      if (typeof renderMediaCardHtml === "function") {
+        return renderMediaCardHtml(item, buildWatchUrl);
+      }
+      return fallbackCardHtml(item);
+    }
+
     let currentMode = "all";
 
     function renderHomeSections(mode = "all") {
       document.getElementById("slider-top10-movies").innerHTML =
-        TOP_10_MOVIES.map((i) => renderMediaCardHtml(i, buildWatchUrl)).join("");
+        TOP_10_MOVIES.map(cardHtml).join("");
       document.getElementById("slider-top10-anime").innerHTML =
-        TOP_10_ANIME.map((i) => renderMediaCardHtml(i, buildWatchUrl)).join("");
+        TOP_10_ANIME.map(cardHtml).join("");
       document.getElementById("grid-more-movies").innerHTML =
-        EXTRA_20_MOVIES.map((i) => renderMediaCardHtml(i, buildWatchUrl)).join("");
+        EXTRA_20_MOVIES.map(cardHtml).join("");
       document.getElementById("grid-more-anime").innerHTML =
-        EXTRA_20_ANIME.map((i) => renderMediaCardHtml(i, buildWatchUrl)).join("");
+        EXTRA_20_ANIME.map(cardHtml).join("");
 
       const secM10 = document.getElementById("sec-top10-movies");
       const secA10 = document.getElementById("sec-top10-anime");
@@ -432,46 +498,6 @@
     }
 
     renderHomeSections(currentMode);
-
-    // Hydrate banners & real covers from API once per week
-    loadWeeklyRealBannersAndCatalog({
-      movieSeedQuery: "spider",
-      animeSeedQuery: "naruto"
-    }).then((pack) => {
-      if (pack?.banners?.length) {
-        TRENDING_BANNERS.splice(
-          0,
-          TRENDING_BANNERS.length,
-          ...pack.banners.map((b) => ({
-            tag: b.tag,
-            title: b.title,
-            desc: b.desc,
-            poster: b.poster,
-            url: b.url
-              ? `watch.html?type=${encodeURIComponent(b.type)}&url=${encodeURIComponent(b.url)}&source=${encodeURIComponent(b.source || "")}`
-              : "movies.html"
-          }))
-        );
-        bannerIdx = 0;
-        renderTrendingBanner();
-      }
-
-      if (Array.isArray(pack?.movies) && pack.movies.length) {
-        pack.movies.slice(0, TOP_10_MOVIES.length).forEach((m, idx) => {
-          if (m.poster) TOP_10_MOVIES[idx].poster = m.poster;
-          if (m.targetUrl) TOP_10_MOVIES[idx].targetUrl = m.targetUrl;
-        });
-      }
-
-      if (Array.isArray(pack?.animes) && pack.animes.length) {
-        pack.animes.slice(0, TOP_10_ANIME.length).forEach((a, idx) => {
-          if (a.poster) TOP_10_ANIME[idx].poster = a.poster;
-          if (a.targetUrl) TOP_10_ANIME[idx].targetUrl = a.targetUrl;
-        });
-      }
-
-      renderHomeSections(currentMode);
-    }).catch(() => {});
 
     document.querySelectorAll(".xth-mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -521,7 +547,7 @@
 
           searchCount.textContent = String(results.length);
           searchGrid.innerHTML = results.length
-            ? results.map((item) => renderMediaCardHtml(item, buildWatchUrl)).join("")
+            ? results.map(cardHtml).join("")
             : `<p style="color:var(--text-secondary);font-size:0.88rem;">No results found for "${q}".</p>`;
         } catch (err) {
           sourceBadge.textContent = "";
