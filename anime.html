@@ -14,7 +14,7 @@
       border-radius: var(--radius-lg);
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .xth-control {
@@ -35,7 +35,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .xth-chip {
@@ -56,6 +56,44 @@
       border-color: var(--text-primary);
     }
 
+    .xth-pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .xth-page-num-btn {
+      min-width: 38px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .xth-page-num-btn:hover,
+    .xth-page-num-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    .xth-page-num-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
     @media (max-width: 840px) {
       .xth-filter-panel {
         grid-template-columns: 1fr;
@@ -68,12 +106,40 @@
     <div class="xth-section-header">
       <div>
         <h1 style="font-size:1.6rem;font-weight:800;" data-i18n="navAnime">Anime</h1>
-        <p style="font-size:0.86rem;color:var(--text-secondary);">Filter anime by category, release year, series format, or Sub/Dub.</p>
+        <p style="font-size:0.86rem;color:var(--text-secondary);">
+          Filter real anime by category, release year, series format, or Sub/Dub (20 cards per page).
+        </p>
       </div>
       <div style="font-size:0.84rem;color:var(--text-secondary);">
+        Page <strong id="anime-page-indicator" style="color:var(--accent-gold);">1</strong> •
         Showing <strong id="anime-result-count" style="color:var(--text-primary);">0</strong> titles
       </div>
     </div>
+
+    <!-- Sub-Categories & Formats / Film Categories Dropdowns -->
+    <section class="xth-cat-box" aria-label="Anime Categories and Formats">
+      <div class="xth-cat-dropdown-bar">
+        <div class="xth-cat-dropdown-group">
+          <div class="xth-dd-wrap" id="anime-subcat-dd-wrap">
+            <button type="button" id="anime-subcat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
+              <span style="color:var(--accent-gold);">Sub-Categories &amp; Formats</span>
+              <span id="anime-subcat-active-label">▾</span>
+            </button>
+            <div id="anime-subcat-panel" class="xth-dd-panel"></div>
+          </div>
+
+          <div class="xth-dd-wrap" id="anime-maincat-dd-wrap">
+            <button type="button" id="anime-maincat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
+              <span>Film Categories</span>
+              <span id="anime-maincat-active-label">▾</span>
+            </button>
+            <div id="anime-maincat-panel" class="xth-dd-panel"></div>
+          </div>
+        </div>
+
+        <button type="button" id="anime-reset-filters-btn" class="btn btn-ghost" style="padding:5px 12px;font-size:0.74rem;">Reset Filter</button>
+      </div>
+    </section>
 
     <!-- Live Search + Category + Year + Sub/Dub Filters -->
     <section class="xth-filter-panel" aria-label="Anime Filters">
@@ -106,7 +172,7 @@
       </select>
 
       <select id="anime-audio-select" class="xth-control">
-        <option value="all">Sub & Dub</option>
+        <option value="all">Sub &amp; Dub</option>
         <option value="SUB">SUB Only</option>
         <option value="DUB">DUB Available</option>
       </select>
@@ -121,29 +187,27 @@
       <button type="button" class="xth-chip" data-format="completed">Completed</button>
     </div>
 
-    <!-- Filtered Anime Grid -->
+    <!-- Filtered Anime Grid (20 per page) -->
     <section id="anime-catalog-grid" class="xth-grid"></section>
+
+    <!-- Pagination: Preview | 1,2,3,4,5 | Next -->
+    <nav id="anime-pagination-bar" class="xth-pagination-bar" aria-label="Anime Pagination"></nav>
   </main>
 
   <script type="module">
-    import { mountShell } from "./js/shell.js";
+    import { XTH_CONFIG } from "./js/config.js";
+    import { mountShell, renderMediaCardHtml, positionMobileDropdown } from "./js/shell.js";
+    import { fetchRealCatalogPage } from "./js/media-api.js";
 
     mountShell("anime.html");
 
-    const ANIME_CATALOG = [
-      { id: "a1", title: "Blade of Ash", year: 2026, category: "Action", format: "series", status: "airing", audio: "DUB", episodes: "24 Eps", rating: "9.1", poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80" },
-      { id: "a2", title: "Tokyo Static 09", year: 2025, category: "Sci-Fi", format: "series", status: "completed", audio: "SUB", episodes: "12 Eps", rating: "8.8", poster: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=500&q=80" },
-      { id: "a3", title: "Lantern & Crow", year: 2025, category: "Fantasy", format: "movie", status: "completed", audio: "DUB", episodes: "Movie", rating: "8.6", poster: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=500&q=80" },
-      { id: "a4", title: "Kurogane Notes", year: 2024, category: "Mystery", format: "series", status: "completed", audio: "SUB", episodes: "13 Eps", rating: "8.5", poster: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500&q=80" },
-      { id: "a5", title: "Silver Ronin", year: 2026, category: "Adventure", format: "series", status: "airing", audio: "DUB", episodes: "16 Eps", rating: "8.9", poster: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500&q=80" },
-      { id: "as1", title: "Chronicle of Iron", year: 2025, category: "Shounen", format: "series", status: "completed", audio: "DUB", episodes: "48 Eps", rating: "9.0", poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80" },
-      { id: "as2", title: "Neon Shrine Chronicles", year: 2026, category: "Supernatural", format: "series", status: "airing", audio: "SUB", episodes: "12 Eps", rating: "8.7", poster: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=500&q=80" },
-      { id: "as3", title: "Starlight Academy", year: 2024, category: "Drama", format: "movie", status: "completed", audio: "DUB", episodes: "Movie", rating: "8.3", poster: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=500&q=80" },
-      { id: "as4", title: "Noir Requiem Zero", year: 2023, category: "Thriller", format: "movie", status: "completed", audio: "SUB", episodes: "Movie", rating: "8.8", poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" }
-    ];
-
+    const PAGE_SIZE = XTH_CONFIG.catalogPagination?.pageSize || 20;
     const params = new URLSearchParams(window.location.search);
+
     let activeFormat = params.get("format") || "all";
+    let activeSubCat = params.get("sub") || "all";
+    let currentPage = Math.max(1, Number(params.get("page") || 1));
+    const visitedPageHistory = [currentPage];
 
     const searchInput = document.getElementById("anime-search-input");
     const categorySelect = document.getElementById("anime-category-select");
@@ -151,6 +215,24 @@
     const audioSelect = document.getElementById("anime-audio-select");
     const gridEl = document.getElementById("anime-catalog-grid");
     const countEl = document.getElementById("anime-result-count");
+    const pageIndicatorEl = document.getElementById("anime-page-indicator");
+    const paginationBarEl = document.getElementById("anime-pagination-bar");
+
+    if (params.get("category")) {
+      categorySelect.value = params.get("category");
+    }
+
+    function buildAnimeWatchUrl(item) {
+      const u = new URL("watch.html", window.location.href);
+      u.searchParams.set("type", "anime");
+      if (item.targetUrl) {
+        u.searchParams.set("url", item.targetUrl);
+      } else if (item.id) {
+        u.searchParams.set("id", item.id);
+      }
+      u.searchParams.set("source", "animeheaven");
+      return `${u.pathname}${u.search}`;
+    }
 
     function syncActiveChip() {
       document.querySelectorAll("#anime-format-chips .xth-chip").forEach((chip) => {
@@ -158,59 +240,242 @@
       });
     }
 
-    function renderAnimeCatalog() {
-      const q = searchInput.value.trim().toLowerCase();
-      const cat = categorySelect.value;
-      const yr = yearSelect.value;
-      const aud = audioSelect.value;
+    function renderCategoryDropdowns() {
+      const subPanel = document.getElementById("anime-subcat-panel");
+      const mainPanel = document.getElementById("anime-maincat-panel");
+      const subLabel = document.getElementById("anime-subcat-active-label");
+      const mainLabel = document.getElementById("anime-maincat-active-label");
 
-      const filtered = ANIME_CATALOG.filter((item) => {
-        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || String(item.year).includes(q);
-        const matchCat = cat === "all" || item.category === cat;
-        const matchYear = yr === "all" || String(item.year) === yr;
-        const matchAudio = aud === "all" || item.audio === aud;
-        const matchFormat =
-          activeFormat === "all" ||
-          item.format === activeFormat ||
-          item.status === activeFormat;
-        return matchQuery && matchCat && matchYear && matchAudio && matchFormat;
+      if (subLabel) {
+        subLabel.textContent = activeSubCat !== "all" ? `(${activeSubCat}) ▾` : "▾";
+      }
+      if (mainLabel) {
+        mainLabel.textContent = categorySelect.value !== "all" ? `(${categorySelect.value}) ▾` : "▾";
+      }
+
+      if (subPanel) {
+        subPanel.innerHTML = XTH_CONFIG.subCategories
+          .map(
+            (sc) =>
+              `<button type="button" class="xth-cat-pill ${activeSubCat === sc ? "active" : ""}" data-subcat="${sc}">${sc}</button>`
+          )
+          .join("");
+
+        subPanel.querySelectorAll("[data-subcat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-subcat") || "all";
+            activeSubCat = activeSubCat === val ? "all" : val;
+            goToPage(1, false);
+            renderCategoryDropdowns();
+            subPanel.classList.remove("open");
+            renderAnimeCatalog();
+          });
+        });
+      }
+
+      if (mainPanel) {
+        mainPanel.innerHTML = XTH_CONFIG.mainCategories
+          .map(
+            (mc) =>
+              `<button type="button" class="xth-cat-pill ${categorySelect.value === mc ? "active" : ""}" data-maincat="${mc}">${mc}</button>`
+          )
+          .join("");
+
+        mainPanel.querySelectorAll("[data-maincat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-maincat") || "all";
+            if (!Array.from(categorySelect.options).some((opt) => opt.value === val)) {
+              const opt = document.createElement("option");
+              opt.value = val;
+              opt.textContent = val;
+              categorySelect.appendChild(opt);
+            }
+            categorySelect.value = categorySelect.value === val ? "all" : val;
+            goToPage(1, false);
+            renderCategoryDropdowns();
+            mainPanel.classList.remove("open");
+            renderAnimeCatalog();
+          });
+        });
+      }
+    }
+
+    function goToPage(targetPage, pushHistory = true) {
+      const nextP = Math.max(1, Number(targetPage) || 1);
+      if (pushHistory && nextP !== currentPage) {
+        visitedPageHistory.push(nextP);
+      }
+      currentPage = nextP;
+    }
+
+    function handlePreviewClick() {
+      if (visitedPageHistory.length > 1) {
+        visitedPageHistory.pop();
+        const prevVisited = visitedPageHistory[visitedPageHistory.length - 1] || Math.max(1, currentPage - 1);
+        currentPage = prevVisited;
+      } else if (currentPage > 1) {
+        currentPage -= 1;
+      }
+      renderAnimeCatalog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPagination(totalPages) {
+      const safeTotal = Math.max(1, totalPages);
+      const maxButtons = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
+      const startPage = Math.max(
+        1,
+        Math.min(currentPage - Math.floor(maxButtons / 2), safeTotal - maxButtons + 1)
+      );
+      const endPage = Math.min(safeTotal, startPage + maxButtons - 1);
+
+      let pageBtnsHtml = "";
+      for (let p = startPage; p <= endPage; p++) {
+        pageBtnsHtml += `
+          <button
+            type="button"
+            class="xth-page-num-btn ${p === currentPage ? "active" : ""}"
+            data-page="${p}"
+          >${p}</button>
+        `;
+      }
+
+      const canPreview = visitedPageHistory.length > 1 || currentPage > 1;
+      const canNext = currentPage < safeTotal;
+
+      paginationBarEl.innerHTML = `
+        <button
+          type="button"
+          id="anime-preview-btn"
+          class="btn btn-ghost"
+          style="padding:7px 14px;font-size:0.8rem;"
+          ${canPreview ? "" : "disabled"}
+        >← Preview</button>
+        ${pageBtnsHtml}
+        <button
+          type="button"
+          id="anime-next-btn"
+          class="btn btn-primary"
+          style="padding:7px 14px;font-size:0.8rem;"
+          ${canNext ? "" : "disabled"}
+        >Next →</button>
+      `;
+
+      document.getElementById("anime-preview-btn")?.addEventListener("click", handlePreviewClick);
+
+      paginationBarEl.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = Number(btn.getAttribute("data-page") || 1);
+          goToPage(p, true);
+          renderAnimeCatalog();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       });
 
-      countEl.textContent = String(filtered.length);
-      gridEl.innerHTML = filtered.length
-        ? filtered
-            .map(
-              (item) => `
-              <a href="watch.html?type=anime&id=${encodeURIComponent(item.id)}" class="media-card">
-                <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
-                <div class="media-card-body">
-                  <div class="media-card-title">${item.title}</div>
-                  <div class="media-card-meta">
-                    <span>${item.category} • ${item.year}</span>
-                    <span>${item.audio} • ★ ${item.rating}</span>
-                  </div>
-                </div>
-              </a>
-            `
-            )
-            .join("")
-        : `<p style="color:var(--text-secondary);">No anime matched the selected filters.</p>`;
+      document.getElementById("anime-next-btn")?.addEventListener("click", () => {
+        if (currentPage < safeTotal) {
+          goToPage(currentPage + 1, true);
+          renderAnimeCatalog();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
     }
+
+    async function renderAnimeCatalog() {
+      gridEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Loading real anime catalog...</p>`;
+
+      try {
+        const res = await fetchRealCatalogPage({
+          mode: "anime",
+          query: searchInput.value.trim(),
+          category: categorySelect.value,
+          subCategory: activeSubCat,
+          format: activeFormat,
+          year: yearSelect.value,
+          audio: audioSelect.value,
+          page: currentPage,
+          pageSize: PAGE_SIZE
+        });
+
+        currentPage = res.currentPage;
+        countEl.textContent = String(res.totalItems);
+        pageIndicatorEl.textContent = `${res.currentPage} / ${res.totalPages}`;
+
+        gridEl.innerHTML = res.items.length
+          ? res.items.map((item) => renderMediaCardHtml(item, buildAnimeWatchUrl)).join("")
+          : `<p style="color:var(--text-secondary);">No anime matched the selected filters.</p>`;
+
+        renderPagination(res.totalPages);
+      } catch (err) {
+        countEl.textContent = "0";
+        gridEl.innerHTML = `<p style="color:#fca5a5;">Could not load anime: ${err.message}</p>`;
+        renderPagination(1);
+      }
+    }
+
+    const subBtn = document.getElementById("anime-subcat-dd-btn");
+    const subPanel = document.getElementById("anime-subcat-panel");
+    const mainBtn = document.getElementById("anime-maincat-dd-btn");
+    const mainPanel = document.getElementById("anime-maincat-panel");
+
+    subBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mainPanel?.classList.remove("open");
+      const isOpen = subPanel?.classList.toggle("open");
+      if (isOpen) positionMobileDropdown(subBtn, subPanel);
+    });
+
+    mainBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      subPanel?.classList.remove("open");
+      const isOpen = mainPanel?.classList.toggle("open");
+      if (isOpen) positionMobileDropdown(mainBtn, mainPanel);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#anime-subcat-dd-wrap")) subPanel?.classList.remove("open");
+      if (!e.target.closest("#anime-maincat-dd-wrap")) mainPanel?.classList.remove("open");
+    });
+
+    document.getElementById("anime-reset-filters-btn")?.addEventListener("click", () => {
+      searchInput.value = "";
+      categorySelect.value = "all";
+      yearSelect.value = "all";
+      audioSelect.value = "all";
+      activeFormat = "all";
+      activeSubCat = "all";
+      visitedPageHistory.length = 0;
+      visitedPageHistory.push(1);
+      currentPage = 1;
+      syncActiveChip();
+      renderCategoryDropdowns();
+      renderAnimeCatalog();
+    });
 
     document.querySelectorAll("#anime-format-chips .xth-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         activeFormat = chip.getAttribute("data-format") || "all";
+        goToPage(1, false);
         syncActiveChip();
         renderAnimeCatalog();
       });
     });
 
     [searchInput, categorySelect, yearSelect, audioSelect].forEach((el) => {
-      el?.addEventListener("input", renderAnimeCatalog);
-      el?.addEventListener("change", renderAnimeCatalog);
+      el?.addEventListener("input", () => {
+        goToPage(1, false);
+        renderCategoryDropdowns();
+        renderAnimeCatalog();
+      });
+      el?.addEventListener("change", () => {
+        goToPage(1, false);
+        renderCategoryDropdowns();
+        renderAnimeCatalog();
+      });
     });
 
     syncActiveChip();
+    renderCategoryDropdowns();
     renderAnimeCatalog();
   </script>
 </body>
