@@ -340,7 +340,7 @@
 
   <script type="module">
     import { XTH_CONFIG } from "./js/config.js";
-    import { mountShell, renderMediaCardHtml, getEffectiveSiteControl } from "./js/shell.js";
+    import { mountShell, renderMediaCardHtml, getEffectiveSiteControl, positionMobileDropdown } from "./js/shell.js";
     import {
       searchMoviesSequential,
       searchAnime,
@@ -356,32 +356,16 @@
       console.error("[XTH Shell Error]", err);
     }
 
-    const MOVIE_POSTERS = [
-      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",
-      "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=85",
-      "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=85",
-      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=85",
-      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=85"
-    ];
+    const MOVIE_POSTERS = [      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",      "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=85",      "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=85",      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=85",      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=85"    ];
 
-    const ANIME_POSTERS = [
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85",
-      "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=85",
-      "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&q=85",
-      "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&q=85"
-    ];
+    const ANIME_POSTERS = [      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85",      "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=85",      "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&q=85",      "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&q=85"    ];
 
     const BASE_MOVIES_20 = Array.from({ length: 20 }, (_, idx) => {
       const n = idx + 1;
       const isSeries = n % 4 === 0;
       const mainCat = XTH_CONFIG.mainCategories[idx % XTH_CONFIG.mainCategories.length];
       const subCat = XTH_CONFIG.subCategories[idx % XTH_CONFIG.subCategories.length];
-      const sampleUrls = [
-        "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/",
-        "https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/",
-        "https://cinevibes.lk/movie/microstar-2026",
-        "https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/"
-      ];
+      const sampleUrls = [        "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/",        "https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/",        "https://cinevibes.lk/movie/microstar-2026",        "https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/"      ];
       return {
         type: "movie",
         title: `X Treme Feature #${n} (${mainCat})`,
@@ -420,26 +404,7 @@
 
     recordBrowserHistoryItems([...BASE_MOVIES_20, ...BASE_ANIME_20], "seed");
 
-    const DEFAULT_BANNERS = [
-      {
-        tag: "TRENDING SPOTLIGHT • 2026",
-        title: "Spider-Man: Brand New Day (2026)",
-        desc: "Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.",
-        rating: "8.8",
-        category: "Sinhala • Action",
-        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85",
-        url: "watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F&source=cinesubz"
-      },
-      {
-        tag: "WEEKLY TOP ANIME • 2026",
-        title: "Solo Leveling: Arise (2026)",
-        desc: "Top trending anime pick this week with IMDb ratings and community discussions.",
-        rating: "9.3",
-        category: "Anime • Action",
-        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",
-        url: "anime.html"
-      }
-    ];
+    const DEFAULT_BANNERS = [      {        tag: "TRENDING SPOTLIGHT • 2026",        title: "Spider-Man: Brand New Day (2026)",        desc: "Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.",        rating: "8.8",        category: "Sinhala • Action",        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85",        url: "watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F&source=cinesubz"      },      {        tag: "WEEKLY TOP ANIME • 2026",        title: "Solo Leveling: Arise (2026)",        desc: "Top trending anime pick this week with IMDb ratings and community discussions.",        rating: "9.3",        category: "Anime • Action",        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",        url: "anime.html"      }    ];
 
     function getActiveBanners() {
       const control = getEffectiveSiteControl();
@@ -574,13 +539,15 @@
     subDdBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       mainDdPanel?.classList.remove("open");
-      subDdPanel?.classList.toggle("open");
+      const isNowOpen = subDdPanel?.classList.toggle("open");
+      if (isNowOpen) positionMobileDropdown(subDdBtn, subDdPanel);
     });
 
     mainDdBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       subDdPanel?.classList.remove("open");
-      mainDdPanel?.classList.toggle("open");
+      const isNowOpen = mainDdPanel?.classList.toggle("open");
+      if (isNowOpen) positionMobileDropdown(mainDdBtn, mainDdPanel);
     });
 
     document.addEventListener("click", (e) => {
@@ -610,11 +577,7 @@
 
     function renderTopGlobalUsers123() {
       const container = document.getElementById("xth-top-users-grid");
-      const top3 = [
-        { rank: 1, name: "Nimal Silva", points: 9840, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Nimal" },
-        { rank: 2, name: "Aya Takahashi", points: 8620, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Aya" },
-        { rank: 3, name: "Kusal Perera", points: 7910, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Kusal" }
-      ];
+      const top3 = [        { rank: 1, name: "Nimal Silva", points: 9840, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Nimal" },        { rank: 2, name: "Aya Takahashi", points: 8620, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Aya" },        { rank: 3, name: "Kusal Perera", points: 7910, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Kusal" }      ];
 
       container.innerHTML = top3
         .map(
