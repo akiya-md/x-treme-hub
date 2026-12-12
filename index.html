@@ -33,13 +33,18 @@
     }
 
     .xth-mode-btn {
-      padding: 8px 16px;
+      padding: 8px 15px;
       border-radius: var(--radius-pill);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--text-secondary);
       transition: var(--transition);
       white-space: nowrap;
+    }
+
+    .xth-mode-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
     }
 
     .xth-mode-btn.active {
@@ -197,6 +202,8 @@
         <button type="button" id="mode-all-btn" class="xth-mode-btn active" data-mode="all">All</button>
         <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime" data-i18n="switchToAnime">Anime Mode</button>
         <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies" data-i18n="switchToMovies">Movies Mode</button>
+        <button type="button" id="mode-top10-jump-btn" class="xth-mode-btn" data-extra="top10">Top 10</button>
+        <button type="button" id="mode-random-btn" class="xth-mode-btn" data-extra="random">Random Pick</button>
       </div>
 
       <div class="xth-search-wrap">
@@ -212,21 +219,28 @@
       </div>
     </section>
 
-    <!-- Categories & Sub-Categories -->
+    <!-- Compact Dropdowns for Sub-Categories & Film Categories -->
     <section class="xth-cat-box" aria-label="Categories and Sub-Categories">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <strong style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-gold);">
-          Sub-Categories &amp; Formats
-        </strong>
-        <button type="button" id="xth-clear-cat-btn" class="btn btn-ghost" style="padding:4px 10px;font-size:0.74rem;">Reset Filter</button>
-      </div>
-      <div id="xth-subcat-pills" class="xth-cat-row"></div>
+      <div class="xth-cat-dropdown-bar">
+        <div class="xth-cat-dropdown-group">
+          <div class="xth-dd-wrap" id="xth-subcat-dd-wrap">
+            <button type="button" id="xth-subcat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
+              <span style="color:var(--accent-gold);">Sub-Categories &amp; Formats</span>
+              <span id="xth-subcat-active-label">▾</span>
+            </button>
+            <div id="xth-subcat-pills" class="xth-dd-panel"></div>
+          </div>
 
-      <div style="margin-top:12px;">
-        <strong style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-secondary);">
-          Film Categories
-        </strong>
-        <div id="xth-maincat-pills" class="xth-cat-row"></div>
+          <div class="xth-dd-wrap" id="xth-maincat-dd-wrap">
+            <button type="button" id="xth-maincat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
+              <span>Film Categories</span>
+              <span id="xth-maincat-active-label">▾</span>
+            </button>
+            <div id="xth-maincat-pills" class="xth-dd-panel"></div>
+          </div>
+        </div>
+
+        <button type="button" id="xth-clear-cat-btn" class="btn btn-ghost" style="padding:5px 12px;font-size:0.74rem;">Reset Filter</button>
       </div>
     </section>
 
@@ -493,9 +507,11 @@
     }
 
     function renderRankedTop10Card(item) {
+      const rankNum = Number(item.rank || 0);
+      const rankExtraClass = rankNum === 10 ? "xth-rank-bg-num--10" : "";
       return `
         <div class="xth-ranked-card-wrap">
-          <span class="xth-rank-bg-num">${item.rank}</span>
+          <span class="xth-rank-bg-num ${rankExtraClass}">${item.rank}</span>
           <span class="xth-corner-crown" title="Rank #${item.rank}">👑</span>
           ${renderMediaCardHtml(item, buildWatchUrl)}
         </div>
@@ -509,6 +525,11 @@
     function renderCategoryPills() {
       const subWrap = document.getElementById("xth-subcat-pills");
       const mainWrap = document.getElementById("xth-maincat-pills");
+      const subLabel = document.getElementById("xth-subcat-active-label");
+      const mainLabel = document.getElementById("xth-maincat-active-label");
+
+      if (subLabel) subLabel.textContent = selectedSubCat ? `(${selectedSubCat}) ▾` : "▾";
+      if (mainLabel) mainLabel.textContent = selectedMainCat ? `(${selectedMainCat}) ▾` : "▾";
 
       subWrap.innerHTML = XTH_CONFIG.subCategories
         .map(
@@ -530,6 +551,7 @@
           selectedSubCat = selectedSubCat === val ? "" : val;
           renderCategoryPills();
           renderHomeSections(currentMode);
+          subWrap.classList.remove("open");
         });
       });
 
@@ -539,9 +561,36 @@
           selectedMainCat = selectedMainCat === val ? "" : val;
           renderCategoryPills();
           renderHomeSections(currentMode);
+          mainWrap.classList.remove("open");
         });
       });
     }
+
+    const subDdBtn = document.getElementById("xth-subcat-dd-btn");
+    const subDdPanel = document.getElementById("xth-subcat-pills");
+    const mainDdBtn = document.getElementById("xth-maincat-dd-btn");
+    const mainDdPanel = document.getElementById("xth-maincat-pills");
+
+    subDdBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mainDdPanel?.classList.remove("open");
+      subDdPanel?.classList.toggle("open");
+    });
+
+    mainDdBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      subDdPanel?.classList.remove("open");
+      mainDdPanel?.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#xth-subcat-dd-wrap")) {
+        subDdPanel?.classList.remove("open");
+      }
+      if (!e.target.closest("#xth-maincat-dd-wrap")) {
+        mainDdPanel?.classList.remove("open");
+      }
+    });
 
     document.getElementById("xth-clear-cat-btn")?.addEventListener("click", () => {
       selectedMainCat = "";
@@ -635,7 +684,21 @@
 
     document.querySelectorAll(".xth-mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".xth-mode-btn").forEach((b) => b.classList.remove("active"));
+        const extra = btn.getAttribute("data-extra");
+        if (extra === "top10") {
+          document.getElementById("sec-top10-movies")?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        if (extra === "random") {
+          const pool = [...BASE_MOVIES_20, ...BASE_ANIME_20];
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          if (pick) {
+            window.location.href = buildWatchUrl(pick);
+          }
+          return;
+        }
+
+        document.querySelectorAll(".xth-mode-btn[data-mode]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentMode = btn.getAttribute("data-mode") || "all";
         renderHomeSections(currentMode);
