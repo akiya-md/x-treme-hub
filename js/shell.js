@@ -255,6 +255,32 @@ function renderFooterLogoHtml() {
   `;
 }
 
+function renderGuestHeadEyeSketchSvg() {
+  return `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="#e4e4e7" stroke-width="1.6" />
+      <path d="M7.2 12C8.6 9.8 10.2 8.8 12 8.8C13.8 8.8 15.4 9.8 16.8 12C15.4 14.2 13.8 15.2 12 15.2C10.2 15.2 8.6 14.2 7.2 12Z" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round" />
+      <circle cx="12" cy="12" r="1.8" fill="#ffffff" />
+    </svg>
+  `;
+}
+
+function render3dNavBadgeSvg(kind) {
+  if (kind === "fire") {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2c.3 3.4-1.5 5.4-3.4 7.3C8.2 11.2 7 13.1 7 15.6A5 5 0 0 0 12 20.6a5 5 0 0 0 5-5c0-3.2-1.8-5.3-3.5-7.4-.9-1.1-1.7-2.2-2-6.2Z"/></svg>`;
+  }
+  if (kind === "star") {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5Z"/></svg>`;
+  }
+  if (kind === "spark") {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Z"/></svg>`;
+  }
+  if (kind === "tv") {
+    return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg>`;
+  }
+  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 18h14v2H5v-2Zm1-3h12l1.5-8-4.5 3-3-5-3 5-4.5-3L6 15Z"/></svg>`;
+}
+
 function getCurrentUser() {
   try {
     return JSON.parse(localStorage.getItem(SESSION_USER_KEY) || "null");
@@ -357,23 +383,39 @@ export function mountShell(activePage = "index.html") {
         </a>
 
         <nav class="xth-nav-links" aria-label="Primary Navigation">
-          <a href="index.html" class="xth-nav-link ${activePage === "index.html" ? "active" : ""}" data-i18n="navHome">Home</a>
-          <a href="movies.html?sort=trending" class="xth-nav-link">Trending Now</a>
-          <a href="movies.html?sort=top_rated" class="xth-nav-link">Top Rated</a>
-          <a href="movies.html?sort=upcoming" class="xth-nav-link">Upcoming Movies</a>
-          <a href="movies.html?format=series" class="xth-nav-link">TV Series</a>
+          <div class="xth-nav-dropdown-wrap" id="xth-trending-dd-wrap">
+            <button type="button" id="xth-trending-dd-btn" class="xth-nav-link" aria-expanded="false">
+              Trending Now ▾
+            </button>
+            <div class="xth-nav-dropdown-menu" id="xth-trending-dd-menu" role="menu">
+              <a href="movies.html?sort=trending" class="xth-nav-dropdown-item">
+                <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("fire")}</span>
+                <span>Trending Now</span>
+              </a>
+              <a href="movies.html?sort=top_rated" class="xth-nav-dropdown-item">
+                <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("star")}</span>
+                <span>Top Rated</span>
+              </a>
+              <a href="movies.html?sort=upcoming" class="xth-nav-dropdown-item">
+                <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("spark")}</span>
+                <span>Upcoming Movies</span>
+              </a>
+              <a href="movies.html?format=series" class="xth-nav-dropdown-item">
+                <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("tv")}</span>
+                <span>TV Series</span>
+              </a>
+              <a href="leaderboard.html" class="xth-nav-dropdown-item">
+                <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("crown")}</span>
+                <span data-i18n="navLeaderboard">Top 100</span>
+              </a>
+            </div>
+          </div>
+
           <a href="anime.html" class="xth-nav-link ${activePage === "anime.html" ? "active" : ""}" data-i18n="navAnime">Anime</a>
-          <a href="friends.html" class="xth-nav-link ${activePage === "friends.html" ? "active" : ""}">
-            <span data-i18n="navFriends">Friends & Chat</span>
-            ${hasDmUnread ? '<span class="dot-green" id="nav-dm-dot"></span>' : '<span class="dot-green" id="nav-dm-dot" style="display:none;"></span>'}
-          </a>
-          <a href="profile.html" class="xth-nav-link ${activePage === "profile.html" ? "active" : ""}" data-i18n="navProfile">Profile</a>
-          <a href="leaderboard.html" class="xth-nav-link ${activePage === "leaderboard.html" ? "active" : ""}" data-i18n="navLeaderboard">Top 100</a>
         </nav>
 
         <div class="xth-nav-actions">
           <button type="button" id="xth-back-btn" class="btn btn-ghost" style="padding:6px 11px;font-size:0.78rem;" title="Go Back">← Back</button>
-          <a href="index.html" class="btn btn-ghost" style="padding:6px 11px;font-size:0.78rem;" title="Go Home">Home</a>
 
           <select id="xth-lang-select" aria-label="Language" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:999px;padding:7px 12px;font-size:0.82rem;">
             ${XTH_CONFIG.languages.map((l) => `<option value="${l.code}" ${l.code === lang ? "selected" : ""}>${l.native}</option>`).join("")}
@@ -500,14 +542,24 @@ function renderAuthButton(user) {
   if (!slot) return;
 
   if (!user) {
-    slot.innerHTML = `<button type="button" id="xth-nav-login-btn" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>`;
+    slot.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="xth-nav-login-btn" class="btn btn-primary" data-i18n="signInGoogle">Continue with Google</button>
+        <button type="button" id="xth-guest-circle-btn" class="xth-circle-avatar-btn" title="Guest Account — Sign in or view profile" aria-label="Guest Profile Sketch">
+          ${renderGuestHeadEyeSketchSvg()}
+        </button>
+      </div>
+    `;
     document.getElementById("xth-nav-login-btn")?.addEventListener("click", openLoginModal);
+    document.getElementById("xth-guest-circle-btn")?.addEventListener("click", openLoginModal);
   } else {
     const dp = user.photoURL || XTH_CONFIG.brand.defaultAvatarFallback;
     slot.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <img src="${dp}" alt="${user.name}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);flex-shrink:0;" />
-        <span style="font-size:0.82rem;font-weight:600;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${user.name}</span>
+        <a href="profile.html" class="xth-circle-avatar-btn" title="${user.name} — Open Profile">
+          <img src="${dp}" alt="${user.name}" />
+        </a>
+        <span style="font-size:0.82rem;font-weight:600;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${user.name}</span>
         ${renderVerifiedBadge(user)}
         <button type="button" id="xth-nav-logout-btn" class="btn btn-ghost" style="padding:6px 11px;font-size:0.78rem;flex-shrink:0;" data-i18n="signOut">Sign Out</button>
       </div>
@@ -628,6 +680,21 @@ function updateAiQuotaUI() {
 function bindShellEvents() {
   const chatDrawer = document.getElementById("xth-chat-drawer");
   const aiDrawer = document.getElementById("xth-ai-drawer");
+  const ddWrap = document.getElementById("xth-trending-dd-wrap");
+  const ddBtn = document.getElementById("xth-trending-dd-btn");
+
+  ddBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = ddWrap?.classList.toggle("open");
+    ddBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (ddWrap && !ddWrap.contains(e.target)) {
+      ddWrap.classList.remove("open");
+      ddBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
 
   document.getElementById("xth-back-btn")?.addEventListener("click", () => {
     if (window.history.length > 1) {
