@@ -12,7 +12,31 @@ const WEEKLY_REAL_MEDIA_KEY = "xth_weekly_real_media_v1";
 const BROWSER_HISTORY_MEDIA_KEY = "xth_browser_history_media_v1";
 const WATCH_ANALYTICS_KEY = "xth_film_watch_analytics_v1";
 const ROUTE_TOKEN_MAP_KEY = "xth_masked_route_tokens_v1";
+const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v1";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
+
+const REAL_MOVIE_SEEDS = [
+  "Action",
+  "Thriller",
+  "Sci-Fi",
+  "Drama",
+  "Comedy",
+  "Horror",
+  "Sinhala",
+  "Series"
+];
+
+const REAL_ANIME_SEEDS = [
+  "Action",
+  "Fantasy",
+  "Adventure",
+  "Mystery",
+  "Shounen",
+  "Supernatural",
+  "Sci-Fi",
+  "Drama"
+];
 
 function getApiKey() {
   return (
@@ -131,31 +155,92 @@ function normalizeMediaItem(raw, type = "movie", forcedSource = "") {
   const title = raw.title || raw.name || "Untitled";
   const yearMatch = String(raw.year || title).match(/\b(19|20)\d{2}\b/);
   const year = yearMatch ? Number(yearMatch[0]) : 2026;
+  const lowerUrl = targetUrl.toLowerCase();
+  const lowerTitle = title.toLowerCase();
   const isTvShow =
-    raw.type?.toLowerCase().includes("tv") ||
-    targetUrl.toLowerCase().includes("/tvshows/") ||
-    targetUrl.toLowerCase().includes("/tv-show/");
+    Boolean(raw.isTvShow) ||
+    /tv|series|season|episode|ep\s*\d+/i.test(String(raw.type || "")) ||
+    lowerUrl.includes("/tvshows/") ||
+    lowerUrl.includes("/tv-show/") ||
+    lowerTitle.includes("season") ||
+    lowerTitle.includes("series");
 
   const defaultPoster =
     type === "anime"
       ? "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80"
       : "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80";
 
+  const rawQualities = String(raw.quality || raw.qualities || "");
+  const maxQuality =
+    raw.maxQuality ||
+    (rawQualities.includes("1080")
+      ? "1080p"
+      : rawQualities.includes("480")
+        ? "480p"
+        : "720p");
+
+  const audio =
+    raw.audio ||
+    (/dub/i.test(`${title} ${raw.category || ""}`) ? "DUB" : "SUB");
+
+  const status =
+    raw.status ||
+    (/airing|ongoing/i.test(`${title} ${raw.status || ""}`) ? "airing" : "completed");
+
+  const format =
+    raw.format ||
+    (type === "anime"
+      ? isTvShow
+        ? "series"
+        : "movie"
+      : isTvShow
+        ? "series"
+        : "single");
+
+  const numericRating = parseFloat(String(raw.rating || raw.imdb || "8.4").replace(/[^\d.]/g, ""));
+  const rating = Number.isFinite(numericRating) && numericRating > 0 ? numericRating.toFixed(1) : "8.4";
+
   return {
-    id: encodeURIComponent(targetUrl || `${source}_${title}`),
+    id: raw.id || encodeURIComponent(targetUrl || `${type}_${source}_${title}`),
     targetUrl,
     source,
     type,
     isTvShow,
+    format,
+    status,
+    audio,
+    maxQuality,
     title,
     year,
     category:
       raw.category ||
       raw.genre ||
-      (source === "sinhalasub" || source === "cinesubz" ? "Sinhala Sub" : "HD"),
-    rating: String(raw.rating || raw.imdb || "8.4"),
+      (type === "anime"
+        ? "Anime"
+        : source === "sinhalasub" || source === "cinesubz"
+          ? "Sinhala Sub"
+          : "HD"),
+    rating,
+    episodes: raw.episodes || (isTvShow ? "Series" : type === "anime" ? "12 Eps" : null),
+    isCompleted: Boolean(raw.isCompleted ?? (status === "completed")),
     poster: pickRealCoverImage(raw, defaultPoster)
   };
+}
+
+export function getHistoryItemById(itemId = "") {
+  if (!itemId) return null;
+  try {
+    const list = JSON.parse(localStorage.getItem(BROWSER_HISTORY_MEDIA_KEY) || "[]");
+    return (
+      list.find(
+        (it) =>
+          String(it.id) === String(itemId) ||
+          encodeURIComponent(it.targetUrl || "") === String(itemId)
+      ) || null
+    );
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -167,7 +252,7 @@ export function recordBrowserHistoryItems(items = [], queryLabel = "") {
   try {
     const existing = JSON.parse(localStorage.getItem(BROWSER_HISTORY_MEDIA_KEY) || "[]");
     const map = new Map(existing.map((it) => [it.targetUrl || it.title.toLowerCase(), it]));
-    items.slice(0, 30).forEach((item) => {
+    items.slice(0, 60).forEach((item) => {
       const key = item.targetUrl || item.title.toLowerCase();
       const prev = map.get(key);
       map.set(key, {
@@ -182,7 +267,7 @@ export function recordBrowserHistoryItems(items = [], queryLabel = "") {
     });
     const merged = Array.from(map.values())
       .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))
-      .slice(0, 120);
+      .slice(0, 180);
     localStorage.setItem(BROWSER_HISTORY_MEDIA_KEY, JSON.stringify(merged));
   } catch {}
 }
@@ -196,7 +281,7 @@ export function getBrowserHistoryMatches(queryText = "", mode = "all") {
       if (mode === "movies") return it.type !== "anime";
       return true;
     });
-    if (!q) return filteredByMode.slice(0, 12);
+    if (!q) return filteredByMode.slice(0, 20);
     return filteredByMode.filter((it) => {
       const inTitle = (it.title || "").toLowerCase().includes(q);
       const inCat = (it.category || "").toLowerCase().includes(q);
@@ -245,14 +330,13 @@ export function getMostWatchedFilms() {
 
 /**
  * 1. SEQUENTIAL MOVIE / TV SEARCH (Saves Tokens + Uses Browser History First)
- * Tries browser history first, then CineSubz, then CineVibes if needed.
  */
 export async function searchMoviesSequential(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
 
   const historyHits = getBrowserHistoryMatches(q, "movies");
-  if (historyHits.length >= 3) {
+  if (historyHits.length >= 4) {
     return historyHits;
   }
 
@@ -301,6 +385,231 @@ export async function getCaseInsensitiveSuggestions(queryText, mode = "all") {
   }
   const aRes = await searchAnime(q).catch(() => []);
   return aRes.filter((x) => (x.title || "").toLowerCase().includes(lowerQ)).slice(0, 8);
+}
+
+/**
+ * Real Catalog Pool Hydrator + 20-Card Paginated Filter Engine
+ * Fetches real API results across seed/category/format queries and paginates into pages of 20 cards.
+ */
+function readCatalogPoolCache(mode) {
+  try {
+    const raw = sessionStorage.getItem(`${CATALOG_POOL_CACHE_KEY}_${mode}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - parsed.fetchedAt > CATALOG_POOL_TTL_MS) return null;
+    return Array.isArray(parsed.items) ? parsed.items : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCatalogPoolCache(mode, items) {
+  try {
+    sessionStorage.setItem(
+      `${CATALOG_POOL_CACHE_KEY}_${mode}`,
+      JSON.stringify({ fetchedAt: Date.now(), items })
+    );
+  } catch {}
+}
+
+export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
+  const normalizedMode = mode === "anime" ? "anime" : "movies";
+  const cachedPool = readCatalogPoolCache(normalizedMode);
+  const historyItems = getBrowserHistoryMatches("", normalizedMode);
+
+  if (cachedPool && cachedPool.length >= 20 && !extraSeed) {
+    return cachedPool;
+  }
+
+  const baseSeeds =
+    normalizedMode === "anime" ? [...REAL_ANIME_SEEDS] : [...REAL_MOVIE_SEEDS];
+  const seeds = extraSeed
+    ? [extraSeed, ...baseSeeds.filter((s) => s.toLowerCase() !== extraSeed.toLowerCase())]
+    : baseSeeds;
+
+  const collectedMap = new Map();
+  const addItems = (arr, tagCategory = "") => {
+    for (const item of arr || []) {
+      if (!item?.title) continue;
+      const key = item.targetUrl || `${item.type}_${item.title.toLowerCase()}`;
+      const existing = collectedMap.get(key);
+      const mergedCategory =
+        tagCategory && !String(item.category || "").toLowerCase().includes(tagCategory.toLowerCase())
+          ? `${item.category || (normalizedMode === "anime" ? "Anime" : "Cinema")} • ${tagCategory}`
+          : item.category || (normalizedMode === "anime" ? "Anime" : "Cinema");
+      collectedMap.set(key, {
+        ...existing,
+        ...item,
+        category: existing?.category || mergedCategory,
+        filterTags: Array.from(
+          new Set([
+            ...(existing?.filterTags || []),
+            ...(item.filterTags || []),
+            ...(tagCategory ? [tagCategory.toLowerCase()] : []),
+            String(item.category || "").toLowerCase()
+          ])
+        )
+      });
+    }
+  };
+
+  addItems(historyItems);
+
+  for (const seed of seeds) {
+    try {
+      const hits =
+        normalizedMode === "anime"
+          ? await searchAnime(seed)
+          : await searchMoviesSequential(seed);
+      addItems(hits, seed);
+    } catch {}
+    if (collectedMap.size >= 80 && !extraSeed) break;
+  }
+
+  const list = Array.from(collectedMap.values());
+  if (list.length > 0 && !extraSeed) {
+    writeCatalogPoolCache(normalizedMode, list);
+  }
+  return list;
+}
+
+export async function fetchRealCatalogPage({
+  mode = "movies",
+  query = "",
+  category = "all",
+  subCategory = "all",
+  format = "all",
+  sort = "default",
+  year = "all",
+  quality = "all",
+  audio = "all",
+  page = 1,
+  pageSize = XTH_CONFIG.catalogPagination?.pageSize || 20
+} = {}) {
+  const normalizedMode = mode === "anime" ? "anime" : "movies";
+  const q = String(query || "").trim();
+  const lowerQ = q.toLowerCase();
+
+  let pool = [];
+  if (q) {
+    const directHits =
+      normalizedMode === "anime"
+        ? await searchAnime(q).catch(() => [])
+        : await searchMoviesSequential(q).catch(() => []);
+    const basePool = await buildRealCatalogPool(normalizedMode).catch(() => []);
+    const combined = [...directHits, ...basePool];
+    const dedup = new Map();
+    combined.forEach((it) => {
+      const k = it.targetUrl || it.title.toLowerCase();
+      if (!dedup.has(k)) dedup.set(k, it);
+    });
+    pool = Array.from(dedup.values());
+  } else {
+    const extraSeed =
+      category && category !== "all"
+        ? category
+        : subCategory && subCategory !== "all"
+          ? subCategory
+          : format === "series"
+            ? "Series"
+            : "";
+    pool = await buildRealCatalogPool(normalizedMode, extraSeed).catch(() => []);
+  }
+
+  const filtered = pool.filter((item) => {
+    const titleLower = String(item.title || "").toLowerCase();
+    const catLower = String(item.category || "").toLowerCase();
+    const tagsStr = `${titleLower} ${catLower} ${(item.filterTags || []).join(" ")} ${item.source || ""}`;
+
+    const matchQuery =
+      !lowerQ ||
+      titleLower.includes(lowerQ) ||
+      catLower.includes(lowerQ) ||
+      String(item.year || "").includes(lowerQ) ||
+      tagsStr.includes(lowerQ);
+
+    const matchCategory =
+      !category ||
+      category === "all" ||
+      catLower.includes(String(category).toLowerCase()) ||
+      tagsStr.includes(String(category).toLowerCase());
+
+    const matchSubCategory =
+      !subCategory ||
+      subCategory === "all" ||
+      tagsStr.includes(String(subCategory).toLowerCase()) ||
+      (String(subCategory).toLowerCase() === "tv series" && item.isTvShow) ||
+      (String(subCategory).toLowerCase() === "anime" && item.type === "anime");
+
+    const matchYear =
+      !year || year === "all" || String(item.year || "") === String(year);
+
+    const matchQuality =
+      !quality ||
+      quality === "all" ||
+      String(item.maxQuality || "720p").toLowerCase() === String(quality).toLowerCase();
+
+    const matchAudio =
+      !audio ||
+      audio === "all" ||
+      String(item.audio || "SUB").toUpperCase() === String(audio).toUpperCase();
+
+    const ratingVal = parseFloat(item.rating || "8.0") || 8.0;
+    let matchFormat = true;
+    if (format && format !== "all") {
+      if (format === "top") {
+        matchFormat = ratingVal >= 8.5;
+      } else if (format === "series") {
+        matchFormat = Boolean(item.isTvShow || item.format === "series");
+      } else if (format === "single") {
+        matchFormat = !item.isTvShow && item.format !== "series";
+      } else if (format === "movie") {
+        matchFormat = item.format === "movie" || !item.isTvShow;
+      } else if (format === "airing" || format === "completed") {
+        matchFormat = String(item.status || "").toLowerCase() === format;
+      } else {
+        matchFormat = String(item.format || "").toLowerCase() === String(format).toLowerCase();
+      }
+    }
+
+    return (
+      matchQuery &&
+      matchCategory &&
+      matchSubCategory &&
+      matchYear &&
+      matchQuality &&
+      matchAudio &&
+      matchFormat
+    );
+  });
+
+  const sorted = [...filtered];
+  if (sort === "top_rated") {
+    sorted.sort((a, b) => (parseFloat(b.rating || 0) || 0) - (parseFloat(a.rating || 0) || 0));
+  } else if (sort === "upcoming") {
+    sorted.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+  } else if (sort === "trending") {
+    sorted.sort((a, b) => {
+      const scoreA = (parseFloat(a.rating || 8) || 8) + (Number(a.year || 2024) >= 2025 ? 1.5 : 0);
+      const scoreB = (parseFloat(b.rating || 8) || 8) + (Number(b.year || 2024) >= 2025 ? 1.5 : 0);
+      return scoreB - scoreA;
+    });
+  }
+
+  const safePageSize = Math.max(1, Number(pageSize) || 20);
+  const totalItems = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const currentPage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const startIdx = (currentPage - 1) * safePageSize;
+  const items = sorted.slice(startIdx, startIdx + safePageSize);
+
+  return {
+    items,
+    totalItems,
+    totalPages,
+    currentPage,
+    pageSize: safePageSize
+  };
 }
 
 /**
@@ -380,7 +689,7 @@ export async function searchAnime(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
   const historyHits = getBrowserHistoryMatches(q, "anime");
-  if (historyHits.length >= 3) {
+  if (historyHits.length >= 4) {
     return historyHits;
   }
   const json = await fetchProxyJson(XTH_CONFIG.apis.anime.search, { q });
@@ -482,8 +791,6 @@ export async function askXtremeAiSequential(userPrompt) {
 
 /**
  * 6. WEEKLY TOP 10 ALGORITHM & REAL API HYDRATOR
- * Ranks weekly Top 10 Movies & Anime using IMDb rating + watch popularity + freshness,
- * and caches once per week to save API tokens.
  */
 export function computeWeeklyTop10(items = [], limit = 10) {
   const watchMap = (() => {
