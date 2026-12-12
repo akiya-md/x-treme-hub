@@ -14,7 +14,7 @@
       border-radius: var(--radius-lg);
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .xth-control {
@@ -35,7 +35,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .xth-chip {
@@ -56,6 +56,44 @@
       border-color: var(--text-primary);
     }
 
+    .xth-pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .xth-page-num-btn {
+      min-width: 38px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .xth-page-num-btn:hover,
+    .xth-page-num-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    .xth-page-num-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
     @media (max-width: 840px) {
       .xth-filter-panel {
         grid-template-columns: 1fr;
@@ -67,13 +105,41 @@
   <main class="xth-container">
     <div class="xth-section-header">
       <div>
-        <h1 style="font-size:1.6rem;font-weight:800;" data-i18n="navMovies">Movies</h1>
-        <p style="font-size:0.86rem;color:var(--text-secondary);">Explore films and movie franchises by category, year, and quality tier.</p>
+        <h1 id="movies-page-heading" style="font-size:1.6rem;font-weight:800;" data-i18n="navMovies">Movies</h1>
+        <p id="movies-page-subtext" style="font-size:0.86rem;color:var(--text-secondary);">
+          Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page).
+        </p>
       </div>
       <div style="font-size:0.84rem;color:var(--text-secondary);">
+        Page <strong id="movies-page-indicator" style="color:var(--accent-gold);">1</strong> •
         Showing <strong id="movies-result-count" style="color:var(--text-primary);">0</strong> titles
       </div>
     </div>
+
+    <!-- Sub-Categories & Formats / Film Categories / Sort Dropdowns -->
+    <section class="xth-cat-box" aria-label="Movies Categories and Formats">
+      <div class="xth-cat-dropdown-bar">
+        <div class="xth-cat-dropdown-group">
+          <div class="xth-dd-wrap" id="movies-subcat-dd-wrap">
+            <button type="button" id="movies-subcat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
+              <span style="color:var(--accent-gold);">Sub-Categories &amp; Formats</span>
+              <span id="movies-subcat-active-label">▾</span>
+            </button>
+            <div id="movies-subcat-panel" class="xth-dd-panel"></div>
+          </div>
+
+          <div class="xth-dd-wrap" id="movies-maincat-dd-wrap">
+            <button type="button" id="movies-maincat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
+              <span>Film Categories</span>
+              <span id="movies-maincat-active-label">▾</span>
+            </button>
+            <div id="movies-maincat-panel" class="xth-dd-panel"></div>
+          </div>
+        </div>
+
+        <button type="button" id="movies-reset-filters-btn" class="btn btn-ghost" style="padding:5px 12px;font-size:0.74rem;">Reset Filter</button>
+      </div>
+    </section>
 
     <!-- Live Search + Category + Year + Quality Filter -->
     <section class="xth-filter-panel" aria-label="Movies Filters">
@@ -94,6 +160,9 @@
         <option value="Mystery">Mystery</option>
         <option value="Crime">Crime</option>
         <option value="Horror">Horror</option>
+        <option value="Comedy">Comedy</option>
+        <option value="Fantasy">Fantasy</option>
+        <option value="Adventure">Adventure</option>
       </select>
 
       <select id="movies-year-select" class="xth-control">
@@ -112,37 +181,38 @@
       </select>
     </section>
 
-    <!-- Sub-Catalog Format Chips -->
+    <!-- Sub-Catalog Format & Sort Chips -->
     <div class="xth-pill-row" id="movies-format-chips">
-      <button type="button" class="xth-chip active" data-format="all">All Movies</button>
-      <button type="button" class="xth-chip" data-format="single">Feature Films</button>
-      <button type="button" class="xth-chip" data-format="series" data-i18n="movieSeries">Movie Series</button>
-      <button type="button" class="xth-chip" data-format="top">Top Rated (8.5+)</button>
+      <button type="button" class="xth-chip active" data-format="all" data-sort="default">All Movies</button>
+      <button type="button" class="xth-chip" data-format="single" data-sort="default">Feature Films</button>
+      <button type="button" class="xth-chip" data-format="series" data-sort="default" data-i18n="movieSeries">TV Series</button>
+      <button type="button" class="xth-chip" data-format="all" data-sort="upcoming">Upcoming Movies</button>
+      <button type="button" class="xth-chip" data-format="top" data-sort="top_rated">Top Rated (8.5+)</button>
+      <button type="button" class="xth-chip" data-format="all" data-sort="trending">Trending Now</button>
     </div>
 
-    <!-- Filtered Movies Grid -->
+    <!-- Filtered Movies Grid (20 per page) -->
     <section id="movies-catalog-grid" class="xth-grid"></section>
+
+    <!-- Pagination: Preview | 1,2,3,4,5 | Next -->
+    <nav id="movies-pagination-bar" class="xth-pagination-bar" aria-label="Movies Pagination"></nav>
   </main>
 
   <script type="module">
-    import { mountShell } from "./js/shell.js";
+    import { XTH_CONFIG } from "./js/config.js";
+    import { mountShell, renderMediaCardHtml, positionMobileDropdown } from "./js/shell.js";
+    import { fetchRealCatalogPage } from "./js/media-api.js";
 
     mountShell("movies.html");
 
-    const MOVIES_CATALOG = [
-      { id: "m1", title: "Shadow Over Kowloon", year: 2025, category: "Thriller", format: "single", maxQuality: "1080p", rating: 8.7, poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" },
-      { id: "m2", title: "Glass Horizon", year: 2026, category: "Sci-Fi", format: "single", maxQuality: "1080p", rating: 8.4, poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80" },
-      { id: "m3", title: "Silent Harbour", year: 2024, category: "Drama", format: "single", maxQuality: "720p", rating: 8.1, poster: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=500&q=80" },
-      { id: "m4", title: "Nightfall Express", year: 2025, category: "Action", format: "single", maxQuality: "1080p", rating: 7.9, poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=80" },
-      { id: "m5", title: "Echoes in Rain", year: 2023, category: "Mystery", format: "single", maxQuality: "480p", rating: 8.2, poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" },
-      { id: "ms1", title: "The Obsidian Saga (Part I-IV)", year: 2024, category: "Action", format: "series", maxQuality: "1080p", rating: 8.8, poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" },
-      { id: "ms2", title: "Zero Gravity Files", year: 2025, category: "Sci-Fi", format: "series", maxQuality: "1080p", rating: 8.5, poster: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&q=80" },
-      { id: "ms3", title: "Crimson Crown Trilogy", year: 2023, category: "Crime", format: "series", maxQuality: "1080p", rating: 8.6, poster: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500&q=80" },
-      { id: "ms4", title: "The Winter Archive", year: 2026, category: "Horror", format: "series", maxQuality: "720p", rating: 8.4, poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&q=80" }
-    ];
-
+    const PAGE_SIZE = XTH_CONFIG.catalogPagination?.pageSize || 20;
     const params = new URLSearchParams(window.location.search);
+
     let activeFormat = params.get("format") || "all";
+    let activeSort = params.get("sort") || "default";
+    let activeSubCat = params.get("sub") || "all";
+    let currentPage = Math.max(1, Number(params.get("page") || 1));
+    const visitedPageHistory = [currentPage];
 
     const searchInput = document.getElementById("movies-search-input");
     const categorySelect = document.getElementById("movies-category-select");
@@ -150,65 +220,301 @@
     const qualitySelect = document.getElementById("movies-quality-select");
     const gridEl = document.getElementById("movies-catalog-grid");
     const countEl = document.getElementById("movies-result-count");
+    const pageIndicatorEl = document.getElementById("movies-page-indicator");
+    const paginationBarEl = document.getElementById("movies-pagination-bar");
+    const headingEl = document.getElementById("movies-page-heading");
+    const subtextEl = document.getElementById("movies-page-subtext");
+
+    if (params.get("category")) {
+      categorySelect.value = params.get("category");
+    }
+
+    function buildMovieWatchUrl(item) {
+      const u = new URL("watch.html", window.location.href);
+      u.searchParams.set("type", item.type || "movie");
+      if (item.targetUrl) {
+        u.searchParams.set("url", item.targetUrl);
+      } else if (item.id) {
+        u.searchParams.set("id", item.id);
+      }
+      if (item.source) u.searchParams.set("source", item.source);
+      return `${u.pathname}${u.search}`;
+    }
+
+    function updateHeaderContext() {
+      if (activeFormat === "series") {
+        headingEl.textContent = "TV Series";
+        subtextEl.textContent = "Browse TV series & multi-episode shows (20 cards per page).";
+      } else if (activeSort === "upcoming") {
+        headingEl.textContent = "Upcoming Movies";
+        subtextEl.textContent = "Newest & upcoming movie releases (20 cards per page).";
+      } else if (activeSort === "top_rated" || activeFormat === "top") {
+        headingEl.textContent = "Top Rated Movies";
+        subtextEl.textContent = "Highest-rated films by IMDb & popularity (20 cards per page).";
+      } else if (activeSort === "trending") {
+        headingEl.textContent = "Trending Movies";
+        subtextEl.textContent = "Trending now across cinema & Sinhala subtitles (20 cards per page).";
+      } else {
+        headingEl.textContent = "Movies";
+        subtextEl.textContent = "Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page).";
+      }
+    }
 
     function syncActiveChip() {
       document.querySelectorAll("#movies-format-chips .xth-chip").forEach((chip) => {
-        chip.classList.toggle("active", chip.getAttribute("data-format") === activeFormat);
+        const chipFmt = chip.getAttribute("data-format");
+        const chipSort = chip.getAttribute("data-sort");
+        const isMatch =
+          (activeSort !== "default" && chipSort === activeSort) ||
+          (activeSort === "default" && chipSort === "default" && chipFmt === activeFormat);
+        chip.classList.toggle("active", Boolean(isMatch));
       });
     }
 
-    function renderMoviesCatalog() {
-      const q = searchInput.value.trim().toLowerCase();
-      const cat = categorySelect.value;
-      const yr = yearSelect.value;
-      const qual = qualitySelect.value;
+    function renderCategoryDropdowns() {
+      const subPanel = document.getElementById("movies-subcat-panel");
+      const mainPanel = document.getElementById("movies-maincat-panel");
+      const subLabel = document.getElementById("movies-subcat-active-label");
+      const mainLabel = document.getElementById("movies-maincat-active-label");
 
-      const filtered = MOVIES_CATALOG.filter((item) => {
-        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || String(item.year).includes(q);
-        const matchCat = cat === "all" || item.category === cat;
-        const matchYear = yr === "all" || String(item.year) === yr;
-        const matchQuality = qual === "all" || item.maxQuality === qual;
-        const matchFormat =
-          activeFormat === "all" ||
-          (activeFormat === "top" ? item.rating >= 8.5 : item.format === activeFormat);
-        return matchQuery && matchCat && matchYear && matchQuality && matchFormat;
+      if (subLabel) {
+        subLabel.textContent = activeSubCat !== "all" ? `(${activeSubCat}) ▾` : "▾";
+      }
+      if (mainLabel) {
+        mainLabel.textContent = categorySelect.value !== "all" ? `(${categorySelect.value}) ▾` : "▾";
+      }
+
+      if (subPanel) {
+        subPanel.innerHTML = XTH_CONFIG.subCategories
+          .map(
+            (sc) =>
+              `<button type="button" class="xth-cat-pill ${activeSubCat === sc ? "active" : ""}" data-subcat="${sc}">${sc}</button>`
+          )
+          .join("");
+
+        subPanel.querySelectorAll("[data-subcat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-subcat") || "all";
+            activeSubCat = activeSubCat === val ? "all" : val;
+            if (activeSubCat === "TV Series") {
+              activeFormat = "series";
+            }
+            goToPage(1, false);
+            renderCategoryDropdowns();
+            syncActiveChip();
+            subPanel.classList.remove("open");
+            renderMoviesCatalog();
+          });
+        });
+      }
+
+      if (mainPanel) {
+        mainPanel.innerHTML = XTH_CONFIG.mainCategories
+          .map(
+            (mc) =>
+              `<button type="button" class="xth-cat-pill ${categorySelect.value === mc ? "active" : ""}" data-maincat="${mc}">${mc}</button>`
+          )
+          .join("");
+
+        mainPanel.querySelectorAll("[data-maincat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-maincat") || "all";
+            if (!Array.from(categorySelect.options).some((opt) => opt.value === val)) {
+              const opt = document.createElement("option");
+              opt.value = val;
+              opt.textContent = val;
+              categorySelect.appendChild(opt);
+            }
+            categorySelect.value = categorySelect.value === val ? "all" : val;
+            goToPage(1, false);
+            renderCategoryDropdowns();
+            mainPanel.classList.remove("open");
+            renderMoviesCatalog();
+          });
+        });
+      }
+    }
+
+    function goToPage(targetPage, pushHistory = true) {
+      const nextP = Math.max(1, Number(targetPage) || 1);
+      if (pushHistory && nextP !== currentPage) {
+        visitedPageHistory.push(nextP);
+      }
+      currentPage = nextP;
+    }
+
+    function handlePreviewClick() {
+      if (visitedPageHistory.length > 1) {
+        visitedPageHistory.pop();
+        const prevVisited = visitedPageHistory[visitedPageHistory.length - 1] || Math.max(1, currentPage - 1);
+        currentPage = prevVisited;
+      } else if (currentPage > 1) {
+        currentPage -= 1;
+      }
+      renderMoviesCatalog();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPagination(totalPages) {
+      const safeTotal = Math.max(1, totalPages);
+      const maxButtons = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
+      const startPage = Math.max(
+        1,
+        Math.min(currentPage - Math.floor(maxButtons / 2), safeTotal - maxButtons + 1)
+      );
+      const endPage = Math.min(safeTotal, startPage + maxButtons - 1);
+
+      let pageBtnsHtml = "";
+      for (let p = startPage; p <= endPage; p++) {
+        pageBtnsHtml += `
+          <button
+            type="button"
+            class="xth-page-num-btn ${p === currentPage ? "active" : ""}"
+            data-page="${p}"
+          >${p}</button>
+        `;
+      }
+
+      const canPreview = visitedPageHistory.length > 1 || currentPage > 1;
+      const canNext = currentPage < safeTotal;
+
+      paginationBarEl.innerHTML = `
+        <button
+          type="button"
+          id="movies-preview-btn"
+          class="btn btn-ghost"
+          style="padding:7px 14px;font-size:0.8rem;"
+          ${canPreview ? "" : "disabled"}
+        >← Preview</button>
+        ${pageBtnsHtml}
+        <button
+          type="button"
+          id="movies-next-btn"
+          class="btn btn-primary"
+          style="padding:7px 14px;font-size:0.8rem;"
+          ${canNext ? "" : "disabled"}
+        >Next →</button>
+      `;
+
+      document.getElementById("movies-preview-btn")?.addEventListener("click", handlePreviewClick);
+
+      paginationBarEl.querySelectorAll("[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = Number(btn.getAttribute("data-page") || 1);
+          goToPage(p, true);
+          renderMoviesCatalog();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       });
 
-      countEl.textContent = String(filtered.length);
-      gridEl.innerHTML = filtered.length
-        ? filtered
-            .map(
-              (item) => `
-              <a href="watch.html?type=movie&id=${encodeURIComponent(item.id)}" class="media-card">
-                <img src="${item.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
-                <div class="media-card-body">
-                  <div class="media-card-title">${item.title}</div>
-                  <div class="media-card-meta">
-                    <span>${item.category} • ${item.year}</span>
-                    <span>${item.maxQuality} • ★ ${item.rating}</span>
-                  </div>
-                </div>
-              </a>
-            `
-            )
-            .join("")
-        : `<p style="color:var(--text-secondary);">No movies matched the selected filters.</p>`;
+      document.getElementById("movies-next-btn")?.addEventListener("click", () => {
+        if (currentPage < safeTotal) {
+          goToPage(currentPage + 1, true);
+          renderMoviesCatalog();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
     }
+
+    async function renderMoviesCatalog() {
+      updateHeaderContext();
+      gridEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Loading real movies catalog...</p>`;
+
+      try {
+        const res = await fetchRealCatalogPage({
+          mode: "movies",
+          query: searchInput.value.trim(),
+          category: categorySelect.value,
+          subCategory: activeSubCat,
+          format: activeFormat,
+          sort: activeSort,
+          year: yearSelect.value,
+          quality: qualitySelect.value,
+          page: currentPage,
+          pageSize: PAGE_SIZE
+        });
+
+        currentPage = res.currentPage;
+        countEl.textContent = String(res.totalItems);
+        pageIndicatorEl.textContent = `${res.currentPage} / ${res.totalPages}`;
+
+        gridEl.innerHTML = res.items.length
+          ? res.items.map((item) => renderMediaCardHtml(item, buildMovieWatchUrl)).join("")
+          : `<p style="color:var(--text-secondary);">No movies matched the selected filters.</p>`;
+
+        renderPagination(res.totalPages);
+      } catch (err) {
+        countEl.textContent = "0";
+        gridEl.innerHTML = `<p style="color:#fca5a5;">Could not load movies: ${err.message}</p>`;
+        renderPagination(1);
+      }
+    }
+
+    const subBtn = document.getElementById("movies-subcat-dd-btn");
+    const subPanel = document.getElementById("movies-subcat-panel");
+    const mainBtn = document.getElementById("movies-maincat-dd-btn");
+    const mainPanel = document.getElementById("movies-maincat-panel");
+
+    subBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mainPanel?.classList.remove("open");
+      const isOpen = subPanel?.classList.toggle("open");
+      if (isOpen) positionMobileDropdown(subBtn, subPanel);
+    });
+
+    mainBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      subPanel?.classList.remove("open");
+      const isOpen = mainPanel?.classList.toggle("open");
+      if (isOpen) positionMobileDropdown(mainBtn, mainPanel);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#movies-subcat-dd-wrap")) subPanel?.classList.remove("open");
+      if (!e.target.closest("#movies-maincat-dd-wrap")) mainPanel?.classList.remove("open");
+    });
+
+    document.getElementById("movies-reset-filters-btn")?.addEventListener("click", () => {
+      searchInput.value = "";
+      categorySelect.value = "all";
+      yearSelect.value = "all";
+      qualitySelect.value = "all";
+      activeFormat = "all";
+      activeSort = "default";
+      activeSubCat = "all";
+      visitedPageHistory.length = 0;
+      visitedPageHistory.push(1);
+      currentPage = 1;
+      syncActiveChip();
+      renderCategoryDropdowns();
+      renderMoviesCatalog();
+    });
 
     document.querySelectorAll("#movies-format-chips .xth-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         activeFormat = chip.getAttribute("data-format") || "all";
+        activeSort = chip.getAttribute("data-sort") || "default";
+        goToPage(1, false);
         syncActiveChip();
         renderMoviesCatalog();
       });
     });
 
     [searchInput, categorySelect, yearSelect, qualitySelect].forEach((el) => {
-      el?.addEventListener("input", renderMoviesCatalog);
-      el?.addEventListener("change", renderMoviesCatalog);
+      el?.addEventListener("input", () => {
+        goToPage(1, false);
+        renderCategoryDropdowns();
+        renderMoviesCatalog();
+      });
+      el?.addEventListener("change", () => {
+        goToPage(1, false);
+        renderCategoryDropdowns();
+        renderMoviesCatalog();
+      });
     });
 
     syncActiveChip();
+    renderCategoryDropdowns();
     renderMoviesCatalog();
   </script>
 </body>
