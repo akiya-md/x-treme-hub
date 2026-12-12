@@ -41,6 +41,27 @@ const SITE_CONTROL_STORAGE_KEY = "xth_admin_site_control_v1";
 const NAV_LOGO_SRC = "assets/logo.png";
 const FOOTER_LOGO_SRC = "assets/footer-logo.png";
 
+export function positionMobileDropdown(btnEl, panelEl) {
+  if (!btnEl || !panelEl) return;
+  if (window.innerWidth <= 768) {
+    const rect = btnEl.getBoundingClientRect();
+    const desiredTop = Math.min(window.innerHeight - 220, Math.max(12, rect.bottom + 8));
+    panelEl.style.position = "fixed";
+    panelEl.style.top = `${desiredTop}px`;
+    panelEl.style.left = "12px";
+    panelEl.style.right = "12px";
+    panelEl.style.width = "auto";
+    panelEl.style.maxWidth = "calc(100vw - 24px)";
+  } else {
+    panelEl.style.position = "";
+    panelEl.style.top = "";
+    panelEl.style.left = "";
+    panelEl.style.right = "";
+    panelEl.style.width = "";
+    panelEl.style.maxWidth = "";
+  }
+}
+
 export function getEffectiveSiteControl() {
   let saved = null;
   try {
@@ -682,11 +703,13 @@ function bindShellEvents() {
   const aiDrawer = document.getElementById("xth-ai-drawer");
   const ddWrap = document.getElementById("xth-trending-dd-wrap");
   const ddBtn = document.getElementById("xth-trending-dd-btn");
+  const ddMenu = document.getElementById("xth-trending-dd-menu");
 
   ddBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = ddWrap?.classList.toggle("open");
     ddBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    if (isOpen) positionMobileDropdown(ddBtn, ddMenu);
   });
 
   document.addEventListener("click", (e) => {
