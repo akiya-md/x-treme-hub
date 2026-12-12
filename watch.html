@@ -111,7 +111,7 @@
 
       <div class="watch-action-group">
         <button type="button" id="open-mirrors-btn" class="btn btn-primary" data-i18n="downloadQuality">
-          Quality & Mirrors (480p / 720p / 1080p)
+          Quality &amp; Mirrors (480p / 720p / 1080p)
         </button>
       </div>
     </section>
@@ -133,7 +133,7 @@
   <div id="mirrors-modal" class="xth-modal-backdrop">
     <div class="xth-modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="font-size:1.08rem;" data-i18n="downloadQuality">Quality & Mirrors (480p / 720p / 1080p)</h3>
+        <h3 style="font-size:1.08rem;" data-i18n="downloadQuality">Quality &amp; Mirrors (480p / 720p / 1080p)</h3>
         <button type="button" id="close-mirrors-modal" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
       </div>
       <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">
@@ -149,19 +149,23 @@
       fetchMovieOrTvDetails,
       fetchAnimeDetails,
       resolveDownloadMirror,
-      fetchAnimeEpisodeStream
+      fetchAnimeEpisodeStream,
+      getHistoryItemById
     } from "./js/media-api.js";
 
     mountShell("watch.html");
 
     const params = new URLSearchParams(window.location.search);
     const mediaType = params.get("type") || "movie";
+    const paramId = params.get("id") || "";
+    const historyFallback = paramId ? getHistoryItemById(paramId) : null;
     const targetUrl =
       params.get("url") ||
+      historyFallback?.targetUrl ||
       "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/";
 
     let loadedMirrors = [];
-    let currentSource = params.get("source") || "";
+    let currentSource = params.get("source") || historyFallback?.source || "";
 
     async function initWatchPage() {
       try {
@@ -191,8 +195,23 @@
           loadedMirrors = details.mirrors;
         }
       } catch (err) {
-        document.getElementById("detail-title").textContent = "Stream Info Unavailable";
-        document.getElementById("detail-synopsis").textContent = err.message;
+        if (historyFallback?.title) {
+          document.getElementById("detail-title").textContent = historyFallback.title;
+          document.getElementById("player-now-playing").textContent = historyFallback.title;
+          if (historyFallback.poster) {
+            document.getElementById("detail-poster").src = historyFallback.poster;
+          }
+          document.getElementById("detail-meta").textContent = `${historyFallback.category || "Media"} • ${historyFallback.year || ""} • ★ ${historyFallback.rating || "8.5"}`;
+          document.getElementById("detail-synopsis").textContent = "Loaded from session history.";
+          loadedMirrors = [
+            { quality: "480p Saver", size: "420 MB", format: "MP4", dlPageUrl: targetUrl, source: currentSource || "cinesubz" },
+            { quality: "720p HD", size: "950 MB", format: "MP4", dlPageUrl: targetUrl, source: currentSource || "cinesubz" },
+            { quality: "1080p Full HD", size: "2.0 GB", format: "MP4", dlPageUrl: targetUrl, source: currentSource || "cinesubz" }
+          ];
+        } else {
+          document.getElementById("detail-title").textContent = "Stream Info Unavailable";
+          document.getElementById("detail-synopsis").textContent = err.message;
+        }
       }
     }
 
