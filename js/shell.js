@@ -425,6 +425,10 @@ export function mountShell(activePage = "index.html") {
                 <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("tv")}</span>
                 <span>TV Series</span>
               </a>
+              <a href="movies.html?sub=Cartoon" class="xth-nav-dropdown-item">
+                <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("spark")}</span>
+                <span>Cartoon</span>
+              </a>
               <a href="leaderboard.html" class="xth-nav-dropdown-item">
                 <span class="xth-3d-mini-icon">${render3dNavBadgeSvg("crown")}</span>
                 <span data-i18n="navLeaderboard">Top 100</span>
