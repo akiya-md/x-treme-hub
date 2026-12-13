@@ -1465,6 +1465,7 @@ img {
     overflow-y: auto;
     z-index: 980;
   }
+}
 
 /* ==========================================================================
    X Treme HUB - Watch Player Controls, SVG Icons & Settings Popover
@@ -1525,7 +1526,6 @@ img {
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
 }
 
-/* Higher specificity so .open reliably shows the settings panel */
 .xth-custom-controls .xth-settings-popover {
   display: none;
   margin-top: 8px;
@@ -1583,6 +1583,4 @@ img {
 
 .xth-player-alert.show {
   display: flex;
-}   
-
-
+}
