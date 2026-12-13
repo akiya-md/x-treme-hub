@@ -409,7 +409,6 @@ img {
   box-shadow: 0 0 15px rgba(59, 130, 246, 0.22);
 }
 
-/* 3D Colored View All Buttons with Sculpted 3D Logo Emblems */
 .xth-view-all-3d {
   position: relative;
   overflow: hidden;
@@ -495,7 +494,6 @@ img {
   margin-top: 20px;
 }
 
-/* 3D Pagination Bar & Buttons */
 .xth-pagination-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1151,10 +1149,6 @@ img {
   }
 }
 
-/* ==========================================================================
-   Site Footer, Normal Logo Sizing & 3D Social Color-Fuel Icons
-   ========================================================================== */
-
 .xth-footer {
   flex-shrink: 0;
   background: var(--bg-surface);
@@ -1299,10 +1293,6 @@ img {
   color: var(--text-muted);
 }
 
-/* ==========================================================================
-   Chat Bars, Drawers & Modals
-   ========================================================================== */
-
 .chat-item {
   display: flex;
   align-items: center;
@@ -1429,7 +1419,6 @@ img {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Single-row mobile pagination bar that fits cleanly without wrapping/clipping */
   .xth-pagination-bar {
     flex-wrap: nowrap;
     justify-content: space-between;
