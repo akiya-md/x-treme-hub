@@ -37,9 +37,43 @@ const UNREAD_GLOBAL_KEY = "xth_unread_global_dot";
 const UNREAD_DM_KEY = "xth_unread_dm_dot";
 const AI_USAGE_KEY = "xth_ai_daily_usage";
 const SITE_CONTROL_STORAGE_KEY = "xth_admin_site_control_v1";
+const XP_STORAGE_KEY = "xth_user_xp_total";
 
 const NAV_LOGO_SRC = "assets/logo.png";
 const FOOTER_LOGO_SRC = "assets/footer-logo.png";
+
+export function showToast(message = "") {
+  if (!message) return;
+  let toastEl = document.getElementById("xth-floating-toast");
+  if (!toastEl) {
+    toastEl = document.createElement("div");
+    toastEl.id = "xth-floating-toast";
+    toastEl.style.cssText =
+      "position:fixed;bottom:76px;right:18px;z-index:990;max-width:340px;padding:10px 16px;border-radius:999px;background:#151515;color:#fff;border:1px solid rgba(245,158,11,0.55);box-shadow:0 12px 28px rgba(0,0,0,0.75);font-size:0.8rem;font-weight:700;opacity:0;transform:translateY(8px);transition:all 0.22s ease;pointer-events:none;";
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = message;
+  requestAnimationFrame(() => {
+    toastEl.style.opacity = "1";
+    toastEl.style.transform = "translateY(0)";
+  });
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    toastEl.style.opacity = "0";
+    toastEl.style.transform = "translateY(8px)";
+  }, 2600);
+}
+
+export function addXp(points = 0, reason = "") {
+  const numeric = Number(points) || 0;
+  if (numeric <= 0) return 0;
+  const current = Number(localStorage.getItem(XP_STORAGE_KEY) || "0") + numeric;
+  localStorage.setItem(XP_STORAGE_KEY, String(current));
+  if (reason) {
+    console.debug(`[XTH XP] +${numeric} (${reason}) — Total: ${current}`);
+  }
+  return current;
+}
 
 export function positionMobileDropdown(btnEl, panelEl) {
   if (!btnEl || !panelEl) return;
@@ -302,7 +336,7 @@ function render3dNavBadgeSvg(kind) {
   return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 18h14v2H5v-2Zm1-3h12l1.5-8-4.5 3-3-5-3 5-4.5-3L6 15Z"/></svg>`;
 }
 
-function getCurrentUser() {
+export function getCurrentUser() {
   try {
     return JSON.parse(localStorage.getItem(SESSION_USER_KEY) || "null");
   } catch {
@@ -542,7 +576,7 @@ export function mountShell(activePage = "index.html") {
           <h3 style="font-size:1.2rem;margin-bottom:6px;" data-i18n="welcomeTitle">Welcome to X Treme HUB</h3>
           <p id="xth-welcome-user-name" style="font-size:0.9rem;color:var(--accent-gold);font-weight:600;margin-bottom:8px;"></p>
           <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:18px;" data-i18n="welcomeMessage">
-            Step into the monochrome cinema & community hub.
+            Step into the monochrome cinema &amp; community hub.
           </p>
           <button type="button" id="xth-close-welcome-modal" class="btn btn-primary">Enter X Treme HUB</button>
         </div>
@@ -560,6 +594,11 @@ export function mountShell(activePage = "index.html") {
   renderAdminEffectsLayer(control);
   mountFloatingTransparentDock(activePage);
   mountSiteFooter();
+}
+
+export function initShell(opts = {}) {
+  const pageKey = opts.activePage ? `${opts.activePage}.html` : "index.html";
+  mountShell(pageKey);
 }
 
 function renderAuthButton(user) {
@@ -604,11 +643,16 @@ function closeLoginModal() {
   document.getElementById("xth-login-modal")?.classList.remove("open");
 }
 
-export function requireAuthOrPrompt(onAuthenticated) {
+export function requireAuthOrPrompt(onAuthenticatedOrAction) {
   const user = getCurrentUser();
   if (user) {
-    onAuthenticated(user);
+    if (typeof onAuthenticatedOrAction === "function") {
+      onAuthenticatedOrAction(user);
+    }
     return true;
+  }
+  if (typeof onAuthenticatedOrAction === "string") {
+    showToast(`Sign in with Google to ${onAuthenticatedOrAction}`);
   }
   openLoginModal();
   return false;
@@ -703,6 +747,9 @@ function updateAiQuotaUI() {
 }
 
 function bindShellEvents() {
+  if (bindShellEvents._bound) return;
+  bindShellEvents._bound = true;
+
   const chatDrawer = document.getElementById("xth-chat-drawer");
   const aiDrawer = document.getElementById("xth-ai-drawer");
   const ddWrap = document.getElementById("xth-trending-dd-wrap");
@@ -964,7 +1011,7 @@ export function mountSiteFooter() {
       </div>
 
       <div>
-        <div class="xth-footer-heading">Legal & Help</div>
+        <div class="xth-footer-heading">Legal &amp; Help</div>
         <div class="xth-footer-links">
           <a href="support.html">Support Center</a>
           <a href="terms.html">Terms &amp; Conditions</a>
