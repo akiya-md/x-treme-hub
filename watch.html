@@ -31,17 +31,12 @@
     }
 
     .watch-server-group,
-    .watch-action-group {
+    .watch-action-group,
+    .watch-quality-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-    }
-
-    .server-btn.active {
-      background: var(--text-primary);
-      color: var(--bg-pitch);
-      border-color: var(--text-primary);
     }
 
     .watch-details-grid {
@@ -63,19 +58,55 @@
       border: 1px solid var(--border-subtle);
     }
 
-    .mirror-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 10px;
+    .episode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
     }
 
-    @media (max-width: 720px) {
+    .ep-btn {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    .ep-btn:hover,
+    .ep-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-pitch);
+      border-color: var(--text-primary);
+    }
+
+    .mirror-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mirror-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comments-box {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 768px) {
       .watch-details-grid {
         grid-template-columns: 1fr;
       }
@@ -86,195 +117,472 @@
   </style>
 </head>
 <body>
-  <main class="xth-container">
-    <section class="watch-player-frame" id="player-stage">
-      <div id="player-container" style="width:100%;height:100%;display:grid;place-items:center;background:#000;">
-        <div style="text-align:center;padding:24px;">
-          <div id="player-badge" style="font-size:0.76rem;letter-spacing:0.12em;color:var(--text-secondary);margin-bottom:8px;">
-            READY TO STREAM • GUEST ACCESS ENABLED
-          </div>
-          <h2 id="player-now-playing" style="font-size:1.35rem;font-weight:800;margin-bottom:10px;">Loading Details...</h2>
-          <p id="player-stream-status" style="font-size:0.84rem;color:var(--text-secondary);max-width:480px;margin:0 auto;">
-            Choose a quality mirror (480p / 720p / 1080p) below to resolve and open the stream or download link.
-          </p>
-        </div>
-      </div>
-    </section>
+  <header id="xth-navbar-root"></header>
 
-    <section class="watch-toolbar">
+  <main class="xth-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <a href="index.html" class="btn btn-ghost">← Back to X Treme HUB</a>
+      <span id="watchSourceBadge" class="btn btn-ghost" style="cursor:default;">Source: Ready</span>
+    </div>
+
+    <div class="watch-player-frame" id="playerFrame">
+      <video
+        id="xthVideoPlayer"
+        controls
+        playsinline
+        style="width:100%;height:100%;display:none;background:#000;"
+      ></video>
+
+      <iframe
+        id="xthEmbedFrame"
+        style="width:100%;height:100%;border:0;display:none;"
+        allowfullscreen
+        allow="autoplay; encrypted-media"
+      ></iframe>
+
+      <div
+        id="playerPlaceholder"
+        style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle at center,#181818 0%,#050505 80%);"
+      >
+        <div id="playerStatusTitle" style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">
+          Select a Stream Server or Episode Below
+        </div>
+        <p id="playerStatusDesc" style="max-width:520px;font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
+          X Treme HUB resolves direct stream & download mirrors on demand so API usage stays minimal and fast.
+        </p>
+        <button id="btnLoadStreamNow" class="btn btn-primary">▶ Load Stream</button>
+      </div>
+    </div>
+
+    <div class="watch-toolbar">
       <div class="watch-server-group">
-        <span style="font-size:0.8rem;color:var(--text-secondary);font-weight:600;">Mirrors:</span>
-        <button type="button" class="btn btn-ghost server-btn active" data-quality="480p">480p</button>
-        <button type="button" class="btn btn-ghost server-btn" data-quality="720p">720p</button>
-        <button type="button" class="btn btn-ghost server-btn" data-quality="1080p">1080p</button>
+        <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;">Server:</span>
+        <button class="btn btn-primary server-btn" data-server="primary">Server 1 (Direct)</button>
+        <button class="btn btn-ghost server-btn" data-server="mirror">Server 2 (Mirror)</button>
+        <button class="btn btn-ghost server-btn" data-server="embed">Server 3 (Embed)</button>
+      </div>
+
+      <div class="watch-quality-group" id="watchQualityBar" aria-label="Video Quality Selector">
+        <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;">Quality:</span>
+        <button type="button" class="xth-quality-pill quality-btn" data-quality="144p">144p</button>
+        <button type="button" class="xth-quality-pill quality-btn" data-quality="240p">240p</button>
+        <button type="button" class="xth-quality-pill quality-btn" data-quality="360p">360p</button>
+        <button type="button" class="xth-quality-pill quality-btn" data-quality="480p">480p</button>
+        <button type="button" class="xth-quality-pill quality-btn active" data-quality="720p">720p</button>
+        <button type="button" class="xth-quality-pill quality-btn" data-quality="1080p">1080p</button>
+        <button type="button" class="xth-2k-badge quality-btn" data-quality="2K" title="2K Ultra Quality">✦ 2K</button>
       </div>
 
       <div class="watch-action-group">
-        <button type="button" id="open-mirrors-btn" class="btn btn-primary" data-i18n="downloadQuality">
-          Quality &amp; Mirrors (480p / 720p / 1080p)
-        </button>
+        <button id="btnLikeMedia" class="btn btn-ghost">👍 Like (<span id="likeCount">0</span>)</button>
+        <button id="btnWishlistMedia" class="btn btn-ghost">＋ Wishlist</button>
+        <button id="btnPlaylistMedia" class="btn btn-ghost">📁 Playlist</button>
+        <button id="btnShareMedia" class="btn btn-ghost">🔗 Share</button>
+      </div>
+    </div>
+
+    <section class="watch-details-grid">
+      <img id="watchPoster" class="watch-poster" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" alt="Poster" />
+      <div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <h1 id="watchTitle" style="font-size:1.55rem;font-weight:850;">Loading title...</h1>
+          <span id="watchRating" class="xth-imdb-pill">★ 8.5</span>
+          <span id="watchQualityIndicator" class="xth-2k-badge" style="cursor:default;">720p HD</span>
+        </div>
+        <div id="watchMeta" style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">
+          Category • Year • Source
+        </div>
+        <p id="watchSynopsis" style="font-size:0.9rem;line-height:1.65;color:var(--text-secondary);margin-bottom:18px;">
+          Fetching synopsis and available stream mirrors...
+        </p>
+
+        <div id="episodesSection" style="display:none;margin-bottom:18px;">
+          <div style="font-size:0.86rem;font-weight:800;margin-bottom:6px;">Episodes</div>
+          <div id="episodesGrid" class="episode-grid"></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.86rem;font-weight:800;margin-bottom:6px;">Available Quality & Download Mirrors</div>
+          <div id="mirrorsGrid" class="mirror-list">
+            <div style="font-size:0.82rem;color:var(--text-muted);">Mirrors load when requested or when opening details.</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="watch-details-grid">
-      <img id="detail-poster" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" alt="Poster" class="watch-poster" />
-      <div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;">
-          <span id="detail-type-pill" class="badge-verified">MEDIA</span>
-          <span id="detail-meta" style="font-size:0.84rem;color:var(--text-secondary);"></span>
-        </div>
-        <h1 id="detail-title" style="font-size:1.75rem;font-weight:800;margin-bottom:10px;">Loading...</h1>
-        <p id="detail-synopsis" style="font-size:0.92rem;color:var(--text-secondary);max-width:760px;"></p>
-      </div>
+    <section class="comments-box">
+      <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:12px;">Community Comments</h2>
+      <form id="commentForm" style="display:flex;gap:10px;margin-bottom:16px;">
+        <input
+          id="commentInput"
+          type="text"
+          placeholder="Write a comment on this release..."
+          style="flex:1;padding:10px 14px;border-radius:var(--radius-pill);background:var(--bg-elevated);border:1px solid var(--border-subtle);"
+        />
+        <button type="submit" class="btn btn-primary">Post</button>
+      </form>
+      <div id="commentsList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </section>
   </main>
 
-  <!-- 480p / 720p / 1080p Mirrors Modal -->
-  <div id="mirrors-modal" class="xth-modal-backdrop">
-    <div class="xth-modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="font-size:1.08rem;" data-i18n="downloadQuality">Quality &amp; Mirrors (480p / 720p / 1080p)</h3>
-        <button type="button" id="close-mirrors-modal" class="btn btn-ghost" style="padding:4px 10px;">✕</button>
-      </div>
-      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;">
-        Clicking "Resolve Link" calls the download endpoint for that mirror only (saves tokens).
-      </p>
-      <div id="mirrors-list"></div>
-    </div>
-  </div>
-
   <script type="module">
-    import { mountShell } from "./js/shell.js";
+    import { initShell, getCurrentUser, requireAuthOrPrompt, showToast, addXp } from "./js/shell.js";
     import {
       fetchMovieOrTvDetails,
       fetchAnimeDetails,
-      resolveDownloadMirror,
       fetchAnimeEpisodeStream,
-      getHistoryItemById
+      resolveDownloadMirror,
+      getHistoryItemById,
+      recordFilmWatchEvent
     } from "./js/media-api.js";
 
-    mountShell("watch.html");
+    initShell({ activePage: "watch" });
 
     const params = new URLSearchParams(window.location.search);
     const mediaType = params.get("type") || "movie";
-    const paramId = params.get("id") || "";
-    const historyFallback = paramId ? getHistoryItemById(paramId) : null;
-    const targetUrl =
-      params.get("url") ||
-      historyFallback?.targetUrl ||
-      "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/";
+    const itemId = params.get("id") || "";
+    const historyItem = getHistoryItemById(itemId);
+    const rawUrlParam = params.get("url") || historyItem?.targetUrl || "";
+    const targetUrl = rawUrlParam ? decodeURIComponent(rawUrlParam) : "";
+    const initialTitle = decodeURIComponent(params.get("title") || historyItem?.title || "X Treme HUB Stream");
+    const initialPoster = decodeURIComponent(params.get("poster") || historyItem?.poster || "");
 
-    let loadedMirrors = [];
-    let currentSource = params.get("source") || historyFallback?.source || "";
+    let currentDetail = {
+      title: initialTitle,
+      poster: initialPoster || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80",
+      synopsis: "Select a quality or stream mirror to play or download.",
+      year: historyItem?.year || "2026",
+      category: historyItem?.category || (mediaType === "anime" ? "Anime" : "Cinema"),
+      rating: historyItem?.rating || "8.5",
+      source: historyItem?.source || (mediaType === "anime" ? "animeheaven" : "cinesubz"),
+      targetUrl,
+      mirrors: [],
+      episodes: [],
+      totalEpisodes: 0
+    };
 
-    async function initWatchPage() {
-      try {
-        if (mediaType === "anime") {
-          const info = await fetchAnimeDetails(targetUrl);
-          currentSource = "animeheaven";
-          document.getElementById("detail-title").textContent = info.title;
-          document.getElementById("player-now-playing").textContent = info.title;
-          document.getElementById("detail-poster").src = info.poster;
-          document.getElementById("detail-synopsis").textContent = info.synopsis;
-          document.getElementById("detail-type-pill").textContent = "ANIME";
-          document.getElementById("detail-meta").textContent = `Episodes: ${info.totalEpisodes}`;
-          loadedMirrors = [
-            { quality: "480p Episode 1", size: "Anime DL", format: "MP4", ep: 1 },
-            { quality: "720p Episode 1", size: "Anime DL", format: "MP4", ep: 1 },
-            { quality: "1080p Episode 1", size: "Anime DL", format: "MP4", ep: 1 }
-          ];
-        } else {
-          const details = await fetchMovieOrTvDetails(targetUrl);
-          currentSource = details.source;
-          document.getElementById("detail-title").textContent = details.title;
-          document.getElementById("player-now-playing").textContent = details.title;
-          document.getElementById("detail-poster").src = details.poster;
-          document.getElementById("detail-synopsis").textContent = details.synopsis;
-          document.getElementById("detail-type-pill").textContent = details.source.toUpperCase();
-          document.getElementById("detail-meta").textContent = `${details.category} • ${details.year} • ★ ${details.rating}`;
-          loadedMirrors = details.mirrors;
-        }
-      } catch (err) {
-        if (historyFallback?.title) {
-          document.getElementById("detail-title").textContent = historyFallback.title;
-          document.getElementById("player-now-playing").textContent = historyFallback.title;
-          if (historyFallback.poster) {
-            document.getElementById("detail-poster").src = historyFallback.poster;
-          }
-          document.getElementById("detail-meta").textContent = `${historyFallback.category || "Media"} • ${historyFallback.year || ""} • ★ ${historyFallback.rating || "8.5"}`;
-          document.getElementById("detail-synopsis").textContent = "Loaded from session history.";
-          loadedMirrors = [
-            { quality: "480p Saver", size: "420 MB", format: "MP4", dlPageUrl: targetUrl, source: currentSource || "cinesubz" },
-            { quality: "720p HD", size: "950 MB", format: "MP4", dlPageUrl: targetUrl, source: currentSource || "cinesubz" },
-            { quality: "1080p Full HD", size: "2.0 GB", format: "MP4", dlPageUrl: targetUrl, source: currentSource || "cinesubz" }
-          ];
-        } else {
-          document.getElementById("detail-title").textContent = "Stream Info Unavailable";
-          document.getElementById("detail-synopsis").textContent = err.message;
-        }
+    let selectedQuality = params.get("quality") || "720p";
+    let currentEpisode = 1;
+    let activeStreamUrl = "";
+
+    const videoEl = document.getElementById("xthVideoPlayer");
+    const iframeEl = document.getElementById("xthEmbedFrame");
+    const placeholderEl = document.getElementById("playerPlaceholder");
+
+    function updateQualityIndicator() {
+      const badge = document.getElementById("watchQualityIndicator");
+      if (!badge) return;
+      if (selectedQuality === "2K") {
+        badge.className = "xth-2k-badge";
+        badge.textContent = "✦ 2K ULTRA";
+      } else {
+        badge.className = "xth-imdb-pill";
+        badge.textContent = `${selectedQuality} Stream`;
       }
     }
 
-    const mirrorsModal = document.getElementById("mirrors-modal");
-    const mirrorsList = document.getElementById("mirrors-list");
-
-    function openMirrorsModal() {
-      mirrorsList.innerHTML = loadedMirrors
-        .map(
-          (m, index) => `
-          <div class="mirror-row">
-            <div>
-              <div style="font-weight:700;font-size:0.9rem;">${m.quality}</div>
-              <div style="font-size:0.76rem;color:var(--text-secondary);">${m.format} • ${m.size}</div>
-            </div>
-            <button type="button" class="btn btn-primary resolve-mirror-btn" data-idx="${index}" style="padding:7px 14px;font-size:0.8rem;">
-              Resolve Link
-            </button>
-          </div>
-        `
-        )
-        .join("");
-
-      mirrorsList.querySelectorAll(".resolve-mirror-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const idx = Number(btn.getAttribute("data-idx"));
-          const mirror = loadedMirrors[idx];
-          btn.textContent = "Resolving...";
-          try {
-            const finalUrl =
-              mediaType === "anime"
-                ? await fetchAnimeEpisodeStream(targetUrl, mirror.ep || 1)
-                : await resolveDownloadMirror(mirror.dlPageUrl || targetUrl, currentSource);
-
-            if (finalUrl) {
-              document.getElementById("player-stream-status").textContent = `Resolved link ready: ${finalUrl}`;
-              window.open(finalUrl, "_blank", "noopener,noreferrer");
-            }
-          } catch (err) {
-            alert(`Could not resolve mirror: ${err.message}`);
-          } finally {
-            btn.textContent = "Resolve Link";
-          }
-        });
+    function setActiveQuality(q) {
+      selectedQuality = q || "720p";
+      document.querySelectorAll(".quality-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.quality === selectedQuality);
       });
-
-      mirrorsModal.classList.add("open");
+      updateQualityIndicator();
+      const matchedMirror = (currentDetail.mirrors || []).find((m) =>
+        String(m.quality || "").toLowerCase().includes(selectedQuality.toLowerCase())
+      );
+      if (matchedMirror?.dlPageUrl) {
+        loadStreamFromUrl(matchedMirror.dlPageUrl, `${selectedQuality} • ${matchedMirror.quality}`);
+      } else {
+        showToast(`Selected ${selectedQuality} quality`);
+      }
     }
 
-    document.getElementById("open-mirrors-btn")?.addEventListener("click", openMirrorsModal);
-    document.getElementById("close-mirrors-modal")?.addEventListener("click", () => {
-      mirrorsModal.classList.remove("open");
+    function renderDetails() {
+      document.title = `X Treme HUB — ${currentDetail.title}`;
+      document.getElementById("watchTitle").textContent = currentDetail.title;
+      document.getElementById("watchRating").textContent = `★ ${currentDetail.rating}`;
+      document.getElementById("watchMeta").textContent =
+        `${currentDetail.category} • ${currentDetail.year} • Source: ${currentDetail.source}`;
+      document.getElementById("watchSynopsis").textContent = currentDetail.synopsis;
+      document.getElementById("watchSourceBadge").textContent = `Source: ${currentDetail.source}`;
+      if (currentDetail.poster) {
+        document.getElementById("watchPoster").src = currentDetail.poster;
+      }
+      updateQualityIndicator();
+
+      const epSection = document.getElementById("episodesSection");
+      const epGrid = document.getElementById("episodesGrid");
+      epGrid.innerHTML = "";
+
+      if (mediaType === "anime" && currentDetail.totalEpisodes > 0) {
+        epSection.style.display = "block";
+        const count = Math.min(currentDetail.totalEpisodes, 48);
+        for (let ep = 1; ep <= count; ep++) {
+          const btn = document.createElement("button");
+          btn.className = `ep-btn ${ep === currentEpisode ? "active" : ""}`;
+          btn.textContent = `EP ${ep}`;
+          btn.addEventListener("click", () => {
+            currentEpisode = ep;
+            document.querySelectorAll(".ep-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            loadAnimeEpisode(ep);
+          });
+          epGrid.appendChild(btn);
+        }
+      } else if (Array.isArray(currentDetail.episodes) && currentDetail.episodes.length > 0) {
+        epSection.style.display = "block";
+        currentDetail.episodes.slice(0, 36).forEach((epObj, idx) => {
+          const epNum = epObj.episode || idx + 1;
+          const btn = document.createElement("button");
+          btn.className = `ep-btn ${epNum === currentEpisode ? "active" : ""}`;
+          btn.textContent = epObj.title || `EP ${epNum}`;
+          btn.addEventListener("click", () => {
+            currentEpisode = epNum;
+            document.querySelectorAll(".ep-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            if (epObj.url) loadStreamFromUrl(epObj.url, `Episode ${epNum} (${selectedQuality})`);
+          });
+          epGrid.appendChild(btn);
+        });
+      }
+
+      const mirrorsGrid = document.getElementById("mirrorsGrid");
+      if (Array.isArray(currentDetail.mirrors) && currentDetail.mirrors.length > 0) {
+        mirrorsGrid.innerHTML = "";
+        currentDetail.mirrors.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "mirror-card";
+          card.innerHTML = `
+            <div style="font-weight:800;font-size:0.86rem;">${m.quality} • <span style="color:var(--accent-gold);">${m.size}</span></div>
+            <div style="font-size:0.76rem;color:var(--text-secondary);">${m.format}</div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="btn btn-primary btn-play-mirror" style="padding:6px 12px;font-size:0.76rem;">▶ Play</button>
+              <button class="btn btn-ghost btn-dl-mirror" style="padding:6px 12px;font-size:0.76rem;">⬇ Direct Link</button>
+            </div>
+          `;
+          card.querySelector(".btn-play-mirror").addEventListener("click", () => {
+            loadStreamFromUrl(m.dlPageUrl, `${m.quality} (${selectedQuality})`);
+          });
+          card.querySelector(".btn-dl-mirror").addEventListener("click", async () => {
+            try {
+              showToast(`Resolving ${m.quality} direct mirror...`);
+              const direct = await resolveDownloadMirror(m.dlPageUrl, m.source);
+              window.open(direct, "_blank", "noopener,noreferrer");
+            } catch (err) {
+              showToast(err.message || "Could not resolve mirror");
+            }
+          });
+          mirrorsGrid.appendChild(card);
+        });
+      }
+    }
+
+    function playResolvedMedia(url, label = "") {
+      if (!url) return;
+      activeStreamUrl = url;
+      placeholderEl.style.display = "none";
+
+      const isDirectVideo = /\.(mp4|webm|m3u8)(\?|$)/i.test(url);
+      if (isDirectVideo) {
+        iframeEl.style.display = "none";
+        videoEl.style.display = "block";
+        videoEl.src = url;
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.style.display = "none";
+        iframeEl.style.display = "block";
+        iframeEl.src = url;
+      }
+
+      addXp(10, `Watched ${currentDetail.title} [${selectedQuality}]`);
+      recordFilmWatchEvent({
+        ...currentDetail,
+        type: mediaType
+      });
+      if (label) showToast(`Playing ${label}`);
+    }
+
+    async function loadStreamFromUrl(rawLink, label = "") {
+      if (!rawLink) {
+        showToast("No stream link available yet for this item");
+        return;
+      }
+      document.getElementById("playerStatusTitle").textContent = `Resolving ${selectedQuality} Stream...`;
+      placeholderEl.style.display = "flex";
+      try {
+        const resolved = await resolveDownloadMirror(rawLink, currentDetail.source);
+        playResolvedMedia(resolved || rawLink, label || selectedQuality);
+      } catch {
+        playResolvedMedia(rawLink, label || selectedQuality);
+      }
+    }
+
+    async function loadAnimeEpisode(epNum) {
+      if (!currentDetail.targetUrl) return;
+      document.getElementById("playerStatusTitle").textContent = `Loading Anime Episode ${epNum} (${selectedQuality})...`;
+      placeholderEl.style.display = "flex";
+      try {
+        const streamUrl = await fetchAnimeEpisodeStream(currentDetail.targetUrl, epNum);
+        if (streamUrl) {
+          playResolvedMedia(streamUrl, `Episode ${epNum} • ${selectedQuality}`);
+        } else {
+          showToast("Episode stream URL not returned by source");
+          placeholderEl.style.display = "none";
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to load episode");
+        placeholderEl.style.display = "flex";
+      }
+    }
+
+    async function hydrateDetails() {
+      renderDetails();
+      if (!targetUrl) {
+        document.getElementById("playerStatusTitle").textContent = currentDetail.title;
+        document.getElementById("playerStatusDesc").textContent =
+          "Pick a quality (144p – 1080p or 2K) or open any movie/anime card from the catalog.";
+        return;
+      }
+
+      try {
+        if (mediaType === "anime") {
+          const info = await fetchAnimeDetails(targetUrl);
+          currentDetail = { ...currentDetail, ...info };
+        } else {
+          const info = await fetchMovieOrTvDetails(targetUrl);
+          currentDetail = { ...currentDetail, ...info };
+        }
+        renderDetails();
+      } catch (err) {
+        console.warn("Detail fetch fallback:", err.message);
+      }
+    }
+
+    document.querySelectorAll(".quality-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setActiveQuality(btn.dataset.quality));
+    });
+
+    document.getElementById("btnLoadStreamNow").addEventListener("click", () => {
+      if (mediaType === "anime" && currentDetail.targetUrl) {
+        loadAnimeEpisode(currentEpisode);
+      } else if (currentDetail.mirrors?.[0]?.dlPageUrl) {
+        loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `${currentDetail.mirrors[0].quality} (${selectedQuality})`);
+      } else if (currentDetail.targetUrl) {
+        loadStreamFromUrl(currentDetail.targetUrl, `${currentDetail.title} (${selectedQuality})`);
+      } else {
+        showToast("Choose a movie or anime from Home, Movies, or Anime first");
+      }
     });
 
     document.querySelectorAll(".server-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".server-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        openMirrorsModal();
+        document.querySelectorAll(".server-btn").forEach((b) => {
+          b.classList.remove("btn-primary");
+          b.classList.add("btn-ghost");
+        });
+        btn.classList.remove("btn-ghost");
+        btn.classList.add("btn-primary");
+
+        const srv = btn.dataset.server;
+        if (srv === "mirror" && currentDetail.mirrors?.[1]?.dlPageUrl) {
+          loadStreamFromUrl(currentDetail.mirrors[1].dlPageUrl, `Server 2 • ${selectedQuality}`);
+        } else if (srv === "embed" && activeStreamUrl) {
+          playResolvedMedia(activeStreamUrl, `Server 3 • ${selectedQuality}`);
+        } else if (currentDetail.mirrors?.[0]?.dlPageUrl) {
+          loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `Server 1 • ${selectedQuality}`);
+        }
       });
     });
 
-    initWatchPage();
+    const storageKeyBase = `xth_media_${encodeURIComponent(targetUrl || currentDetail.title)}`;
+    let likes = Number(localStorage.getItem(`${storageKeyBase}_likes`) || 12);
+    document.getElementById("likeCount").textContent = likes;
+
+    document.getElementById("btnLikeMedia").addEventListener("click", () => {
+      if (!requireAuthOrPrompt("like titles")) return;
+      likes += 1;
+      localStorage.setItem(`${storageKeyBase}_likes`, String(likes));
+      document.getElementById("likeCount").textContent = likes;
+      addXp(3, "Liked a release");
+      showToast("Added to your liked releases");
+    });
+
+    document.getElementById("btnWishlistMedia").addEventListener("click", () => {
+      if (!requireAuthOrPrompt("save to your wishlist")) return;
+      const list = JSON.parse(localStorage.getItem("xth_wishlist") || "[]");
+      if (!list.some((x) => x.title === currentDetail.title)) {
+        list.push({
+          title: currentDetail.title,
+          type: mediaType,
+          url: currentDetail.targetUrl,
+          poster: currentDetail.poster,
+          quality: selectedQuality
+        });
+        localStorage.setItem("xth_wishlist", JSON.stringify(list));
+      }
+      addXp(5, "Saved to wishlist");
+      showToast(`Saved to Wishlist (${selectedQuality})`);
+    });
+
+    document.getElementById("btnPlaylistMedia").addEventListener("click", () => {
+      if (!requireAuthOrPrompt("manage playlists")) return;
+      const list = JSON.parse(localStorage.getItem("xth_playlist") || "[]");
+      list.push({ title: currentDetail.title, type: mediaType, url: currentDetail.targetUrl, quality: selectedQuality });
+      localStorage.setItem("xth_playlist", JSON.stringify(list));
+      showToast("Added to your Watch Playlist");
+    });
+
+    document.getElementById("btnShareMedia").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Watch link copied to clipboard");
+      } catch {
+        showToast("Copy link from address bar");
+      }
+    });
+
+    const commentsKey = `${storageKeyBase}_comments`;
+    const commentsListEl = document.getElementById("commentsList");
+
+    function renderComments() {
+      const items = JSON.parse(localStorage.getItem(commentsKey) || "[]");
+      if (!items.length) {
+        commentsListEl.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);">No comments yet. Start the discussion below.</div>`;
+        return;
+      }
+      commentsListEl.innerHTML = items
+        .map(
+          (c) => `
+          <div style="padding:10px 14px;border-radius:var(--radius-sm);background:var(--bg-elevated);border:1px solid var(--border-subtle);">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:4px;">${c.author} <span style="color:var(--text-muted);font-weight:400;">• ${c.time}</span></div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">${c.text}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("commentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!requireAuthOrPrompt("post comments")) return;
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const user = getCurrentUser();
+      const items = JSON.parse(localStorage.getItem(commentsKey) || "[]");
+      items.unshift({
+        author: user?.name || "Member",
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem(commentsKey, JSON.stringify(items));
+      input.value = "";
+      renderComments();
+      addXp(5, "Commented on a release");
+    });
+
+    renderComments();
+    hydrateDetails();
   </script>
 </body>
 </html>
