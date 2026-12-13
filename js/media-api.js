@@ -16,27 +16,9 @@ const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v1";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
 
-const REAL_MOVIE_SEEDS = [
-  "Action",
-  "Thriller",
-  "Sci-Fi",
-  "Drama",
-  "Comedy",
-  "Horror",
-  "Sinhala",
-  "Series"
-];
+const REAL_MOVIE_SEEDS = [  "Action",  "Thriller",  "Sci-Fi",  "Drama",  "Comedy",  "Horror",  "Sinhala",  "Series"];
 
-const REAL_ANIME_SEEDS = [
-  "Action",
-  "Fantasy",
-  "Adventure",
-  "Mystery",
-  "Shounen",
-  "Supernatural",
-  "Sci-Fi",
-  "Drama"
-];
+const REAL_ANIME_SEEDS = [  "Action",  "Fantasy",  "Adventure",  "Mystery",  "Shounen",  "Supernatural",  "Sci-Fi",  "Drama"];
 
 function getApiKey() {
   return (
@@ -84,21 +66,7 @@ function sanitizeImageUrl(urlVal = "", fallbackUrl = "") {
 
 export function pickRealCoverImage(raw = {}, fallbackUrl = "") {
   if (!raw || typeof raw !== "object") return fallbackUrl;
-  const candidates = [
-    raw.banner,
-    raw.backdrop,
-    raw.cover,
-    raw.poster,
-    raw.image,
-    raw.thumbnail,
-    raw.img,
-    raw.data?.banner,
-    raw.data?.backdrop,
-    raw.data?.cover,
-    raw.data?.poster,
-    raw.data?.image,
-    raw.data?.thumbnail
-  ];
+  const candidates = [    raw.banner,    raw.backdrop,    raw.cover,    raw.poster,    raw.image,    raw.thumbnail,    raw.img,    raw.data?.banner,    raw.data?.backdrop,    raw.data?.cover,    raw.data?.poster,    raw.data?.image,    raw.data?.thumbnail  ];
 
   for (const candidate of candidates) {
     const clean = sanitizeImageUrl(candidate, "");
@@ -170,14 +138,22 @@ function normalizeMediaItem(raw, type = "movie", forcedSource = "") {
       ? "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80"
       : "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80";
 
-  const rawQualities = String(raw.quality || raw.qualities || "");
+  const rawQualities = String(raw.quality || raw.qualities || raw.resolution || "");
+  const qualities = [];
+  if (/1080/i.test(rawQualities)) qualities.push("1080p");
+  if (/720/i.test(rawQualities)) qualities.push("720p");
+  if (/480/i.test(rawQualities)) qualities.push("480p");
+  if (!qualities.length) {
+    qualities.push("480p", "720p", "1080p");
+  }
+
   const maxQuality =
     raw.maxQuality ||
-    (rawQualities.includes("1080")
+    (qualities.includes("1080p")
       ? "1080p"
-      : rawQualities.includes("480")
-        ? "480p"
-        : "720p");
+      : qualities.includes("720p")
+        ? "720p"
+        : "480p");
 
   const audio =
     raw.audio ||
@@ -209,6 +185,7 @@ function normalizeMediaItem(raw, type = "movie", forcedSource = "") {
     format,
     status,
     audio,
+    qualities,
     maxQuality,
     title,
     year,
@@ -243,10 +220,6 @@ export function getHistoryItemById(itemId = "") {
   }
 }
 
-/**
- * Browser / Local History Cache: saves searched or opened items so repeat lookups
- * never send duplicate requests to the server/API.
- */
 export function recordBrowserHistoryItems(items = [], queryLabel = "") {
   if (!Array.isArray(items) || !items.length) return;
   try {
@@ -294,9 +267,6 @@ export function getBrowserHistoryMatches(queryText = "", mode = "all") {
   }
 }
 
-/**
- * Most-Watched Film Analytics for Admin Panel
- */
 export function recordFilmWatchEvent(item = {}) {
   if (!item?.title) return;
   try {
@@ -328,9 +298,6 @@ export function getMostWatchedFilms() {
   }
 }
 
-/**
- * 1. SEQUENTIAL MOVIE / TV SEARCH (Saves Tokens + Uses Browser History First)
- */
 export async function searchMoviesSequential(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
@@ -357,9 +324,6 @@ export async function searchMoviesSequential(queryText) {
   return historyHits;
 }
 
-/**
- * Case-insensitive suggestions helper (CAPITAL or simple letters)
- */
 export async function getCaseInsensitiveSuggestions(queryText, mode = "all") {
   const q = (queryText || "").trim();
   if (!q) return [];
@@ -387,10 +351,6 @@ export async function getCaseInsensitiveSuggestions(queryText, mode = "all") {
   return aRes.filter((x) => (x.title || "").toLowerCase().includes(lowerQ)).slice(0, 8);
 }
 
-/**
- * Real Catalog Pool Hydrator + 20-Card Paginated Filter Engine
- * Fetches real API results across seed/category/format queries and paginates into pages of 20 cards.
- */
 function readCatalogPoolCache(mode) {
   try {
     const raw = sessionStorage.getItem(`${CATALOG_POOL_CACHE_KEY}_${mode}`);
@@ -463,7 +423,7 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
           : await searchMoviesSequential(seed);
       addItems(hits, seed);
     } catch {}
-    if (collectedMap.size >= 80 && !extraSeed) break;
+    if (collectedMap.size >= 100 && !extraSeed) break;
   }
 
   const list = Array.from(collectedMap.values());
@@ -489,6 +449,7 @@ export async function fetchRealCatalogPage({
   const normalizedMode = mode === "anime" ? "anime" : "movies";
   const q = String(query || "").trim();
   const lowerQ = q.toLowerCase();
+  const cleanYear = String(year || "all").trim();
 
   let pool = [];
   if (q) {
@@ -542,12 +503,20 @@ export async function fetchRealCatalogPage({
       (String(subCategory).toLowerCase() === "anime" && item.type === "anime");
 
     const matchYear =
-      !year || year === "all" || String(item.year || "") === String(year);
+      !cleanYear ||
+      cleanYear.toLowerCase() === "all" ||
+      String(item.year || "").includes(cleanYear) ||
+      titleLower.includes(cleanYear.toLowerCase());
 
+    const targetQual = String(quality || "all").toLowerCase();
+    const itemQualList = Array.isArray(item.qualities)
+      ? item.qualities.map((x) => String(x).toLowerCase())
+      : [String(item.maxQuality || "720p").toLowerCase()];
     const matchQuality =
-      !quality ||
-      quality === "all" ||
-      String(item.maxQuality || "720p").toLowerCase() === String(quality).toLowerCase();
+      !targetQual ||
+      targetQual === "all" ||
+      itemQualList.includes(targetQual) ||
+      String(item.maxQuality || "").toLowerCase() === targetQual;
 
     const matchAudio =
       !audio ||
@@ -612,9 +581,6 @@ export async function fetchRealCatalogPage({
   };
 }
 
-/**
- * 2. MOVIE / TV SHOW DETAILS BY SOURCE URL
- */
 export async function fetchMovieOrTvDetails(targetUrl) {
   const source = detectSourceFromUrl(targetUrl);
   const isTv = targetUrl.toLowerCase().includes("/tvshows/") || targetUrl.toLowerCase().includes("/tv-show/");
@@ -671,9 +637,6 @@ export async function fetchMovieOrTvDetails(targetUrl) {
   return detailObj;
 }
 
-/**
- * 3. RESOLVE DOWNLOAD / STREAM LINK
- */
 export async function resolveDownloadMirror(dlPageUrl, sourceHint = "") {
   const source = sourceHint || detectSourceFromUrl(dlPageUrl);
   const path = XTH_CONFIG.apis.downloadEndpoints[source] || XTH_CONFIG.apis.downloadEndpoints.cinesubz;
@@ -682,9 +645,6 @@ export async function resolveDownloadMirror(dlPageUrl, sourceHint = "") {
   return data?.download_url || data?.url || data?.link || data?.dl || dlPageUrl;
 }
 
-/**
- * 4. ANIME SEARCH, INFO & EPISODE DOWNLOAD
- */
 export async function searchAnime(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
@@ -726,9 +686,6 @@ export async function fetchAnimeEpisodeStream(animeUrl, episodeNumber = 1) {
   return data?.download_url || data?.stream_url || data?.url || data?.link || "";
 }
 
-/**
- * 5. SEQUENTIAL AI FALLBACK (Gemini -> DeepSeek -> OpenAI)
- */
 export async function askXtremeAiSequential(userPrompt) {
   const trimmed = (userPrompt || "").trim();
   if (!trimmed) throw new Error("Please enter a prompt.");
@@ -789,9 +746,6 @@ export async function askXtremeAiSequential(userPrompt) {
   };
 }
 
-/**
- * 6. WEEKLY TOP 10 ALGORITHM & REAL API HYDRATOR
- */
 export function computeWeeklyTop10(items = [], limit = 10) {
   const watchMap = (() => {
     try {
@@ -826,8 +780,7 @@ export async function loadWeeklyRealBannersAndCatalog({
     }
   } catch {}
 
-  const [movies, animes] = await Promise.all([
-    searchMoviesSequential(movieSeedQuery).catch(() => []),
+  const [movies, animes] = await Promise.all([    searchMoviesSequential(movieSeedQuery).catch(() => []),
     searchAnime(animeSeedQuery).catch(() => [])
   ]);
 
@@ -898,9 +851,6 @@ export async function loadWeeklyRealBannersAndCatalog({
   return payload;
 }
 
-/**
- * 7. SPECIAL LINK / ROUTE GENERATOR (Masks raw .html filenames)
- */
 export function generateMaskedRouteUrl(targetPageOrUrl = "index.html") {
   if (!XTH_CONFIG.security.maskRawHtmlPaths) return targetPageOrUrl;
   try {
@@ -927,9 +877,6 @@ export function resolveMaskedRouteToken(token) {
   }
 }
 
-/**
- * 8. FIREBASE HELPER PLACEHOLDER (Ready for your keys)
- */
 export function getFirebaseConfigStatus() {
   const fb = XTH_CONFIG.firebase || {};
   const configured = Boolean(fb.apiKey && fb.projectId);
