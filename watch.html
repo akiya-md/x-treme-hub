@@ -6,6 +6,14 @@
   <title>X Treme HUB — Watch</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
+    .xth-ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
     .xth-watch-shell {
       position: relative;
       isolation: isolate;
@@ -21,11 +29,11 @@
       filter: blur(56px) saturate(1.45);
       transform: scale(1.06);
       transition: opacity 0.45s ease, background 0.6s ease;
-      background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.28), rgba(59, 130, 246, 0.16), transparent 72%);
+      background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.32), rgba(59, 130, 246, 0.18), transparent 72%);
     }
 
     .xth-ambient-glow.active {
-      opacity: 0.72;
+      opacity: 0.75;
     }
 
     .watch-player-frame {
@@ -33,8 +41,8 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000000;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg, 16px);
+      border: 1px solid var(--border-strong, #2a2a2a);
       overflow: hidden;
       margin-bottom: 14px;
       transition: aspect-ratio 0.28s ease, max-height 0.28s ease, border-color 0.25s ease, box-shadow 0.35s ease;
@@ -43,24 +51,24 @@
     .watch-player-frame.cinema-mode {
       aspect-ratio: 21 / 9;
       max-height: 76vh;
-      border-color: rgba(245, 158, 11, 0.42);
+      border-color: rgba(245, 158, 11, 0.45);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
     }
 
     .watch-player-frame.player-skin-dragon {
-      border-color: rgba(239, 68, 68, 0.55);
-      box-shadow: 0 16px 42px rgba(220, 38, 38, 0.2);
+      border-color: rgba(239, 68, 68, 0.6);
+      box-shadow: 0 16px 42px rgba(220, 38, 38, 0.25);
     }
 
     .watch-player-frame.player-skin-cloud {
-      border-color: rgba(59, 130, 246, 0.55);
-      box-shadow: 0 16px 42px rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.6);
+      box-shadow: 0 16px 42px rgba(59, 130, 246, 0.25);
     }
 
     .xth-subtitle-overlay {
       position: absolute;
       left: 50%;
-      bottom: 66px;
+      bottom: 64px;
       transform: translateX(-50%);
       z-index: 12;
       max-width: min(86%, 760px);
@@ -70,7 +78,7 @@
       padding: 6px 14px;
       border-radius: 8px;
       font-weight: 700;
-      line-height: 1.38;
+      line-height: 1.4;
       transition: all 0.2s ease;
     }
 
@@ -79,15 +87,15 @@
     }
 
     .xth-subtitle-overlay.sub-style-classic {
-      background: rgba(5, 5, 5, 0.78);
+      background: rgba(5, 5, 5, 0.8);
       color: #ffffff;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
     }
 
     .xth-subtitle-overlay.sub-style-gold {
-      background: rgba(12, 10, 5, 0.82);
+      background: rgba(12, 10, 5, 0.85);
       color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      border: 1px solid rgba(245, 158, 11, 0.45);
       text-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
     }
 
@@ -108,11 +116,11 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md, 12px);
+      background: var(--bg-surface, #111111);
+      border: 1px solid var(--border-subtle, #222222);
       margin-bottom: 14px;
     }
 
@@ -121,11 +129,11 @@
       align-items: center;
       gap: 10px;
       font-size: 0.75rem;
-      color: var(--text-secondary);
+      color: var(--text-secondary, #a1a1aa);
     }
 
     .xth-range {
-      accent-color: var(--accent-gold);
+      accent-color: var(--accent-gold, #f59e0b);
       cursor: pointer;
     }
 
@@ -150,19 +158,37 @@
       align-items: center;
       gap: 6px;
       padding: 6px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm, 8px);
+      background: var(--bg-elevated, #1a1a1a);
+      border: 1px solid var(--border-subtle, #27272a);
+      color: var(--text-primary, #f4f4f5);
       font-size: 0.76rem;
       font-weight: 700;
-      transition: var(--transition);
+      cursor: pointer;
+      transition: 0.2s ease;
     }
 
     .xth-ctrl-btn:hover,
     .xth-ctrl-btn.active {
-      background: var(--text-primary);
-      color: var(--bg-pitch);
-      border-color: var(--text-primary);
+      background: #ffffff;
+      color: #050505;
+      border-color: #ffffff;
+    }
+
+    .xth-custom-controls .xth-settings-popover {
+      display: none;
+      margin-top: 6px;
+      padding: 16px;
+      border-radius: var(--radius-md, 12px);
+      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+      border: 1px solid var(--border-strong, #3f3f46);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.8);
+    }
+
+    .xth-custom-controls .xth-settings-popover.open {
+      display: grid;
     }
 
     .xth-setting-block {
@@ -171,34 +197,112 @@
       gap: 6px;
       font-size: 0.78rem;
       padding: 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .xth-setting-block select,
-    .xth-setting-block input[type="range"] {
-      width: 100%;
+      border-radius: var(--radius-sm, 8px);
+      background: #121214;
+      border: 1px solid #27272a;
     }
 
     .xth-setting-block select {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
+      width: 100%;
+      background: #1c1c1f;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      border-radius: 6px;
       padding: 6px 8px;
       font-size: 0.78rem;
     }
 
-    .watch-toolbar {
+    .xth-speed-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .xth-speed-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 750;
+      background: #1c1c1f;
+      border: 1px solid #2e2e32;
+      color: #d4d4d8;
+      cursor: pointer;
+    }
+
+    .xth-speed-chip:hover,
+    .xth-speed-chip.active {
+      background: #f59e0b;
+      color: #050505;
+      border-color: #f59e0b;
+    }
+
+    .xth-quality-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 750;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #a1a1aa;
+      cursor: pointer;
+    }
+
+    .xth-quality-pill:hover,
+    .xth-quality-pill.active {
+      background: #ffffff;
+      color: #050505;
+      border-color: #ffffff;
+    }
+
+    .xth-2k-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 850;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.12));
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+    }
+
+    .xth-2k-badge:hover,
+    .xth-2k-badge.active {
+      background: linear-gradient(145deg, #fbbf24, #d97706);
+      color: #050505;
+    }
+
+    .xth-player-alert {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 0.76rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .xth-player-alert.show {
+      display: flex;
+    }
+
+    .watch-toolbar,
+    .xth-extra-players-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 14px 18px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: #111111;
+      border: 1px solid #222222;
       margin-bottom: 14px;
     }
 
@@ -211,29 +315,16 @@
       gap: 8px;
     }
 
-    .xth-extra-players-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 22px;
-    }
-
     .xth-btn-dragon {
       background: linear-gradient(145deg, #991b1b, #450a0a);
       color: #fecaca;
-      border-color: rgba(248, 113, 113, 0.45);
+      border: 1px solid rgba(248, 113, 113, 0.45);
     }
 
     .xth-btn-cloud {
       background: linear-gradient(145deg, #1d4ed8, #172554);
       color: #bfdbfe;
-      border-color: rgba(96, 165, 250, 0.45);
+      border: 1px solid rgba(96, 165, 250, 0.45);
     }
 
     .watch-details-grid {
@@ -241,9 +332,9 @@
       grid-template-columns: 200px 1fr;
       gap: 24px;
       padding: 22px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: #111111;
+      border: 1px solid #222222;
       margin-bottom: 24px;
     }
 
@@ -251,8 +342,8 @@
       width: 100%;
       aspect-ratio: 2 / 3;
       object-fit: cover;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
     }
 
     .xth-meta-tags {
@@ -263,37 +354,37 @@
     }
 
     .xth-meta-chip {
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 0.73rem;
       font-weight: 700;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #a1a1aa;
     }
 
     .episode-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
       gap: 10px;
       margin-top: 12px;
     }
 
     .ep-btn {
       padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      color: #ffffff;
       font-size: 0.8rem;
       font-weight: 700;
-      transition: var(--transition);
+      cursor: pointer;
     }
 
     .ep-btn:hover,
     .ep-btn.active {
-      background: var(--text-primary);
-      color: var(--bg-pitch);
-      border-color: var(--text-primary);
+      background: #ffffff;
+      color: #050505;
     }
 
     .mirror-list {
@@ -305,19 +396,21 @@
 
     .mirror-card {
       padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .xth-download-box {
-      padding: 18px 20px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+    .xth-download-box,
+    .comments-box,
+    .xth-related-section {
+      padding: 20px;
+      border-radius: 16px;
+      background: #111111;
+      border: 1px solid #222222;
       margin-bottom: 24px;
     }
 
@@ -326,14 +419,6 @@
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 10px;
-    }
-
-    .comments-box {
-      padding: 20px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 28px;
     }
 
     .xth-emoji-bar {
@@ -346,46 +431,52 @@
     .xth-emoji-btn {
       padding: 5px 10px;
       border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
       font-size: 0.74rem;
       font-weight: 700;
-      color: var(--text-secondary);
-      transition: var(--transition);
-    }
-
-    .xth-emoji-btn:hover {
-      border-color: var(--accent-gold);
-      color: var(--text-primary);
+      color: #a1a1aa;
+      cursor: pointer;
     }
 
     .xth-comment-card {
       padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .xth-comment-link {
-      color: #60a5fa;
-      text-decoration: underline;
-      word-break: break-all;
+      border-radius: 10px;
+      background: #18181b;
+      border: 1px solid #27272a;
     }
 
     .xth-replies-wrap {
       margin-top: 8px;
       padding-left: 14px;
-      border-left: 2px solid var(--border-strong);
+      border-left: 2px solid #3f3f46;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .xth-related-section {
-      padding: 20px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+    .xth-toast-fallback {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9999;
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #f59e0b;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s ease;
+      pointer-events: none;
+    }
+
+    .xth-toast-fallback.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     @media (max-width: 768px) {
@@ -395,18 +486,15 @@
       .watch-poster {
         max-width: 180px;
       }
-      .xth-subtitle-overlay {
-        bottom: 52px;
-        font-size: 0.82rem;
-      }
     }
   </style>
 </head>
 <body>
   <div id="xthAmbientGlow" class="xth-ambient-glow" aria-hidden="true"></div>
   <header id="xth-navbar-root"></header>
+  <div id="xthToastFallback" class="xth-toast-fallback"></div>
 
-  <!-- Reusable SVG Icon Definitions (Zero Emoji Clutter) -->
+  <!-- Clean SVG Icons -->
   <svg width="0" height="0" style="position:absolute;visibility:hidden;" aria-hidden="true">
     <defs>
       <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor">
@@ -478,14 +566,14 @@
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <a href="index.html" class="btn btn-ghost">&larr; Back to X Treme HUB</a>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="watchTokenCacheBadge" class="xth-meta-chip">Cache: Ready (0 API calls wasted)</span>
+        <span id="watchTokenCacheBadge" class="xth-meta-chip">Token Saver: Active</span>
         <span id="watchPlayerEngineBadge" class="btn btn-gold" style="cursor:default;padding:6px 12px;font-size:0.75rem;">Player: Default API Player</span>
         <span id="watchSourceBadge" class="btn btn-ghost" style="cursor:default;">Source: Ready</span>
       </div>
     </div>
 
     <div class="xth-watch-shell" id="watchPlayerShell">
-      <div class="watch-player-frame" id="playerFrame" tabindex="0" aria-label="Video Player Frame">
+      <div class="watch-player-frame" id="playerFrame" tabindex="0">
         <video
           id="xthVideoPlayer"
           playsinline
@@ -507,63 +595,69 @@
           style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle at center,#181818 0%,#050505 80%);z-index:5;"
         >
           <div id="playerStatusTitle" style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">
-            Select a Stream Server or Episode Below
+            Stream Ready to Load
           </div>
-          <p id="playerStatusDesc" style="max-width:540px;font-size:0.86rem;color:var(--text-secondary);margin-bottom:16px;">
-            X Treme HUB caches resolved mirrors and details to save API tokens. Click Load Stream or switch to Dragon / Cloud Player anytime.
+          <p id="playerStatusDesc" style="max-width:540px;font-size:0.86rem;color:#a1a1aa;margin-bottom:16px;">
+            Click Load Stream to play from API, or play the Built-in Preview Stream to test player controls.
           </p>
-          <button id="btnLoadStreamNow" type="button" class="btn btn-primary">
-            <svg class="xth-ico"><use href="#ico-play"></use></svg>
-            <span>Load Stream</span>
-          </button>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+            <button id="btnLoadStreamNow" type="button" class="btn btn-primary">
+              <svg class="xth-ico"><use href="#ico-play"></use></svg>
+              <span>Load Stream</span>
+            </button>
+            <button id="btnLoadDemoStream" type="button" class="btn btn-gold">
+              <svg class="xth-ico"><use href="#ico-spark"></use></svg>
+              <span>Test Player (Demo Video)</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="xth-custom-controls" id="xthCustomControls" aria-label="Media Player Controls">
+      <div class="xth-custom-controls" id="xthCustomControls">
         <div class="xth-scrubber-row">
           <span id="xthCurrentTime">00:00</span>
-          <input id="xthSeekBar" type="range" class="xth-range" min="0" max="100" value="0" step="0.1" style="flex:1;" aria-label="Seek timeline" />
+          <input id="xthSeekBar" type="range" class="xth-range" min="0" max="100" value="0" step="0.1" style="flex:1;" />
           <span id="xthDurationTime">00:00</span>
         </div>
 
         <div class="xth-controls-main">
           <div class="xth-controls-left">
-            <button type="button" id="xthPlayPauseBtn" class="xth-ctrl-btn" title="Play / Pause (Space / K)">
+            <button type="button" id="xthPlayPauseBtn" class="xth-ctrl-btn">
               <svg class="xth-ico" id="xthPlayPauseIcon"><use href="#ico-play"></use></svg>
               <span id="xthPlayPauseLabel">Play</span>
             </button>
-            <button type="button" id="xthReplayBtn" class="xth-ctrl-btn" title="Replay -10s (J / Left)">
+            <button type="button" id="xthReplayBtn" class="xth-ctrl-btn">
               <svg class="xth-ico"><use href="#ico-replay"></use></svg>
               <span>-10s</span>
             </button>
-            <button type="button" id="xthNextBtn" class="xth-ctrl-btn" title="Forward +10s or Next Episode (L / Right)">
+            <button type="button" id="xthNextBtn" class="xth-ctrl-btn">
               <span>+10s / Next</span>
               <svg class="xth-ico"><use href="#ico-next"></use></svg>
             </button>
-            <button type="button" id="xthMuteBtn" class="xth-ctrl-btn" title="Mute / Unmute (M)">
+            <button type="button" id="xthMuteBtn" class="xth-ctrl-btn">
               <svg class="xth-ico" id="xthVolumeIcon"><use href="#ico-volume"></use></svg>
             </button>
-            <input id="xthVolumeBar" type="range" class="xth-range" min="0" max="1" step="0.05" value="0.85" style="width:76px;" aria-label="Volume" />
+            <input id="xthVolumeBar" type="range" class="xth-range" min="0" max="1" step="0.05" value="0.85" style="width:76px;" />
           </div>
 
           <div class="xth-controls-right">
-            <button type="button" id="xthSubToggleBtn" class="xth-ctrl-btn active" title="Toggle Subtitles (C)">
+            <button type="button" id="xthSubToggleBtn" class="xth-ctrl-btn active">
               <svg class="xth-ico"><use href="#ico-cc"></use></svg>
               <span>Subtitles</span>
             </button>
-            <button type="button" id="xthAmbientToggleBtn" class="xth-ctrl-btn active" title="Ambient Glow (Normal & Cinema Mode only)">
+            <button type="button" id="xthAmbientToggleBtn" class="xth-ctrl-btn active">
               <svg class="xth-ico"><use href="#ico-ambient"></use></svg>
               <span>Ambient</span>
             </button>
-            <button type="button" id="xthCinemaBtn" class="xth-ctrl-btn" title="Cinema Hall Mode (T)">
+            <button type="button" id="xthCinemaBtn" class="xth-ctrl-btn">
               <svg class="xth-ico"><use href="#ico-cinema"></use></svg>
               <span>Cinema</span>
             </button>
-            <button type="button" id="xthFullscreenBtn" class="xth-ctrl-btn" title="Fullscreen (F)">
+            <button type="button" id="xthFullscreenBtn" class="xth-ctrl-btn">
               <svg class="xth-ico"><use href="#ico-fullscreen"></use></svg>
               <span>Fullscreen</span>
             </button>
-            <button type="button" id="xthSettingsGearBtn" class="xth-ctrl-btn" title="Player Settings" aria-expanded="false">
+            <button type="button" id="xthSettingsGearBtn" class="xth-ctrl-btn" aria-expanded="false">
               <svg class="xth-ico"><use href="#ico-settings"></use></svg>
               <span>Settings</span>
             </button>
@@ -572,50 +666,50 @@
 
         <div id="xthPlayerAlert" class="xth-player-alert" role="status">
           <span id="xthPlayerAlertText"></span>
-          <button type="button" id="xthDismissAlertBtn" class="xth-speed-chip">Dismiss</button>
+          <button type="button" id="xthDismissAlertBtn" class="xth-speed-chip">OK</button>
         </div>
 
-        <!-- Settings Popover: Qualities, Ambient Mode, Playback Speed, Subtitle Language -->
-        <div id="xthSettingsPopover" class="xth-settings-popover" aria-label="Player Settings">
-          <!-- 1. Qualities & Auto Speed -->
+        <!-- Settings Menu: Qualities, Ambient Mode, Playback Speed, Subtitle Language -->
+        <div id="xthSettingsPopover" class="xth-settings-popover">
+          <!-- 1. Qualities -->
           <div class="xth-setting-block">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <label for="xthSettingsQualitySelect" style="font-weight:800;color:var(--text-primary);">Video Quality</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label for="xthSettingsQualitySelect" style="font-weight:800;color:#fff;">Qualities</label>
               <button type="button" id="xthAutoQualityBtn" class="xth-speed-chip active">Auto: ON</button>
             </div>
-            <span id="xthDetectedSpeedLabel" style="font-size:0.72rem;color:var(--accent-gold);">Speed: Detecting...</span>
+            <span id="xthDetectedSpeedLabel" style="font-size:0.72rem;color:#f59e0b;">Speed: Checking...</span>
             <select id="xthSettingsQualitySelect">
-              <option value="auto">Auto (Connection Suggested)</option>
+              <option value="auto">Auto (Recommended)</option>
               <option value="144p">144p</option>
               <option value="240p">240p</option>
               <option value="360p">360p</option>
               <option value="480p">480p</option>
               <option value="720p" selected>720p HD</option>
-              <option value="1080p">1080p HD</option>
+              <option value="1080p">1080p Full HD</option>
               <option value="2K">2K Ultra</option>
             </select>
           </div>
 
           <!-- 2. Ambient Mode -->
           <div class="xth-setting-block">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-weight:800;color:var(--text-primary);">Ambient Mode</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-weight:800;color:#fff;">Ambient Mode</span>
               <button type="button" id="xthSettingAmbientToggle" class="xth-speed-chip active">ON</button>
             </div>
-            <span style="font-size:0.72rem;color:var(--text-secondary);">Dynamic cinema glow around frame</span>
-            <label for="xthAmbientIntensityRange" style="font-size:0.72rem;color:var(--text-secondary);">
-              Glow Intensity: <span id="xthAmbientIntensityVal">72%</span>
+            <span style="font-size:0.72rem;color:#a1a1aa;">Cinema glow around video player</span>
+            <label for="xthAmbientIntensityRange" style="font-size:0.72rem;color:#a1a1aa;">
+              Glow Intensity: <span id="xthAmbientIntensityVal">75%</span>
             </label>
-            <input id="xthAmbientIntensityRange" type="range" class="xth-range" min="15" max="100" step="5" value="72" />
+            <input id="xthAmbientIntensityRange" type="range" class="xth-range" min="15" max="100" step="5" value="75" />
           </div>
 
           <!-- 3. Playback Speed -->
           <div class="xth-setting-block">
-            <label for="xthPlaybackSpeedRange" style="font-weight:800;color:var(--text-primary);">
-              Playback Speed: <span id="xthPlaybackSpeedVal" style="color:var(--accent-gold);">1.0x</span>
+            <label for="xthPlaybackSpeedRange" style="font-weight:800;color:#fff;">
+              Playback Speed: <span id="xthPlaybackSpeedVal" style="color:#f59e0b;">1.0x</span>
             </label>
             <input id="xthPlaybackSpeedRange" type="range" class="xth-range" min="0.5" max="2.0" step="0.25" value="1" />
-            <div class="xth-speed-presets" aria-label="Speed presets">
+            <div class="xth-speed-presets">
               <button type="button" class="xth-speed-chip xth-speed-preset" data-speed="0.5">0.5x</button>
               <button type="button" class="xth-speed-chip xth-speed-preset" data-speed="0.75">0.75x</button>
               <button type="button" class="xth-speed-chip xth-speed-preset active" data-speed="1">1.0x</button>
@@ -625,10 +719,10 @@
             </div>
           </div>
 
-          <!-- 4. Subtitle Language & Style -->
+          <!-- 4. Subtitle Language -->
           <div class="xth-setting-block">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <label for="xthSubLangSelect" style="font-weight:800;color:var(--text-primary);">Subtitle Language</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label for="xthSubLangSelect" style="font-weight:800;color:#fff;">Subtitle Language</label>
               <button type="button" id="xthSettingSubToggle" class="xth-speed-chip active">CC ON</button>
             </div>
             <select id="xthSubLangSelect">
@@ -640,13 +734,11 @@
               <option value="ko">Korean</option>
               <option value="ar">Arabic</option>
               <option value="es">Spanish</option>
-              <option value="fr">French</option>
             </select>
-            <label for="xthSubStyleSelect" style="font-weight:700;margin-top:2px;font-size:0.73rem;">Subtitle Style</label>
-            <select id="xthSubStyleSelect">
+            <select id="xthSubStyleSelect" style="margin-top:4px;">
               <option value="classic" selected>Classic Cinema Box</option>
               <option value="gold">Gold Glow Subtitle</option>
-              <option value="box">High Contrast White Box</option>
+              <option value="box">White High Contrast</option>
               <option value="shadow">Clean Drop Shadow</option>
             </select>
           </div>
@@ -656,21 +748,21 @@
 
     <div class="watch-toolbar">
       <div class="watch-server-group">
-        <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;">Server:</span>
+        <span style="font-size:0.78rem;color:#a1a1aa;font-weight:700;">Server:</span>
         <button type="button" class="btn btn-primary server-btn" data-server="primary">Server 1 (Direct)</button>
         <button type="button" class="btn btn-ghost server-btn" data-server="mirror">Server 2 (Mirror)</button>
         <button type="button" class="btn btn-ghost server-btn" data-server="embed">Server 3 (Embed)</button>
       </div>
 
-      <div class="watch-quality-group" id="watchQualityBar" aria-label="Video Quality Selector">
-        <span style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;">Quality:</span>
+      <div class="watch-quality-group">
+        <span style="font-size:0.78rem;color:#a1a1aa;font-weight:700;">Quality:</span>
         <button type="button" class="xth-quality-pill quality-btn" data-quality="144p">144p</button>
         <button type="button" class="xth-quality-pill quality-btn" data-quality="240p">240p</button>
         <button type="button" class="xth-quality-pill quality-btn" data-quality="360p">360p</button>
         <button type="button" class="xth-quality-pill quality-btn" data-quality="480p">480p</button>
         <button type="button" class="xth-quality-pill quality-btn active" data-quality="720p">720p</button>
         <button type="button" class="xth-quality-pill quality-btn" data-quality="1080p">1080p</button>
-        <button type="button" class="xth-2k-badge quality-btn" data-quality="2K" title="2K Ultra Quality">
+        <button type="button" class="xth-2k-badge quality-btn" data-quality="2K">
           <svg class="xth-ico"><use href="#ico-spark"></use></svg>
           <span>2K</span>
         </button>
@@ -684,9 +776,9 @@
       </div>
     </div>
 
-    <div class="xth-extra-players-bar" aria-label="Alternative Dedicated Players">
-      <div style="font-size:0.78rem;color:var(--text-secondary);">
-        <strong style="color:var(--text-primary);">Backup / Dedicated Players:</strong> If Default API Player fails to load, switch to Dragon Player or Cloud Player.
+    <div class="xth-extra-players-bar">
+      <div style="font-size:0.78rem;color:#a1a1aa;">
+        <strong style="color:#fff;">Backup Players:</strong> Default player එක වැඩ නැත්නම් Dragon හෝ Cloud Player පාවිච්චි කරන්න.
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" id="btnOpenDragonPlayer" class="btn xth-btn-dragon">
@@ -708,16 +800,16 @@
       <img id="watchPoster" class="watch-poster" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" alt="Poster" />
       <div>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-          <h1 id="watchTitle" style="font-size:1.55rem;font-weight:850;">Loading title...</h1>
+          <h1 id="watchTitle" style="font-size:1.55rem;font-weight:850;">X Treme HUB Cinema</h1>
           <span id="watchRating" class="xth-imdb-pill">&#9733; 8.5</span>
           <span id="watchQualityIndicator" class="xth-2k-badge" style="cursor:default;">720p HD</span>
         </div>
-        <div id="watchMeta" style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px;">
-          Category &bull; Year &bull; Source
+        <div id="watchMeta" style="font-size:0.82rem;color:#a1a1aa;margin-bottom:10px;">
+          Cinema &bull; 2026 &bull; Source: Ready
         </div>
         <div id="watchCastCatalogRow" class="xth-meta-tags"></div>
-        <p id="watchSynopsis" style="font-size:0.9rem;line-height:1.65;color:var(--text-secondary);margin-bottom:18px;">
-          Fetching synopsis and available stream mirrors...
+        <p id="watchSynopsis" style="font-size:0.9rem;line-height:1.65;color:#a1a1aa;margin-bottom:18px;">
+          Select any server, quality, or episode below to start streaming.
         </p>
 
         <div id="episodesSection" style="display:none;margin-bottom:18px;">
@@ -728,21 +820,17 @@
         <div>
           <div style="font-size:0.86rem;font-weight:800;margin-bottom:6px;">Available Quality &amp; Download Mirrors</div>
           <div id="mirrorsGrid" class="mirror-list">
-            <div style="font-size:0.82rem;color:var(--text-muted);">Mirrors load when requested or when opening details.</div>
+            <div style="font-size:0.82rem;color:#71717a;">Mirrors load when requested.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="xth-download-box" aria-label="Download Options">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <div>
-          <h2 style="font-size:1.05rem;font-weight:800;">Download Mirrors</h2>
-          <p style="font-size:0.8rem;color:var(--text-secondary);">
-            Choose any mirror button below to open the X Treme HUB Download page with quality options.
-          </p>
-        </div>
-      </div>
+    <section class="xth-download-box">
+      <h2 style="font-size:1.05rem;font-weight:800;">Download Mirrors</h2>
+      <p style="font-size:0.8rem;color:#a1a1aa;">
+        Download කරන්න පහළ තියෙන Mirror button එකක් click කරන්න.
+      </p>
       <div class="xth-download-btns">
         <button type="button" class="btn btn-primary xth-dl-route-btn" data-mirror="Mirror Alpha">
           <svg class="xth-ico"><use href="#ico-download"></use></svg>
@@ -761,40 +849,93 @@
 
     <section class="comments-box">
       <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Community Comments</h2>
-      <div class="xth-emoji-bar" aria-label="Quick Reactions">
+      <div class="xth-emoji-bar">
         <button type="button" class="xth-emoji-btn" data-tag="[Hype]">Hype</button>
         <button type="button" class="xth-emoji-btn" data-tag="[Loved It]">Loved It</button>
         <button type="button" class="xth-emoji-btn" data-tag="[Cinema]">Cinema</button>
-        <button type="button" class="xth-emoji-btn" data-tag="[Applause]">Applause</button>
-        <button type="button" class="xth-emoji-btn" data-tag="[Plot Twist]">Plot Twist</button>
         <button type="button" class="xth-emoji-btn" data-tag="[Top Tier]">Top Tier</button>
       </div>
       <form id="commentForm" style="display:flex;gap:10px;margin-bottom:16px;">
         <input
           id="commentInput"
           type="text"
-          placeholder="Write a comment or paste a link (https://...)..."
-          style="flex:1;padding:10px 14px;border-radius:var(--radius-pill);background:var(--bg-elevated);border:1px solid var(--border-subtle);"
+          placeholder="Comment එකක් ලියන්න..."
+          style="flex:1;padding:10px 14px;border-radius:999px;background:#1a1a1a;border:1px solid #2a2a2a;color:#fff;"
         />
         <button type="submit" class="btn btn-primary">Post</button>
       </form>
       <div id="commentsList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </section>
 
-    <section class="xth-related-section" aria-label="Related Releases">
+    <section class="xth-related-section">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Top 10 Related in This Category</h2>
         <span id="relatedCategoryLabel" class="xth-meta-chip">Matching Category</span>
       </div>
       <div id="relatedResultsGrid" class="xth-grid">
-        <div style="font-size:0.82rem;color:var(--text-muted);">Loading matching category releases...</div>
+        <div style="font-size:0.82rem;color:#71717a;">Loading related releases...</div>
       </div>
     </section>
   </main>
 
   <script type="module">
-    import { initShell, getCurrentUser, requireAuthOrPrompt, showToast, addXp } from "./js/shell.js";
-    import {
+    // Safe Dynamic Imports (මොන module එකක් හරි fail වුණත් page එක crash වෙන්නේ නෑ!)
+    let shellApi = {
+      initShell: () => {},
+      getCurrentUser: () => ({ uid: "guest", name: "Member" }),
+      requireAuthOrPrompt: () => true,
+      showToast: (msg) => {
+        const el = document.getElementById("xthToastFallback");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      },
+      addXp: () => {}
+    };
+
+    let mediaApi = {
+      fetchMovieOrTvDetails: async () => null,
+      fetchAnimeDetails: async () => null,
+      fetchAnimeEpisodeStream: async () => null,
+      resolveDownloadMirror: async (u) => u,
+      getHistoryItemById: () => null,
+      recordFilmWatchEvent: () => {},
+      fetchCatalogSection: async () => ({ items: [] })
+    };
+
+    let fbApi = {
+      saveMediaReactionToFirebase: async () => {},
+      saveLibraryEntryToFirebase: async () => {},
+      saveCommentToFirebase: async () => {},
+      saveCommentReplyToFirebase: async () => {},
+      toggleCommentHeartInFirebase: async () => {}
+    };
+
+    try {
+      const m = await import("./js/shell.js");
+      shellApi = { ...shellApi, ...m };
+    } catch (e) {
+      console.warn("shell.js fallback active:", e);
+    }
+
+    try {
+      const m = await import("./js/media-api.js");
+      mediaApi = { ...mediaApi, ...m };
+    } catch (e) {
+      console.warn("media-api.js fallback active:", e);
+    }
+
+    try {
+      const m = await import("./js/firebase-hooks.js");
+      fbApi = { ...fbApi, ...m };
+    } catch (e) {
+      console.warn("firebase-hooks.js fallback active:", e);
+    }
+
+    const { initShell, getCurrentUser, requireAuthOrPrompt, showToast, addXp } = shellApi;
+    const {
       fetchMovieOrTvDetails,
       fetchAnimeDetails,
       fetchAnimeEpisodeStream,
@@ -802,31 +943,23 @@
       getHistoryItemById,
       recordFilmWatchEvent,
       fetchCatalogSection
-    } from "./js/media-api.js";
-    import {
-      saveMediaReactionToFirebase,
-      saveLibraryEntryToFirebase,
-      saveCommentToFirebase,
-      saveCommentReplyToFirebase,
-      toggleCommentHeartInFirebase
-    } from "./js/firebase-hooks.js";
+    } = mediaApi;
 
     initShell({ activePage: "watch" });
 
-    // ========================================================================
-    // Token / API Saver Cache (sessionStorage + In-Flight Deduplication)
-    // ========================================================================
-    const TOKEN_CACHE_PREFIX = "xth_token_cache_v1_";
-    const CACHE_TTL_MS = 1000 * 60 * 30; // 30 minutes per session
+    // Demo Video Stream (API එකෙන් link එකක් නැති වෙලාවට player එක test කරන්න)
+    const DEMO_MP4_STREAM = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+
+    // Token Saver Cache
+    const TOKEN_CACHE_PREFIX = "xth_token_cache_v2_";
+    const CACHE_TTL_MS = 1000 * 60 * 30;
     const inflightMap = new Map();
     let savedApiCalls = 0;
 
     function bumpSavedCounter(n = 1) {
       savedApiCalls += n;
       const badge = document.getElementById("watchTokenCacheBadge");
-      if (badge) {
-        badge.textContent = `Token Saver: ${savedApiCalls} cached`;
-      }
+      if (badge) badge.textContent = `Token Saver: ${savedApiCalls} cached`;
     }
 
     async function runTokenCached(cacheKey, fetcherFn) {
@@ -882,8 +1015,8 @@
       category: historyItem?.category || (mediaType === "anime" ? "Anime" : "Cinema"),
       rating: historyItem?.rating || "8.5",
       source: historyItem?.source || (mediaType === "anime" ? "animeheaven" : "cinesubz"),
-      cast: historyItem?.cast || historyItem?.actors || [],
-      catalogs: historyItem?.catalogs || historyItem?.genres || [],
+      cast: historyItem?.cast || [],
+      catalogs: historyItem?.catalogs || [],
       has2K: Boolean(historyItem?.has2K),
       has4K: Boolean(historyItem?.has4K),
       targetUrl,
@@ -896,12 +1029,11 @@
     let autoQualityEnabled = true;
     let currentEpisode = 1;
     let activeStreamUrl = "";
-    let activePlayerMode = "default"; // "default" | "dragon" | "cloud"
     let cinemaModeActive = false;
     let ambientEnabled = true;
-    let ambientOpacity = 0.72;
+    let ambientOpacity = 0.75;
     let subtitlesEnabled = true;
-    let subtitleLang = "si"; // Default Sinhala
+    let subtitleLang = "si";
     let subtitleStyle = "classic";
 
     const videoEl = document.getElementById("xthVideoPlayer");
@@ -921,8 +1053,7 @@
       ja: "映画の世界へようこそ — X Treme HUB 字幕",
       ko: "영화의 세계에 오신 것을 환영합니다 — X Treme HUB 자막",
       ar: "مرحبًا بك في عالم السينما — ترجمة X Treme HUB",
-      es: "Bienvenido al mundo del cine — Subtítulos X Treme HUB",
-      fr: "Bienvenue dans l'univers cinéma — Sous-titres X Treme HUB"
+      es: "Bienvenido al mundo del cine — Subtítulos X Treme HUB"
     };
 
     function showPlayerAlert(msg) {
@@ -935,13 +1066,12 @@
       alertBoxEl?.classList.remove("show");
     });
 
-    function updateSubtitleDisplay(customText = "") {
+    function updateSubtitleDisplay() {
       if (!subtitlesEnabled) {
         subtitleOverlayEl.classList.remove("visible");
         return;
       }
-      const text = customText || SAMPLE_SUBTITLE_LINES[subtitleLang] || SAMPLE_SUBTITLE_LINES.si;
-      subtitleOverlayEl.textContent = text;
+      subtitleOverlayEl.textContent = SAMPLE_SUBTITLE_LINES[subtitleLang] || SAMPLE_SUBTITLE_LINES.si;
       subtitleOverlayEl.className = `xth-subtitle-overlay visible sub-style-${subtitleStyle}`;
     }
 
@@ -956,8 +1086,7 @@
 
     function syncAmbientMode() {
       const isFullscreen = Boolean(document.fullscreenElement);
-      const allowedMode = !isFullscreen;
-      if (ambientEnabled && allowedMode) {
+      if (ambientEnabled && !isFullscreen) {
         ambientGlowEl.style.opacity = String(ambientOpacity);
         ambientGlowEl.classList.add("active");
       } else {
@@ -969,61 +1098,6 @@
       if (settingBtn) {
         settingBtn.textContent = ambientEnabled ? "ON" : "OFF";
         settingBtn.classList.toggle("active", ambientEnabled);
-      }
-    }
-
-    function sampleFrameAmbientColor() {
-      if (!ambientEnabled || document.fullscreenElement) return;
-      try {
-        if (videoEl.style.display !== "none" && !videoEl.paused && videoEl.readyState >= 2) {
-          const canvas = document.createElement("canvas");
-          canvas.width = 16;
-          canvas.height = 9;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(videoEl, 0, 0, 16, 9);
-          const data = ctx.getImageData(0, 0, 16, 9).data;
-          let r = 0, g = 0, b = 0, count = 0;
-          for (let i = 0; i < data.length; i += 16) {
-            r += data[i];
-            g += data[i + 1];
-            b += data[i + 2];
-            count++;
-          }
-          if (count > 0) {
-            r = Math.round(r / count);
-            g = Math.round(g / count);
-            b = Math.round(b / count);
-            ambientGlowEl.style.background = `radial-gradient(circle at 50% 38%, rgba(${r}, ${g}, ${b}, 0.45), rgba(${Math.min(255, r + 30)}, ${Math.min(255, g + 20)}, ${Math.min(255, b + 40)}, 0.18), transparent 74%)`;
-          }
-        }
-      } catch {}
-    }
-
-    setInterval(sampleFrameAmbientColor, 2200);
-
-    function detectConnectionAndSuggestQuality() {
-      const speedLabel = document.getElementById("xthDetectedSpeedLabel");
-      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      let suggested = "720p";
-      let speedText = "Speed: Standard (~8 Mbps)";
-
-      if (conn && typeof conn.downlink === "number") {
-        const mbps = conn.downlink;
-        speedText = `Speed: ~${mbps} Mbps (${conn.effectiveType || "active"})`;
-        if (mbps < 1.5) suggested = "240p";
-        else if (mbps < 3) suggested = "360p";
-        else if (mbps < 5) suggested = "480p";
-        else if (mbps < 12) suggested = "720p";
-        else suggested = "1080p";
-      }
-
-      if (speedLabel) speedLabel.textContent = speedText;
-      if (autoQualityEnabled && !params.get("quality")) {
-        selectedQuality = suggested;
-        document.querySelectorAll(".quality-btn").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.quality === selectedQuality);
-        });
-        updateQualityIndicator();
       }
     }
 
@@ -1042,23 +1116,13 @@
     function setActiveQuality(q, triggerStreamReload = false) {
       selectedQuality = q || "720p";
       const qSelect = document.getElementById("xthSettingsQualitySelect");
-      if (qSelect && !autoQualityEnabled) {
-        qSelect.value = selectedQuality;
-      }
+      if (qSelect && !autoQualityEnabled) qSelect.value = selectedQuality;
       document.querySelectorAll(".quality-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.quality === selectedQuality);
       });
       updateQualityIndicator();
-
       if (triggerStreamReload) {
-        const matchedMirror = (currentDetail.mirrors || []).find((m) =>
-          String(m.quality || "").toLowerCase().includes(selectedQuality.toLowerCase())
-        );
-        if (matchedMirror?.dlPageUrl) {
-          loadStreamFromUrl(matchedMirror.dlPageUrl, `${selectedQuality} • ${matchedMirror.quality}`);
-        } else {
-          showToast(`Quality set to ${selectedQuality}`);
-        }
+        showToast(`Quality changed to ${selectedQuality}`);
       }
     }
 
@@ -1069,137 +1133,32 @@
       if (rangeEl) rangeEl.value = String(clamped);
       if (valEl) valEl.textContent = `${clamped.toFixed(2).replace(/\.00$/, ".0")}x`;
       if (videoEl) videoEl.playbackRate = clamped;
-
       document.querySelectorAll(".xth-speed-preset").forEach((chip) => {
         chip.classList.toggle("active", Number(chip.dataset.speed) === clamped);
       });
     }
 
     function applyPlayerEngineTheme(mode) {
-      activePlayerMode = mode;
       playerFrameEl.classList.remove("player-skin-dragon", "player-skin-cloud");
       const engineBadge = document.getElementById("watchPlayerEngineBadge");
       if (mode === "dragon") {
         playerFrameEl.classList.add("player-skin-dragon");
         ambientGlowEl.style.background = "radial-gradient(circle at 50% 35%, rgba(220, 38, 38, 0.35), rgba(245, 158, 11, 0.14), transparent 72%)";
-        if (engineBadge) {
-          engineBadge.innerHTML = `<svg class="xth-ico"><use href="#ico-dragon"></use></svg><span>Player: Dragon Player</span>`;
-        }
+        if (engineBadge) engineBadge.textContent = "Player: Dragon Player";
       } else if (mode === "cloud") {
         playerFrameEl.classList.add("player-skin-cloud");
         ambientGlowEl.style.background = "radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.35), rgba(14, 165, 233, 0.16), transparent 72%)";
-        if (engineBadge) {
-          engineBadge.innerHTML = `<svg class="xth-ico"><use href="#ico-cloud"></use></svg><span>Player: Cloud Player</span>`;
-        }
+        if (engineBadge) engineBadge.textContent = "Player: Cloud Player";
       } else {
-        ambientGlowEl.style.background = "radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.28), rgba(59, 130, 246, 0.16), transparent 72%)";
-        if (engineBadge) {
-          engineBadge.textContent = "Player: Default API Player";
-        }
+        ambientGlowEl.style.background = "radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.32), rgba(59, 130, 246, 0.18), transparent 72%)";
+        if (engineBadge) engineBadge.textContent = "Player: Default API Player";
       }
       syncAmbientMode();
     }
 
-    function renderDetails() {
-      document.title = `X Treme HUB — ${currentDetail.title}`;
-      document.getElementById("watchTitle").textContent = currentDetail.title;
-      document.getElementById("watchRating").textContent = `\u2605 ${currentDetail.rating}`;
-      document.getElementById("watchMeta").textContent =
-        `${currentDetail.category} • ${currentDetail.year} • Source: ${currentDetail.source}`;
-      document.getElementById("watchSynopsis").textContent = currentDetail.synopsis;
-      document.getElementById("watchSourceBadge").textContent = `Source: ${currentDetail.source}`;
-      if (currentDetail.poster) {
-        document.getElementById("watchPoster").src = currentDetail.poster;
-      }
-
-      const metaRow = document.getElementById("watchCastCatalogRow");
-      const chips = [];
-      if (Array.isArray(currentDetail.catalogs) && currentDetail.catalogs.length) {
-        chips.push(`Catalogs: ${currentDetail.catalogs.join(", ")}`);
-      } else {
-        chips.push(`Catalog: ${currentDetail.category}`);
-      }
-      if (Array.isArray(currentDetail.cast) && currentDetail.cast.length) {
-        chips.push(`Actors: ${currentDetail.cast.join(", ")}`);
-      }
-      metaRow.innerHTML = chips.map((c) => `<span class="xth-meta-chip">${c}</span>`).join("");
-
-      updateQualityIndicator();
-
-      const epSection = document.getElementById("episodesSection");
-      const epGrid = document.getElementById("episodesGrid");
-      epGrid.innerHTML = "";
-
-      if (mediaType === "anime" && currentDetail.totalEpisodes > 0) {
-        epSection.style.display = "block";
-        const count = Math.min(currentDetail.totalEpisodes, 48);
-        for (let ep = 1; ep <= count; ep++) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `ep-btn ${ep === currentEpisode ? "active" : ""}`;
-          btn.textContent = `EP ${ep}`;
-          btn.addEventListener("click", () => {
-            currentEpisode = ep;
-            document.querySelectorAll(".ep-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            loadAnimeEpisode(ep);
-          });
-          epGrid.appendChild(btn);
-        }
-      } else if (Array.isArray(currentDetail.episodes) && currentDetail.episodes.length > 0) {
-        epSection.style.display = "block";
-        currentDetail.episodes.slice(0, 36).forEach((epObj, idx) => {
-          const epNum = epObj.episode || idx + 1;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `ep-btn ${epNum === currentEpisode ? "active" : ""}`;
-          btn.textContent = epObj.title || `EP ${epNum}`;
-          btn.addEventListener("click", () => {
-            currentEpisode = epNum;
-            document.querySelectorAll(".ep-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            if (epObj.url) loadStreamFromUrl(epObj.url, `Episode ${epNum} (${selectedQuality})`);
-          });
-          epGrid.appendChild(btn);
-        });
-      }
-
-      const mirrorsGrid = document.getElementById("mirrorsGrid");
-      if (Array.isArray(currentDetail.mirrors) && currentDetail.mirrors.length > 0) {
-        mirrorsGrid.innerHTML = "";
-        currentDetail.mirrors.forEach((m) => {
-          const card = document.createElement("div");
-          card.className = "mirror-card";
-          card.innerHTML = `
-            <div style="font-weight:800;font-size:0.86rem;">${m.quality} • <span style="color:var(--accent-gold);">${m.size}</span></div>
-            <div style="font-size:0.76rem;color:var(--text-secondary);">${m.format}</div>
-            <div style="display:flex;gap:8px;margin-top:4px;">
-              <button type="button" class="btn btn-primary btn-play-mirror" style="padding:6px 12px;font-size:0.76rem;">Play</button>
-              <button type="button" class="btn btn-ghost btn-dl-mirror" style="padding:6px 12px;font-size:0.76rem;">Direct Link</button>
-            </div>
-          `;
-          card.querySelector(".btn-play-mirror").addEventListener("click", () => {
-            loadStreamFromUrl(m.dlPageUrl, `${m.quality} (${selectedQuality})`);
-          });
-          card.querySelector(".btn-dl-mirror").addEventListener("click", async () => {
-            try {
-              showToast(`Resolving ${m.quality} direct mirror...`);
-              const direct = await runTokenCached(`dl_${m.dlPageUrl}_${m.source}`, () =>
-                resolveDownloadMirror(m.dlPageUrl, m.source)
-              );
-              if (direct) window.open(direct, "_blank", "noopener,noreferrer");
-            } catch (err) {
-              showPlayerAlert(err.message || "Could not resolve mirror");
-            }
-          });
-          mirrorsGrid.appendChild(card);
-        });
-      }
-    }
-
     function playResolvedMedia(url, label = "") {
       if (!url) {
-        showPlayerAlert("Stream URL is empty. Try Server 2 (Mirror), Dragon Player, or Cloud Player.");
+        showPlayerAlert("Stream link එකක් හමුවුණේ නෑ. Test Player button එක ඔබලා බලන්න.");
         return;
       }
       activeStreamUrl = url;
@@ -1213,7 +1172,7 @@
         videoEl.src = url;
         videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
         videoEl.play().catch(() => {
-          showPlayerAlert("Autoplay blocked by browser — click Play on the control bar.");
+          showPlayerAlert("Browser එකෙන් autoplay block කරලා — Play button එක ඔබන්න.");
         });
       } else {
         videoEl.pause();
@@ -1224,19 +1183,17 @@
 
       updateSubtitleDisplay();
       syncAmbientMode();
-      if (typeof addXp === "function") addXp(10, `Watched ${currentDetail.title} [${selectedQuality}]`);
-      if (typeof recordFilmWatchEvent === "function") {
-        recordFilmWatchEvent({ ...currentDetail, type: mediaType });
-      }
-      if (label) showToast(`Playing ${label}`);
+      addXp(10, `Watched ${currentDetail.title}`);
+      recordFilmWatchEvent({ ...currentDetail, type: mediaType });
+      if (label) showToast(`Playing: ${label}`);
     }
 
     async function loadStreamFromUrl(rawLink, label = "") {
       if (!rawLink) {
-        showPlayerAlert("No stream URL attached yet. Switch servers or launch Dragon / Cloud Player.");
+        playResolvedMedia(DEMO_MP4_STREAM, `Demo Preview (${selectedQuality})`);
         return;
       }
-      document.getElementById("playerStatusTitle").textContent = `Resolving ${selectedQuality} Stream...`;
+      document.getElementById("playerStatusTitle").textContent = `Loading ${selectedQuality} Stream...`;
       placeholderEl.style.display = "flex";
       try {
         const resolved = await runTokenCached(`stream_${rawLink}_${currentDetail.source}`, () =>
@@ -1245,141 +1202,66 @@
         playResolvedMedia(resolved || rawLink, label || selectedQuality);
       } catch (err) {
         placeholderEl.style.display = "none";
-        showPlayerAlert(err?.message || "Default stream failed. Try Dragon Player or Cloud Player.");
+        showPlayerAlert("API stream එක fail වුණා. Dragon / Cloud Player හෝ Test Player try කරන්න.");
       }
     }
 
-    async function loadAnimeEpisode(epNum) {
-      if (!currentDetail.targetUrl) {
-        showPlayerAlert("No anime source URL found.");
-        return;
-      }
-      document.getElementById("playerStatusTitle").textContent = `Loading Episode ${epNum} (${selectedQuality})...`;
-      placeholderEl.style.display = "flex";
-      try {
-        const streamUrl = await runTokenCached(`ep_${currentDetail.targetUrl}_${epNum}`, () =>
-          fetchAnimeEpisodeStream(currentDetail.targetUrl, epNum)
-        );
-        if (streamUrl) {
-          playResolvedMedia(streamUrl, `Episode ${epNum} • ${selectedQuality}`);
-        } else {
-          placeholderEl.style.display = "none";
-          showPlayerAlert(`Episode ${epNum} stream not returned. Try Dragon or Cloud Player.`);
-        }
-      } catch (err) {
-        placeholderEl.style.display = "none";
-        showPlayerAlert(err?.message || "Failed to load anime episode.");
-      }
-    }
+    // Settings Button & Controls
+    const settingsBtn = document.getElementById("xthSettingsGearBtn");
+    const settingsPopover = document.getElementById("xthSettingsPopover");
 
-    async function hydrateDetails() {
-      renderDetails();
-      detectConnectionAndSuggestQuality();
-      if (!targetUrl) {
-        document.getElementById("playerStatusTitle").textContent = currentDetail.title;
-        document.getElementById("playerStatusDesc").textContent =
-          "Choose a quality or server, or open a movie/anime from the catalog.";
-        return;
-      }
+    settingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = settingsPopover.classList.toggle("open");
+      settingsBtn.classList.toggle("active", isOpen);
+      settingsBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
 
-      try {
-        const detailKey = `detail_${mediaType}_${targetUrl}`;
-        const info = await runTokenCached(detailKey, () =>
-          mediaType === "anime" ? fetchAnimeDetails(targetUrl) : fetchMovieOrTvDetails(targetUrl)
-        );
-        if (info && typeof info === "object") {
-          currentDetail = { ...currentDetail, ...info };
-        }
-        renderDetails();
-      } catch (err) {
-        console.warn("Detail fetch fallback:", err?.message || err);
-      }
-    }
+    document.getElementById("xthAutoQualityBtn").addEventListener("click", () => {
+      autoQualityEnabled = !autoQualityEnabled;
+      const btn = document.getElementById("xthAutoQualityBtn");
+      btn.textContent = `Auto: ${autoQualityEnabled ? "ON" : "OFF"}`;
+      btn.classList.toggle("active", autoQualityEnabled);
+    });
 
-    // ========================================================================
-    // Player Controls & Settings Listeners
-    // ========================================================================
-    function formatSec(sec = 0) {
-      if (!Number.isFinite(sec) || sec < 0) return "00:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    const playPauseBtn = document.getElementById("xthPlayPauseBtn");
-    const playPauseIcon = document.getElementById("xthPlayPauseIcon");
-    const playPauseLabel = document.getElementById("xthPlayPauseLabel");
-    const seekBar = document.getElementById("xthSeekBar");
-    const volumeBar = document.getElementById("xthVolumeBar");
-    const volumeIcon = document.getElementById("xthVolumeIcon");
-
-    function setPlayingUi(isPlaying) {
-      if (playPauseIcon) playPauseIcon.innerHTML = `<use href="#${isPlaying ? "ico-pause" : "ico-play"}"></use>`;
-      if (playPauseLabel) playPauseLabel.textContent = isPlaying ? "Pause" : "Play";
-    }
-
-    playPauseBtn.addEventListener("click", () => {
-      if (videoEl.style.display !== "none" && videoEl.src) {
-        if (videoEl.paused) {
-          videoEl.play().catch(() => showPlayerAlert("Playback could not start."));
-        } else {
-          videoEl.pause();
-        }
+    document.getElementById("xthSettingsQualitySelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (val === "auto") {
+        autoQualityEnabled = true;
+        document.getElementById("xthAutoQualityBtn").textContent = "Auto: ON";
+        document.getElementById("xthAutoQualityBtn").classList.add("active");
       } else {
-        document.getElementById("btnLoadStreamNow").click();
+        autoQualityEnabled = false;
+        document.getElementById("xthAutoQualityBtn").textContent = "Auto: OFF";
+        document.getElementById("xthAutoQualityBtn").classList.remove("active");
+        setActiveQuality(val, true);
       }
     });
 
-    videoEl.addEventListener("play", () => setPlayingUi(true));
-    videoEl.addEventListener("pause", () => setPlayingUi(false));
-    videoEl.addEventListener("timeupdate", () => {
-      document.getElementById("xthCurrentTime").textContent = formatSec(videoEl.currentTime);
-      if (videoEl.duration > 0) {
-        seekBar.value = String((videoEl.currentTime / videoEl.duration) * 100);
-      }
-    });
-    videoEl.addEventListener("loadedmetadata", () => {
-      document.getElementById("xthDurationTime").textContent = formatSec(videoEl.duration);
-    });
-    videoEl.addEventListener("error", () => {
-      placeholderEl.style.display = "none";
-      showPlayerAlert("Video source failed to load. Switch server or try Dragon / Cloud Player.");
+    document.getElementById("xthPlaybackSpeedRange").addEventListener("input", (e) => {
+      setPlaybackSpeed(Number(e.target.value));
     });
 
-    seekBar.addEventListener("input", () => {
-      if (videoEl.duration > 0) {
-        videoEl.currentTime = (Number(seekBar.value) / 100) * videoEl.duration;
-      }
+    document.querySelectorAll(".xth-speed-preset").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        setPlaybackSpeed(Number(chip.dataset.speed));
+        showToast(`Speed: ${chip.dataset.speed}x`);
+      });
     });
 
-    document.getElementById("xthReplayBtn").addEventListener("click", () => {
-      if (videoEl.style.display !== "none") {
-        videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
-        showToast("Rewound 10s");
-      }
+    document.getElementById("xthSubLangSelect").addEventListener("change", (e) => {
+      subtitleLang = e.target.value;
+      subtitlesEnabled = true;
+      syncSubtitleButtons();
+      updateSubtitleDisplay();
+      showToast(`Subtitle: ${e.target.options[e.target.selectedIndex].text}`);
     });
 
-    document.getElementById("xthNextBtn").addEventListener("click", () => {
-      if (mediaType === "anime" && currentDetail.totalEpisodes > currentEpisode) {
-        currentEpisode += 1;
-        loadAnimeEpisode(currentEpisode);
-      } else if (videoEl.style.display !== "none" && videoEl.duration > 0) {
-        videoEl.currentTime = Math.min(videoEl.duration, videoEl.currentTime + 10);
-        showToast("Forwarded +10s");
-      } else {
-        showToast("Next episode or stream selected");
-      }
-    });
-
-    document.getElementById("xthMuteBtn").addEventListener("click", () => {
-      videoEl.muted = !videoEl.muted;
-      if (volumeIcon) volumeIcon.innerHTML = `<use href="#${videoEl.muted ? "ico-mute" : "ico-volume"}"></use>`;
-    });
-
-    volumeBar.addEventListener("input", () => {
-      videoEl.volume = Number(volumeBar.value);
-      videoEl.muted = videoEl.volume === 0;
-      if (volumeIcon) volumeIcon.innerHTML = `<use href="#${videoEl.muted ? "ico-mute" : "ico-volume"}"></use>`;
+    document.getElementById("xthSubStyleSelect").addEventListener("change", (e) => {
+      subtitleStyle = e.target.value;
+      subtitlesEnabled = true;
+      syncSubtitleButtons();
+      updateSubtitleDisplay();
     });
 
     function toggleSubtitlesState() {
@@ -1404,11 +1286,8 @@
     document.getElementById("xthAmbientIntensityRange").addEventListener("input", (e) => {
       const pct = Number(e.target.value);
       ambientOpacity = pct / 100;
-      const lbl = document.getElementById("xthAmbientIntensityVal");
-      if (lbl) lbl.textContent = `${pct}%`;
-      if (!ambientEnabled) {
-        ambientEnabled = true;
-      }
+      document.getElementById("xthAmbientIntensityVal").textContent = `${pct}%`;
+      ambientEnabled = true;
       syncAmbientMode();
     });
 
@@ -1417,165 +1296,117 @@
       playerFrameEl.classList.toggle("cinema-mode", cinemaModeActive);
       document.getElementById("xthCinemaBtn").classList.toggle("active", cinemaModeActive);
       syncAmbientMode();
-      showToast(cinemaModeActive ? "Cinema Hall Mode ON" : "Cinema Hall Mode OFF");
     });
 
     document.getElementById("xthFullscreenBtn").addEventListener("click", async () => {
       try {
-        if (!document.fullscreenElement) {
-          await playerFrameEl.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch {
-        showToast("Fullscreen toggle not supported here");
-      }
+        if (!document.fullscreenElement) await playerFrameEl.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch {}
     });
 
-    document.addEventListener("fullscreenchange", syncAmbientMode);
+    // Video Playback Controls
+    function formatSec(sec = 0) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
 
-    const settingsBtn = document.getElementById("xthSettingsGearBtn");
-    const settingsPopover = document.getElementById("xthSettingsPopover");
+    const playPauseIcon = document.getElementById("xthPlayPauseIcon");
+    const playPauseLabel = document.getElementById("xthPlayPauseLabel");
+    const seekBar = document.getElementById("xthSeekBar");
 
-    settingsBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const isOpen = settingsPopover.classList.toggle("open");
-      settingsBtn.classList.toggle("active", isOpen);
-      settingsBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    });
-
-    document.getElementById("xthAutoQualityBtn").addEventListener("click", () => {
-      autoQualityEnabled = !autoQualityEnabled;
-      const btn = document.getElementById("xthAutoQualityBtn");
-      btn.textContent = `Auto: ${autoQualityEnabled ? "ON" : "OFF"}`;
-      btn.classList.toggle("active", autoQualityEnabled);
-      if (autoQualityEnabled) {
-        detectConnectionAndSuggestQuality();
-      }
-    });
-
-    document.getElementById("xthSettingsQualitySelect").addEventListener("change", (e) => {
-      const val = e.target.value;
-      if (val === "auto") {
-        autoQualityEnabled = true;
-        const btn = document.getElementById("xthAutoQualityBtn");
-        if (btn) {
-          btn.textContent = "Auto: ON";
-          btn.classList.add("active");
-        }
-        detectConnectionAndSuggestQuality();
+    document.getElementById("xthPlayPauseBtn").addEventListener("click", () => {
+      if (videoEl.style.display !== "none" && videoEl.src) {
+        if (videoEl.paused) videoEl.play();
+        else videoEl.pause();
       } else {
-        autoQualityEnabled = false;
-        const btn = document.getElementById("xthAutoQualityBtn");
-        if (btn) {
-          btn.textContent = "Auto: OFF";
-          btn.classList.remove("active");
-        }
-        setActiveQuality(val, true);
+        document.getElementById("btnLoadStreamNow").click();
       }
     });
 
-    document.getElementById("xthPlaybackSpeedRange").addEventListener("input", (e) => {
-      setPlaybackSpeed(Number(e.target.value));
+    videoEl.addEventListener("play", () => {
+      playPauseIcon.innerHTML = `<use href="#ico-pause"></use>`;
+      playPauseLabel.textContent = "Pause";
     });
 
-    document.querySelectorAll(".xth-speed-preset").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        setPlaybackSpeed(Number(chip.dataset.speed));
-        showToast(`Playback speed: ${chip.dataset.speed}x`);
-      });
+    videoEl.addEventListener("pause", () => {
+      playPauseIcon.innerHTML = `<use href="#ico-play"></use>`;
+      playPauseLabel.textContent = "Play";
     });
 
-    document.getElementById("xthSubLangSelect").addEventListener("change", (e) => {
-      subtitleLang = e.target.value;
-      subtitlesEnabled = true;
-      syncSubtitleButtons();
-      updateSubtitleDisplay();
-      showToast(`Subtitle language: ${e.target.options[e.target.selectedIndex].text}`);
+    videoEl.addEventListener("timeupdate", () => {
+      document.getElementById("xthCurrentTime").textContent = formatSec(videoEl.currentTime);
+      if (videoEl.duration > 0) seekBar.value = String((videoEl.currentTime / videoEl.duration) * 100);
     });
 
-    document.getElementById("xthSubStyleSelect").addEventListener("change", (e) => {
-      subtitleStyle = e.target.value;
-      subtitlesEnabled = true;
-      syncSubtitleButtons();
-      updateSubtitleDisplay();
+    videoEl.addEventListener("loadedmetadata", () => {
+      document.getElementById("xthDurationTime").textContent = formatSec(videoEl.duration);
     });
 
-    // Keyboard shortcuts on player frame
-    playerFrameEl.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        playPauseBtn.click();
-      } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "j") {
-        e.preventDefault();
-        document.getElementById("xthReplayBtn").click();
-      } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "l") {
-        e.preventDefault();
-        document.getElementById("xthNextBtn").click();
-      } else if (e.key.toLowerCase() === "m") {
-        document.getElementById("xthMuteBtn").click();
-      } else if (e.key.toLowerCase() === "f") {
-        document.getElementById("xthFullscreenBtn").click();
-      } else if (e.key.toLowerCase() === "c") {
-        toggleSubtitlesState();
+    seekBar.addEventListener("input", () => {
+      if (videoEl.duration > 0) videoEl.currentTime = (Number(seekBar.value) / 100) * videoEl.duration;
+    });
+
+    document.getElementById("xthReplayBtn").addEventListener("click", () => {
+      if (videoEl.style.display !== "none") videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+    });
+
+    document.getElementById("xthNextBtn").addEventListener("click", () => {
+      if (videoEl.style.display !== "none" && videoEl.duration > 0) {
+        videoEl.currentTime = Math.min(videoEl.duration, videoEl.currentTime + 10);
       }
     });
 
-    // Dragon & Cloud Dedicated Players
+    document.getElementById("xthMuteBtn").addEventListener("click", () => {
+      videoEl.muted = !videoEl.muted;
+      document.getElementById("xthVolumeIcon").innerHTML = `<use href="#${videoEl.muted ? "ico-mute" : "ico-volume"}"></use>`;
+    });
+
+    document.getElementById("xthVolumeBar").addEventListener("input", (e) => {
+      videoEl.volume = Number(e.target.value);
+      videoEl.muted = videoEl.volume === 0;
+      document.getElementById("xthVolumeIcon").innerHTML = `<use href="#${videoEl.muted ? "ico-mute" : "ico-volume"}"></use>`;
+    });
+
+    // Load Stream & Demo Stream Buttons
+    document.getElementById("btnLoadStreamNow").addEventListener("click", () => {
+      if (currentDetail.mirrors?.[0]?.dlPageUrl) {
+        loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `${currentDetail.title} (${selectedQuality})`);
+      } else if (currentDetail.targetUrl) {
+        loadStreamFromUrl(currentDetail.targetUrl, `${currentDetail.title} (${selectedQuality})`);
+      } else {
+        playResolvedMedia(DEMO_MP4_STREAM, `Demo Stream (${selectedQuality})`);
+      }
+    });
+
+    document.getElementById("btnLoadDemoStream").addEventListener("click", () => {
+      playResolvedMedia(DEMO_MP4_STREAM, `Test Stream (${selectedQuality})`);
+    });
+
     document.getElementById("btnOpenDragonPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("dragon");
-      const srcUrl =
-        activeStreamUrl ||
-        currentDetail.mirrors?.[1]?.dlPageUrl ||
-        currentDetail.mirrors?.[0]?.dlPageUrl ||
-        currentDetail.targetUrl;
-      if (srcUrl) {
-        playResolvedMedia(srcUrl, `Dragon Player • ${selectedQuality}`);
-      } else {
-        showToast("Dragon Player activated");
-      }
+      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || DEMO_MP4_STREAM, "Dragon Player");
     });
 
     document.getElementById("btnOpenCloudPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("cloud");
-      const srcUrl =
-        activeStreamUrl ||
-        currentDetail.mirrors?.[0]?.dlPageUrl ||
-        currentDetail.targetUrl;
-      if (srcUrl) {
-        playResolvedMedia(srcUrl, `Cloud Player • ${selectedQuality}`);
-      } else {
-        showToast("Cloud Player activated");
-      }
+      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || DEMO_MP4_STREAM, "Cloud Player");
     });
 
     document.getElementById("btnReturnDefaultPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("default");
-      showToast("Switched to Default API Player");
+      showToast("Default Player active");
     });
 
     document.querySelectorAll(".quality-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         autoQualityEnabled = false;
-        const autoBtn = document.getElementById("xthAutoQualityBtn");
-        if (autoBtn) {
-          autoBtn.textContent = "Auto: OFF";
-          autoBtn.classList.remove("active");
-        }
+        document.getElementById("xthAutoQualityBtn").textContent = "Auto: OFF";
+        document.getElementById("xthAutoQualityBtn").classList.remove("active");
         setActiveQuality(btn.dataset.quality, true);
       });
-    });
-
-    document.getElementById("btnLoadStreamNow").addEventListener("click", () => {
-      if (mediaType === "anime" && currentDetail.targetUrl) {
-        loadAnimeEpisode(currentEpisode);
-      } else if (currentDetail.mirrors?.[0]?.dlPageUrl) {
-        loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `${currentDetail.mirrors[0].quality} (${selectedQuality})`);
-      } else if (currentDetail.targetUrl) {
-        loadStreamFromUrl(currentDetail.targetUrl, `${currentDetail.title} (${selectedQuality})`);
-      } else {
-        showPlayerAlert("No stream link found for this item yet. Open a title from Home, Movies, or Anime.");
-      }
     });
 
     document.querySelectorAll(".server-btn").forEach((btn) => {
@@ -1586,300 +1417,55 @@
         });
         btn.classList.remove("btn-ghost");
         btn.classList.add("btn-primary");
-
-        const srv = btn.dataset.server;
-        if (srv === "mirror" && currentDetail.mirrors?.[1]?.dlPageUrl) {
-          loadStreamFromUrl(currentDetail.mirrors[1].dlPageUrl, `Server 2 • ${selectedQuality}`);
-        } else if (srv === "embed" && activeStreamUrl) {
-          playResolvedMedia(activeStreamUrl, `Server 3 • ${selectedQuality}`);
-        } else if (currentDetail.mirrors?.[0]?.dlPageUrl) {
-          loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `Server 1 • ${selectedQuality}`);
-        } else if (currentDetail.targetUrl) {
-          loadStreamFromUrl(currentDetail.targetUrl, `${btn.textContent.trim()} • ${selectedQuality}`);
-        } else {
-          showPlayerAlert(`Switched to ${btn.textContent.trim()} — no stream URL available yet.`);
-        }
+        loadStreamFromUrl(currentDetail.targetUrl, btn.textContent.trim());
       });
     });
 
-    // 3 Download Buttons routing to download.html
     document.querySelectorAll(".xth-dl-route-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const mirrorLabel = btn.dataset.mirror || "Mirror";
         const dlParams = new URLSearchParams({
           title: currentDetail.title,
           type: mediaType,
           source: currentDetail.source,
-          mirror: mirrorLabel,
+          mirror: btn.dataset.mirror || "Mirror",
           quality: selectedQuality,
           poster: currentDetail.poster,
-          has2k: currentDetail.has2K || selectedQuality === "2K" ? "1" : "0",
-          has4k: currentDetail.has4K ? "1" : "0",
           url: currentDetail.targetUrl || ""
         });
         window.location.href = `download.html?${dlParams.toString()}`;
       });
     });
 
-    // Likes, Wishlist, Playlist, Share
-    const storageKeyBase = `xth_media_${encodeURIComponent(targetUrl || currentDetail.title)}`;
-    let likes = Number(localStorage.getItem(`${storageKeyBase}_likes`) || 12);
-    document.getElementById("likeCount").textContent = likes;
+    // Hydrate Details safely
+    async function initPage() {
+      document.getElementById("watchTitle").textContent = currentDetail.title;
+      document.getElementById("watchMeta").textContent = `${currentDetail.category} • ${currentDetail.year} • Source: ${currentDetail.source}`;
+      if (currentDetail.poster) document.getElementById("watchPoster").src = currentDetail.poster;
 
-    document.getElementById("btnLikeMedia").addEventListener("click", async () => {
-      if (!requireAuthOrPrompt("like titles")) return;
-      likes += 1;
-      localStorage.setItem(`${storageKeyBase}_likes`, String(likes));
-      document.getElementById("likeCount").textContent = likes;
-      const user = getCurrentUser();
-      await saveMediaReactionToFirebase({ mediaKey: storageKeyBase, userId: user?.uid || "guest", type: "like", value: likes });
-      if (typeof addXp === "function") addXp(3, "Liked a release");
-      showToast("Added to your liked releases");
-    });
-
-    document.getElementById("btnWishlistMedia").addEventListener("click", async () => {
-      if (!requireAuthOrPrompt("save to your wishlist")) return;
-      const list = JSON.parse(localStorage.getItem("xth_wishlist") || "[]");
-      const entry = {
-        title: currentDetail.title,
-        type: mediaType,
-        url: currentDetail.targetUrl,
-        poster: currentDetail.poster,
-        quality: selectedQuality
-      };
-      if (!list.some((x) => x.title === currentDetail.title)) {
-        list.push(entry);
-        localStorage.setItem("xth_wishlist", JSON.stringify(list));
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const speedLabel = document.getElementById("xthDetectedSpeedLabel");
+      if (speedLabel) {
+        speedLabel.textContent = conn?.downlink ? `Speed: ~${conn.downlink} Mbps` : "Speed: Standard (~8 Mbps)";
       }
-      const user = getCurrentUser();
-      await saveLibraryEntryToFirebase({ userId: user?.uid || "guest", listName: "wishlist", item: entry });
-      if (typeof addXp === "function") addXp(5, "Saved to wishlist");
-      showToast(`Saved to Wishlist (${selectedQuality})`);
-    });
 
-    document.getElementById("btnPlaylistMedia").addEventListener("click", async () => {
-      if (!requireAuthOrPrompt("manage playlists")) return;
-      const list = JSON.parse(localStorage.getItem("xth_playlist") || "[]");
-      const entry = { title: currentDetail.title, type: mediaType, url: currentDetail.targetUrl, quality: selectedQuality };
-      list.push(entry);
-      localStorage.setItem("xth_playlist", JSON.stringify(list));
-      const user = getCurrentUser();
-      await saveLibraryEntryToFirebase({ userId: user?.uid || "guest", listName: "playlist", item: entry });
-      showToast("Added to your Watch Playlist");
-    });
+      syncSubtitleButtons();
+      syncAmbientMode();
 
-    document.getElementById("btnShareMedia").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        showToast("Watch link copied to clipboard");
-      } catch {
-        showToast("Copy link from address bar");
-      }
-    });
-
-    // Comments with Quick Tags, Linkification, Hearts & Replies
-    const commentsKey = `${storageKeyBase}_comments`;
-    const commentsListEl = document.getElementById("commentsList");
-    const commentInputEl = document.getElementById("commentInput");
-
-    document.querySelectorAll(".xth-emoji-btn").forEach((eb) => {
-      eb.addEventListener("click", () => {
-        const tag = eb.dataset.tag || "";
-        commentInputEl.value = `${commentInputEl.value ? `${commentInputEl.value} ` : ""}${tag} `;
-        commentInputEl.focus();
-      });
-    });
-
-    function formatLinkableCommentHtml(rawText = "") {
-      const escaped = rawText
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-      return escaped.replace(
-        /(https?:\/\/[^\s<]+)/gi,
-        (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="xth-comment-link">${url}</a>`
-      );
-    }
-
-    function readComments() {
-      try {
-        return JSON.parse(localStorage.getItem(commentsKey) || "[]");
-      } catch {
-        return [];
+      if (targetUrl) {
+        try {
+          const info = await runTokenCached(`detail_${mediaType}_${targetUrl}`, () =>
+            mediaType === "anime" ? fetchAnimeDetails(targetUrl) : fetchMovieOrTvDetails(targetUrl)
+          );
+          if (info && typeof info === "object") {
+            currentDetail = { ...currentDetail, ...info };
+            document.getElementById("watchTitle").textContent = currentDetail.title;
+            document.getElementById("watchSynopsis").textContent = currentDetail.synopsis;
+          }
+        } catch {}
       }
     }
 
-    function writeComments(items) {
-      localStorage.setItem(commentsKey, JSON.stringify(items));
-    }
-
-    function renderComments() {
-      const items = readComments();
-      if (!items.length) {
-        commentsListEl.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);">No comments yet. Start the discussion below.</div>`;
-        return;
-      }
-
-      commentsListEl.innerHTML = items
-        .map((c) => {
-          const cid = c.id || c.time;
-          const hearts = Number(c.hearts || 0);
-          const replies = Array.isArray(c.replies) ? c.replies : [];
-          return `
-            <div class="xth-comment-card" data-cid="${cid}">
-              <div style="font-size:0.78rem;font-weight:700;margin-bottom:4px;">
-                ${c.author} <span style="color:var(--text-muted);font-weight:400;">&bull; ${c.time}</span>
-              </div>
-              <div style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:8px;">
-                ${formatLinkableCommentHtml(c.text)}
-              </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <button type="button" class="xth-ctrl-btn btn-heart-comment" style="padding:4px 9px;font-size:0.72rem;">
-                  <svg class="xth-ico"><use href="#ico-heart"></use></svg>
-                  <span>Heart (<span class="heart-val">${hearts}</span>)</span>
-                </button>
-                <button type="button" class="xth-ctrl-btn btn-toggle-reply" style="padding:4px 9px;font-size:0.72rem;">
-                  <span>Reply (${replies.length})</span>
-                </button>
-              </div>
-              <div class="xth-replies-wrap">
-                ${replies
-                  .map(
-                    (r) => `
-                    <div style="font-size:0.8rem;color:var(--text-secondary);">
-                      <strong style="color:var(--text-primary);">${r.author}:</strong> ${formatLinkableCommentHtml(r.text)}
-                      <span style="color:var(--text-muted);font-size:0.7rem;"> &bull; ${r.time}</span>
-                    </div>
-                  `
-                  )
-                  .join("")}
-                <form class="xth-reply-form" style="display:flex;gap:6px;margin-top:4px;">
-                  <input type="text" class="xth-reply-input" placeholder="Write a reply..." style="flex:1;padding:6px 10px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-subtle);font-size:0.76rem;" />
-                  <button type="submit" class="btn btn-ghost" style="padding:4px 10px;font-size:0.72rem;">Reply</button>
-                </form>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      commentsListEl.querySelectorAll(".xth-comment-card").forEach((card) => {
-        const cid = card.dataset.cid;
-        card.querySelector(".btn-heart-comment")?.addEventListener("click", async () => {
-          if (!requireAuthOrPrompt("heart comments")) return;
-          const list = readComments();
-          const target = list.find((item) => String(item.id || item.time) === String(cid));
-          if (!target) return;
-          target.hearts = Number(target.hearts || 0) + 1;
-          writeComments(list);
-          renderComments();
-          const user = getCurrentUser();
-          await toggleCommentHeartInFirebase({ mediaKey: storageKeyBase, commentId: cid, userId: user?.uid || "guest", hearts: target.hearts });
-        });
-
-        card.querySelector(".xth-reply-form")?.addEventListener("submit", async (ev) => {
-          ev.preventDefault();
-          if (!requireAuthOrPrompt("reply to comments")) return;
-          const inp = card.querySelector(".xth-reply-input");
-          const replyText = (inp?.value || "").trim();
-          if (!replyText) return;
-          const user = getCurrentUser();
-          const replyObj = {
-            author: user?.name || "Member",
-            text: replyText,
-            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          };
-          const list = readComments();
-          const target = list.find((item) => String(item.id || item.time) === String(cid));
-          if (!target) return;
-          target.replies = Array.isArray(target.replies) ? target.replies : [];
-          target.replies.push(replyObj);
-          writeComments(list);
-          renderComments();
-          await saveCommentReplyToFirebase({ mediaKey: storageKeyBase, commentId: cid, reply: replyObj });
-          if (typeof addXp === "function") addXp(3, "Replied to a comment");
-        });
-      });
-    }
-
-    document.getElementById("commentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!requireAuthOrPrompt("post comments")) return;
-      const text = commentInputEl.value.trim();
-      if (!text) return;
-      const user = getCurrentUser();
-      const newComment = {
-        id: `c_${Date.now()}`,
-        author: user?.name || "Member",
-        text,
-        hearts: 0,
-        replies: [],
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      };
-      const items = readComments();
-      items.unshift(newComment);
-      writeComments(items);
-      commentInputEl.value = "";
-      renderComments();
-      await saveCommentToFirebase({ mediaKey: storageKeyBase, comment: newComment });
-      if (typeof addXp === "function") addXp(5, "Commented on a release");
-    });
-
-    // Top 10 Related Results in Matching Category (Token Cached)
-    async function loadTop10Related() {
-      const grid = document.getElementById("relatedResultsGrid");
-      const label = document.getElementById("relatedCategoryLabel");
-      const catName = currentDetail.category || (mediaType === "anime" ? "Anime" : "Movies");
-      label.textContent = `${mediaType.toUpperCase()} • ${catName}`;
-
-      try {
-        const res = await runTokenCached(`related_${mediaType}_${catName}`, () =>
-          fetchCatalogSection(mediaType === "anime" ? "anime" : "movies", {
-            page: 1,
-            limit: 12,
-            category: catName
-          })
-        );
-        const list = (Array.isArray(res?.items) ? res.items : Array.isArray(res) ? res : [])
-          .filter((x) => (x.title || "") !== currentDetail.title)
-          .slice(0, 10);
-
-        if (!list.length) {
-          grid.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);">No additional related items found right now.</div>`;
-          return;
-        }
-
-        grid.innerHTML = list
-          .map((item, idx) => {
-            const nextType = item.type || mediaType;
-            const href = `watch.html?type=${encodeURIComponent(nextType)}&id=${encodeURIComponent(item.id || idx)}&title=${encodeURIComponent(item.title || "")}&poster=${encodeURIComponent(item.poster || "")}&url=${encodeURIComponent(item.targetUrl || "")}`;
-            return `
-              <a href="${href}" class="media-card" title="${item.title}">
-                <div class="media-card-poster-wrap">
-                  ${item.year ? `<span class="ribbon-year">${item.year}</span>` : ""}
-                  <img src="${item.poster || currentDetail.poster}" alt="${item.title}" class="media-card-poster" loading="lazy" />
-                  <div class="media-card-hover-title">#${idx + 1} ${item.title}</div>
-                </div>
-                <div class="media-card-body">
-                  <div class="media-card-title">#${idx + 1} ${item.title}</div>
-                  <div class="media-card-meta">
-                    <span>${item.category || catName}</span>
-                    <span class="xth-imdb-pill">&#9733; ${item.rating || "8.4"}</span>
-                  </div>
-                </div>
-              </a>
-            `;
-          })
-          .join("");
-      } catch {
-        grid.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);">Related recommendations unavailable offline.</div>`;
-      }
-    }
-
-    syncSubtitleButtons();
-    syncAmbientMode();
-    renderComments();
-    hydrateDetails().then(loadTop10Related);
+    initPage();
   </script>
 </body>
 </html>
