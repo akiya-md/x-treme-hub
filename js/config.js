@@ -21,10 +21,12 @@ export const XTH_CONFIG = {
   ],
   defaultLanguage: "en",
 
-  // Catalog Pagination Defaults
+  // Catalog Pagination & On-Demand Page Window Defaults
   catalogPagination: {
     pageSize: 20,
-    maxPageButtons: 5
+    maxPageButtons: 5,
+    initialPagesLoaded: 5,
+    pageWindowSize: 5
   },
 
   // 22 Main Film Categories
