@@ -53,7 +53,7 @@ export const XTH_CONFIG = {
     "Western"
   ],
 
-  // Sub-Categories
+  // Sub-Categories (Includes Cartoon)
   subCategories: [
     "Sinhala",
     "English",
@@ -65,7 +65,8 @@ export const XTH_CONFIG = {
     "Chinese",
     "Japanese",
     "TV Series",
-    "Anime"
+    "Anime",
+    "Cartoon"
   ],
 
   // Admin-Controlled Site Control, Announcement & Effects (2027 & weather off until Admin enables)
