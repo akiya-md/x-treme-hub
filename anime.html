@@ -256,6 +256,11 @@
         subPanel.querySelectorAll("[data-subcat]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const val = btn.getAttribute("data-subcat") || "all";
+            if (val === "Cartoon") {
+              subPanel.classList.remove("open");
+              window.location.href = "movies.html?sub=Cartoon";
+              return;
+            }
             activeSubCat = activeSubCat === val ? "all" : val;
             goToPage(1, false);
             renderCategoryDropdowns();
