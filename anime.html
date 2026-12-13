@@ -246,7 +246,8 @@
       }
 
       if (subPanel) {
-        subPanel.innerHTML = XTH_CONFIG.subCategories
+        const subItems = Array.from(new Set([...(XTH_CONFIG.subCategories || []), "Cartoon"]));
+        subPanel.innerHTML = subItems
           .map(
             (sc) =>
               `<button type="button" class="xth-cat-pill ${activeSubCat === sc ? "active" : ""}" data-subcat="${sc}">${sc}</button>`
@@ -367,8 +368,8 @@
 
       document.getElementById("anime-next-btn")?.addEventListener("click", () => {
         if (currentPage < safeTotal) {
-          const nextBlockFirst = endPage < safeTotal ? endPage + 1 : currentPage + 1;
-          goToPage(Math.min(safeTotal, nextBlockFirst), true);
+          const nextPageNum = Math.min(safeTotal, currentPage + 1);
+          goToPage(nextPageNum, true);
           renderAnimeCatalog();
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
