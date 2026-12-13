@@ -1,7 +1,7 @@
 /**
  * X Treme HUB - Token-Saving Sequential Fallback API Engine
- * Calls ONE provider at a time (CineSubz -> CineVibes -> SinhalaSub, and Gemini -> DeepSeek -> OpenAI)
- * and caches responses in sessionStorage + browser history so repeated searches spend ZERO tokens.
+ * Loads only enough items for the requested page window (default 5 pages at a time)
+ * instead of pulling all 60+ pages upfront, saving API tokens on every visit.
  */
 
 import { XTH_CONFIG, countWords, getTodayKey } from "./config.js";
@@ -12,7 +12,7 @@ const WEEKLY_REAL_MEDIA_KEY = "xth_weekly_real_media_v1";
 const BROWSER_HISTORY_MEDIA_KEY = "xth_browser_history_media_v1";
 const WATCH_ANALYTICS_KEY = "xth_film_watch_analytics_v1";
 const ROUTE_TOKEN_MAP_KEY = "xth_masked_route_tokens_v1";
-const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v2";
+const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v3";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
 
@@ -457,49 +457,128 @@ export async function getCaseInsensitiveSuggestions(queryText, mode = "all") {
   return aRes.filter((x) => (x.title || "").toLowerCase().includes(lowerQ)).slice(0, 8);
 }
 
-function readCatalogPoolCache(mode) {
+function getPoolScopeKey(mode, scopeTag = "default") {
+  return `${CATALOG_POOL_CACHE_KEY}_${mode}_${String(scopeTag || "default").toLowerCase()}`;
+}
+
+function readCatalogPoolState(mode, scopeTag = "default") {
   try {
-    const raw = sessionStorage.getItem(`${CATALOG_POOL_CACHE_KEY}_${mode}`);
+    const raw = sessionStorage.getItem(getPoolScopeKey(mode, scopeTag));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (Date.now() - parsed.fetchedAt > CATALOG_POOL_TTL_MS) return null;
-    return Array.isArray(parsed.items) ? parsed.items : null;
+    return {
+      items: Array.isArray(parsed.items) ? parsed.items : [],
+      seedsUsedCount: Number(parsed.seedsUsedCount || 0)
+    };
   } catch {
     return null;
   }
 }
 
-function writeCatalogPoolCache(mode, items) {
+function writeCatalogPoolState(mode, scopeTag = "default", items = [], seedsUsedCount = 0) {
   try {
     sessionStorage.setItem(
-      `${CATALOG_POOL_CACHE_KEY}_${mode}`,
-      JSON.stringify({ fetchedAt: Date.now(), items })
+      getPoolScopeKey(mode, scopeTag),
+      JSON.stringify({
+        fetchedAt: Date.now(),
+        items,
+        seedsUsedCount
+      })
     );
   } catch {}
 }
 
-export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
-  const normalizedMode = mode === "anime" ? "anime" : "movies";
-  const cachedPool = readCatalogPoolCache(normalizedMode);
-  const historyItems = getBrowserHistoryMatches("", normalizedMode);
+function buildSeedListForContext({
+  normalizedMode,
+  isCartoonSelected,
+  query = "",
+  category = "all",
+  subCategory = "all",
+  year = "all",
+  format = "all"
+}) {
+  const prioritySeeds = [];
+  const pushUnique = (val) => {
+    const clean = String(val || "").trim();
+    if (!clean) return;
+    if (!prioritySeeds.some((s) => s.toLowerCase() === clean.toLowerCase())) {
+      prioritySeeds.push(clean);
+    }
+  };
 
-  const isCartoonSeed =
-    String(extraSeed || "").toLowerCase() === "cartoon" ||
-    String(extraSeed || "").toLowerCase() === "cartoons";
-
-  if (cachedPool && cachedPool.length > 0 && !extraSeed) {
-    return cachedPool;
+  if (query) pushUnique(query);
+  if (isCartoonSelected) {
+    CARTOON_SEEDS.forEach(pushUnique);
+    return prioritySeeds;
   }
 
-  const baseSeeds = isCartoonSeed
-    ? [...CARTOON_SEEDS]
-    : normalizedMode === "anime"
+  if (category && category !== "all") pushUnique(category);
+  if (subCategory && subCategory !== "all" && subCategory !== "TV Series") {
+    pushUnique(subCategory);
+  }
+  if (subCategory === "TV Series" || format === "series") {
+    pushUnique("Series");
+  }
+  if (year && String(year).toLowerCase() !== "all") {
+    pushUnique(String(year).trim());
+  }
+
+  const baseSeeds =
+    normalizedMode === "anime"
       ? [...REAL_ANIME_SEEDS]
       : [...REAL_MOVIE_SEEDS, ...CARTOON_SEEDS];
 
-  const seeds = extraSeed
-    ? [extraSeed, ...baseSeeds.filter((s) => s.toLowerCase() !== extraSeed.toLowerCase())]
-    : baseSeeds;
+  baseSeeds.forEach(pushUnique);
+  return prioritySeeds;
+}
+
+/**
+ * Loads only enough seeds to cover `targetPageCount` pages (e.g. first 5 pages = ~100 items,
+ * then 6–10 pages on demand when user clicks Next past page 5).
+ */
+export async function buildRealCatalogPool(
+  mode = "movies",
+  extraSeed = "",
+  options = {}
+) {
+  const normalizedMode = mode === "anime" ? "anime" : "movies";
+  const isCartoonSelected =
+    String(extraSeed || "").toLowerCase() === "cartoon" ||
+    String(extraSeed || "").toLowerCase() === "cartoons" ||
+    String(options.subCategory || "").toLowerCase() === "cartoon";
+
+  const scopeTag = [
+    isCartoonSelected ? "cartoon" : "standard",
+    options.query ? `q_${options.query.toLowerCase()}` : "",
+    options.category && options.category !== "all" ? `cat_${options.category.toLowerCase()}` : "",
+    options.subCategory && options.subCategory !== "all" ? `sub_${options.subCategory.toLowerCase()}` : "",
+    options.year && options.year !== "all" ? `yr_${String(options.year).toLowerCase()}` : ""
+  ]
+    .filter(Boolean)
+    .join("_") || "default";
+
+  const pageSize = Math.max(1, Number(options.pageSize) || XTH_CONFIG.catalogPagination?.pageSize || 20);
+  const initialPages = Math.max(1, Number(XTH_CONFIG.catalogPagination?.initialPagesLoaded) || 5);
+  const targetPages = Math.max(initialPages, Number(options.targetPages) || initialPages);
+  const desiredMinItems = targetPages * pageSize;
+
+  const historyItems = getBrowserHistoryMatches("", normalizedMode);
+  const cachedState = readCatalogPoolState(normalizedMode, scopeTag);
+
+  const seeds = buildSeedListForContext({
+    normalizedMode,
+    isCartoonSelected,
+    query: options.query || (!isCartoonSelected && extraSeed ? extraSeed : ""),
+    category: options.category || "all",
+    subCategory: options.subCategory || "all",
+    year: options.year || "all",
+    format: options.format || "all"
+  });
+
+  if (extraSeed && !options.query && !isCartoonSelected) {
+    seeds.unshift(extraSeed);
+  }
 
   const collectedMap = new Map();
   const addItems = (arr, tagCategory = "") => {
@@ -524,16 +603,24 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
           ])
         )
       };
-      mergedItem.isCartoon = isCartoonItem(mergedItem) || isCartoonSeed;
+      mergedItem.isCartoon = isCartoonItem(mergedItem) || isCartoonSelected;
       collectedMap.set(key, mergedItem);
     }
   };
 
   addItems(historyItems);
+  let seedCursor = 0;
+  if (cachedState && cachedState.items.length > 0) {
+    addItems(cachedState.items);
+    seedCursor = Math.min(seeds.length, cachedState.seedsUsedCount || 0);
+  }
 
-  const batchSize = 6;
-  for (let i = 0; i < seeds.length; i += batchSize) {
-    const chunk = seeds.slice(i, i + batchSize);
+  // Stop early once enough items are gathered for the requested page window (e.g. 5 pages = 100 items)
+  const batchSize = 3;
+  while (collectedMap.size < desiredMinItems && seedCursor < seeds.length) {
+    const chunk = seeds.slice(seedCursor, seedCursor + batchSize);
+    seedCursor += chunk.length;
+
     await Promise.all(
       chunk.map(async (seed) => {
         try {
@@ -548,14 +635,13 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
   }
 
   const list = Array.from(collectedMap.values());
-  if (list.length > 0 && !extraSeed) {
-    writeCatalogPoolCache(normalizedMode, list);
+  if (list.length > 0) {
+    writeCatalogPoolState(normalizedMode, scopeTag, list, seedCursor);
   }
   return list;
 }
 
-export async function fetchRealCatalogPage({
-  mode = "movies",
+function filterAndSortPool(pool = [], {
   query = "",
   category = "all",
   subCategory = "all",
@@ -563,45 +649,11 @@ export async function fetchRealCatalogPage({
   sort = "default",
   year = "all",
   quality = "all",
-  audio = "all",
-  page = 1,
-  pageSize = XTH_CONFIG.catalogPagination?.pageSize || 20
+  audio = "all"
 } = {}) {
-  const normalizedMode = mode === "anime" ? "anime" : "movies";
-  const q = String(query || "").trim();
-  const lowerQ = q.toLowerCase();
+  const lowerQ = String(query || "").trim().toLowerCase();
   const cleanYear = String(year || "all").trim();
   const isCartoonSelected = String(subCategory || "").toLowerCase() === "cartoon";
-
-  let pool = [];
-  if (q) {
-    const directHits =
-      normalizedMode === "anime"
-        ? await searchAnime(q).catch(() => [])
-        : await searchMoviesSequential(q).catch(() => []);
-    const basePool = await buildRealCatalogPool(
-      normalizedMode,
-      isCartoonSelected ? "Cartoon" : ""
-    ).catch(() => []);
-    const combined = [...directHits, ...basePool];
-    const dedup = new Map();
-    combined.forEach((it) => {
-      const k = it.targetUrl || it.title.toLowerCase();
-      if (!dedup.has(k)) dedup.set(k, it);
-    });
-    pool = Array.from(dedup.values());
-  } else {
-    const extraSeed = isCartoonSelected
-      ? "Cartoon"
-      : category && category !== "all"
-        ? category
-        : subCategory && subCategory !== "all"
-          ? subCategory
-          : format === "series"
-            ? "Series"
-            : "";
-    pool = await buildRealCatalogPool(normalizedMode, extraSeed).catch(() => []);
-  }
 
   const filtered = pool.filter((item) => {
     const itemIsCartoon = Boolean(item.isCartoon ?? isCartoonItem(item));
@@ -700,10 +752,74 @@ export async function fetchRealCatalogPage({
     });
   }
 
+  return sorted;
+}
+
+export async function fetchRealCatalogPage({
+  mode = "movies",
+  query = "",
+  category = "all",
+  subCategory = "all",
+  format = "all",
+  sort = "default",
+  year = "all",
+  quality = "all",
+  audio = "all",
+  page = 1,
+  pageSize = XTH_CONFIG.catalogPagination?.pageSize || 20
+} = {}) {
+  const normalizedMode = mode === "anime" ? "anime" : "movies";
+  const q = String(query || "").trim();
   const safePageSize = Math.max(1, Number(pageSize) || 20);
+  const requestedPage = Math.max(1, Number(page) || 1);
+  const initialPages = Math.max(1, Number(XTH_CONFIG.catalogPagination?.initialPagesLoaded) || 5);
+  const windowSize = Math.max(1, Number(XTH_CONFIG.catalogPagination?.pageWindowSize) || 5);
+
+  // Compute how many pages worth of items we need right now (e.g. pages 1..5 on first load,
+  // or up to the end of the window containing requestedPage when user clicks Next)
+  const currentWindowEndPage =
+    requestedPage <= initialPages
+      ? initialPages
+      : Math.ceil(requestedPage / windowSize) * windowSize;
+
+  let targetPages = Math.max(initialPages, currentWindowEndPage);
+  let pool = [];
+  let sorted = [];
+
+  // Fetch only enough seeds to satisfy `targetPages` (stopping early when enough filtered items exist)
+  for (let pass = 0; pass < 4; pass++) {
+    pool = await buildRealCatalogPool(
+      normalizedMode,
+      q || (String(subCategory || "").toLowerCase() === "cartoon" ? "Cartoon" : ""),
+      {
+        query: q,
+        category,
+        subCategory,
+        year,
+        format,
+        pageSize: safePageSize,
+        targetPages
+      }
+    ).catch(() => []);
+
+    sorted = filterAndSortPool(pool, {
+      query: q,
+      category,
+      subCategory,
+      format,
+      sort,
+      year,
+      quality,
+      audio
+    });
+
+    if (sorted.length >= targetPages * safePageSize) break;
+    targetPages += windowSize;
+  }
+
   const totalItems = sorted.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
-  const currentPage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const currentPage = Math.min(requestedPage, totalPages);
   const startIdx = (currentPage - 1) * safePageSize;
   const items = sorted.slice(startIdx, startIdx + safePageSize);
 
@@ -712,7 +828,8 @@ export async function fetchRealCatalogPage({
     totalItems,
     totalPages,
     currentPage,
-    pageSize: safePageSize
+    pageSize: safePageSize,
+    loadedWindowPages: Math.min(totalPages, targetPages)
   };
 }
 
