@@ -577,7 +577,6 @@
         <video
           id="xthVideoPlayer"
           playsinline
-          crossorigin="anonymous"
           style="width:100%;height:100%;display:none;background:#000;"
         ></video>
 
@@ -946,8 +945,100 @@
 
     initShell({ activePage: "watch" });
 
-    const DEMO_MP4_STREAM = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
     const BLOCKED_EMBED_HOSTS = ["cinesubz.net", "sinhalasub", "cinevibes"];
+
+    let canvasStreamLoopId = null;
+    let currentCanvasStream = null;
+
+    function stopCanvasDemoStream() {
+      if (canvasStreamLoopId) {
+        cancelAnimationFrame(canvasStreamLoopId);
+        canvasStreamLoopId = null;
+      }
+      if (currentCanvasStream) {
+        currentCanvasStream.getTracks().forEach((t) => t.stop());
+        currentCanvasStream = null;
+      }
+    }
+
+    function createLocalDemoVideoStream() {
+      stopCanvasDemoStream();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1280;
+      canvas.height = 720;
+      const ctx = canvas.getContext("2d");
+
+      const startTs = performance.now();
+      function drawFrame(now) {
+        const elapsed = (now - startTs) / 1000;
+        const hue1 = (elapsed * 28) % 360;
+        const hue2 = (hue1 + 120) % 360;
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, `hsl(${hue1}, 75%, 14%)`);
+        grad.addColorStop(0.5, "#09090b");
+        grad.addColorStop(1, `hsl(${hue2}, 75%, 14%)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2 + Math.cos(elapsed * 1.4) * 180;
+        const cy = canvas.height / 2 + Math.sin(elapsed * 1.1) * 90;
+        const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, 240);
+        orb.addColorStop(0, "hsla(38, 95%, 55%, 0.45)");
+        orb.addColorStop(1, "hsla(38, 95%, 55%, 0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 240, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "800 44px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("X TREME HUB — PREVIEW STREAM", canvas.width / 2, canvas.height / 2 - 24);
+
+        ctx.fillStyle = "#e4e4e7";
+        ctx.font = "600 24px system-ui, sans-serif";
+        ctx.fillText(
+          `${currentDetail.title || "Cinema"} • ${selectedQuality} • ${elapsed.toFixed(1)}s`,
+          canvas.width / 2,
+          canvas.height / 2 + 28
+        );
+
+        canvasStreamLoopId = requestAnimationFrame(drawFrame);
+      }
+
+      canvasStreamLoopId = requestAnimationFrame(drawFrame);
+      if (typeof canvas.captureStream === "function") {
+        currentCanvasStream = canvas.captureStream(30);
+        return currentCanvasStream;
+      }
+      return null;
+    }
+
+    async function playLocalCanvasFallback(label = "", alertMsg = "cinesubz.net embed block කරලා තියෙනවා / external source 403 නිසා Local Preview Stream play වෙනවා.") {
+      iframeEl.style.display = "none";
+      iframeEl.src = "";
+      videoEl.style.display = "block";
+      videoEl.removeAttribute("src");
+
+      const stream = createLocalDemoVideoStream();
+      if (stream) {
+        videoEl.srcObject = stream;
+        videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
+        try {
+          await videoEl.play();
+        } catch {
+          videoEl.muted = true;
+          await videoEl.play().catch(() => {});
+        }
+        updateSubtitleDisplay();
+        syncAmbientMode();
+        showPlayerAlert(alertMsg);
+        if (label) showToast(`Playing: ${label}`);
+      } else {
+        showPlayerAlert("Browser එකේ video stream play කරන්න බැරි වුණා.");
+      }
+    }
 
     const TOKEN_CACHE_PREFIX = "xth_token_cache_v2_";
     const CACHE_TTL_MS = 1000 * 60 * 30;
@@ -1159,27 +1250,22 @@
       syncAmbientMode();
     }
 
-    function playResolvedMedia(url, label = "") {
-      if (!url) {
-        showPlayerAlert("Stream link එකක් හමුවුණේ නෑ. Test Player button එක ඔබලා බලන්න.");
+    async function playResolvedMedia(url, label = "") {
+      if (!url || url === "local-preview") {
+        activeStreamUrl = "local-preview";
+        placeholderEl.style.display = "none";
+        await playLocalCanvasFallback(label || `Preview (${selectedQuality})`);
         return;
       }
 
       const isDirectVideo = /\.(mp4|webm|m3u8|ogg)(\?|$)/i.test(url);
 
-      // cinesubz.net වගේ embed block කරන page links iframe එකට දැම්මොත් refused to connect එන නිසා fallback demo stream play කරනවා
       if (!isDirectVideo && isBlockedEmbedUrl(url)) {
-        activeStreamUrl = DEMO_MP4_STREAM;
+        activeStreamUrl = "local-preview";
         placeholderEl.style.display = "none";
-        iframeEl.style.display = "none";
-        iframeEl.src = "";
-        videoEl.style.display = "block";
-        videoEl.src = DEMO_MP4_STREAM;
-        videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
-        videoEl.play().catch(() => {});
-        updateSubtitleDisplay();
-        syncAmbientMode();
-        showPlayerAlert("cinesubz.net iframe embed block කරලා තියෙනවා. Demo stream play වෙනවා — Download Mirrors හරහා direct link බලන්න.");
+        await playLocalCanvasFallback(label || `Preview (${selectedQuality})`);
+        addXp(10, `Watched ${currentDetail.title}`);
+        recordFilmWatchEvent({ ...currentDetail, type: mediaType });
         return;
       }
 
@@ -1188,15 +1274,26 @@
       alertBoxEl?.classList.remove("show");
 
       if (isDirectVideo) {
+        stopCanvasDemoStream();
+        videoEl.srcObject = null;
         iframeEl.style.display = "none";
         iframeEl.src = "";
         videoEl.style.display = "block";
         videoEl.src = url;
         videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
-        videoEl.play().catch(() => {
-          showPlayerAlert("Browser එකෙන් autoplay block කරලා — Play button එක ඔබන්න.");
-        });
+        videoEl.load();
+
+        try {
+          await videoEl.play();
+        } catch {
+          await playLocalCanvasFallback(
+            label || `Preview (${selectedQuality})`,
+            "External video URL block/403 වුණ නිසා Local Preview Stream play වෙනවා."
+          );
+        }
       } else {
+        stopCanvasDemoStream();
+        videoEl.srcObject = null;
         videoEl.pause();
         videoEl.style.display = "none";
         iframeEl.style.display = "block";
@@ -1212,7 +1309,7 @@
 
     async function loadStreamFromUrl(rawLink, label = "") {
       if (!rawLink) {
-        playResolvedMedia(DEMO_MP4_STREAM, `Demo Preview (${selectedQuality})`);
+        await playResolvedMedia("local-preview", `Demo Preview (${selectedQuality})`);
         return;
       }
       document.getElementById("playerStatusTitle").textContent = `Loading ${selectedQuality} Stream...`;
@@ -1221,14 +1318,13 @@
         const resolved = await runTokenCached(`stream_${rawLink}_${currentDetail.source}`, () =>
           resolveDownloadMirror(rawLink, currentDetail.source)
         );
-        playResolvedMedia(resolved || rawLink, label || selectedQuality);
+        await playResolvedMedia(resolved || rawLink, label || selectedQuality);
       } catch (err) {
         placeholderEl.style.display = "none";
-        showPlayerAlert("API stream එක fail වුණා. Dragon / Cloud Player හෝ Test Player try කරන්න.");
+        await playLocalCanvasFallback(label || selectedQuality, "API stream එක fail වුණ නිසා Local Preview play වෙනවා.");
       }
     }
 
-    // Settings Button & Controls
     const settingsBtn = document.getElementById("xthSettingsGearBtn");
     const settingsPopover = document.getElementById("xthSettingsPopover");
 
@@ -1338,10 +1434,18 @@
     const playPauseLabel = document.getElementById("xthPlayPauseLabel");
     const seekBar = document.getElementById("xthSeekBar");
 
-    document.getElementById("xthPlayPauseBtn").addEventListener("click", () => {
-      if (videoEl.style.display !== "none" && videoEl.src) {
-        if (videoEl.paused) videoEl.play();
-        else videoEl.pause();
+    document.getElementById("xthPlayPauseBtn").addEventListener("click", async () => {
+      if (videoEl.style.display !== "none" && (videoEl.src || videoEl.srcObject)) {
+        if (videoEl.paused) {
+          try {
+            await videoEl.play();
+          } catch {
+            videoEl.muted = true;
+            await videoEl.play().catch(() => {});
+          }
+        } else {
+          videoEl.pause();
+        }
       } else {
         document.getElementById("btnLoadStreamNow").click();
       }
@@ -1397,22 +1501,22 @@
       } else if (currentDetail.targetUrl) {
         loadStreamFromUrl(currentDetail.targetUrl, `${currentDetail.title} (${selectedQuality})`);
       } else {
-        playResolvedMedia(DEMO_MP4_STREAM, `Demo Stream (${selectedQuality})`);
+        playResolvedMedia("local-preview", `Demo Stream (${selectedQuality})`);
       }
     });
 
     document.getElementById("btnLoadDemoStream").addEventListener("click", () => {
-      playResolvedMedia(DEMO_MP4_STREAM, `Test Stream (${selectedQuality})`);
+      playResolvedMedia("local-preview", `Test Stream (${selectedQuality})`);
     });
 
     document.getElementById("btnOpenDragonPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("dragon");
-      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || DEMO_MP4_STREAM, "Dragon Player");
+      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || "local-preview", "Dragon Player");
     });
 
     document.getElementById("btnOpenCloudPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("cloud");
-      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || DEMO_MP4_STREAM, "Cloud Player");
+      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || "local-preview", "Cloud Player");
     });
 
     document.getElementById("btnReturnDefaultPlayer").addEventListener("click", () => {
