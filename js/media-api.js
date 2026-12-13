@@ -16,9 +16,75 @@ const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v1";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
 
-const REAL_MOVIE_SEEDS = [  "Action",  "Thriller",  "Sci-Fi",  "Drama",  "Comedy",  "Horror",  "Sinhala",  "Series"];
+const REAL_MOVIE_SEEDS = [
+  "Action",
+  "Thriller",
+  "Sci-Fi",
+  "Drama",
+  "Comedy",
+  "Horror",
+  "Sinhala",
+  "Series",
+  "Adventure",
+  "Mystery",
+  "Crime",
+  "Romance",
+  "Fantasy",
+  "Family",
+  "History",
+  "War",
+  "2026",
+  "2025",
+  "2024",
+  "2023",
+  "2022",
+  "2021",
+  "2020",
+  "Movie"
+];
 
-const REAL_ANIME_SEEDS = [  "Action",  "Fantasy",  "Adventure",  "Mystery",  "Shounen",  "Supernatural",  "Sci-Fi",  "Drama"];
+const REAL_ANIME_SEEDS = [
+  "Action",
+  "Fantasy",
+  "Adventure",
+  "Mystery",
+  "Shounen",
+  "Supernatural",
+  "Sci-Fi",
+  "Drama",
+  "Comedy",
+  "Romance",
+  "Dark",
+  "Magic",
+  "Demon",
+  "Ninja",
+  "2026",
+  "2025",
+  "2024",
+  "2023",
+  "2022",
+  "2021",
+  "Anime"
+];
+
+const CARTOON_SEEDS = [
+  "Cartoon",
+  "Cartoons",
+  "Tom and Jerry",
+  "Ben 10",
+  "Doraemon",
+  "Scooby",
+  "Looney",
+  "Mickey",
+  "Kids"
+];
+
+export function isCartoonItem(item = {}) {
+  const hay = `${item.title || ""} ${item.category || ""} ${item.subCategory || ""} ${item.mainCategory || ""} ${(item.filterTags || []).join(" ")} ${item.targetUrl || ""}`.toLowerCase();
+  return /\b(cartoon|cartoons|tom\s*&\s*jerry|tom\s+and\s+jerry|ben\s*10|doraemon|scooby|looney\s*tunes|mickey\s*mouse|peppa|paw\s*patrol|spongebob|oggy|mr\.?\s*bean\s*animated|kid\s*show|kids\s*cartoon)\b/i.test(
+    hay
+  );
+}
 
 function getApiKey() {
   return (
@@ -66,7 +132,21 @@ function sanitizeImageUrl(urlVal = "", fallbackUrl = "") {
 
 export function pickRealCoverImage(raw = {}, fallbackUrl = "") {
   if (!raw || typeof raw !== "object") return fallbackUrl;
-  const candidates = [    raw.banner,    raw.backdrop,    raw.cover,    raw.poster,    raw.image,    raw.thumbnail,    raw.img,    raw.data?.banner,    raw.data?.backdrop,    raw.data?.cover,    raw.data?.poster,    raw.data?.image,    raw.data?.thumbnail  ];
+  const candidates = [
+    raw.banner,
+    raw.backdrop,
+    raw.cover,
+    raw.poster,
+    raw.image,
+    raw.thumbnail,
+    raw.img,
+    raw.data?.banner,
+    raw.data?.backdrop,
+    raw.data?.cover,
+    raw.data?.poster,
+    raw.data?.image,
+    raw.data?.thumbnail
+  ];
 
   for (const candidate of candidates) {
     const clean = sanitizeImageUrl(candidate, "");
@@ -176,7 +256,7 @@ function normalizeMediaItem(raw, type = "movie", forcedSource = "") {
   const numericRating = parseFloat(String(raw.rating || raw.imdb || "8.4").replace(/[^\d.]/g, ""));
   const rating = Number.isFinite(numericRating) && numericRating > 0 ? numericRating.toFixed(1) : "8.4";
 
-  return {
+  const item = {
     id: raw.id || encodeURIComponent(targetUrl || `${type}_${source}_${title}`),
     targetUrl,
     source,
@@ -202,6 +282,9 @@ function normalizeMediaItem(raw, type = "movie", forcedSource = "") {
     isCompleted: Boolean(raw.isCompleted ?? (status === "completed")),
     poster: pickRealCoverImage(raw, defaultPoster)
   };
+
+  item.isCartoon = isCartoonItem(item);
+  return item;
 }
 
 export function getHistoryItemById(itemId = "") {
@@ -225,10 +308,10 @@ export function recordBrowserHistoryItems(items = [], queryLabel = "") {
   try {
     const existing = JSON.parse(localStorage.getItem(BROWSER_HISTORY_MEDIA_KEY) || "[]");
     const map = new Map(existing.map((it) => [it.targetUrl || it.title.toLowerCase(), it]));
-    items.slice(0, 60).forEach((item) => {
+    items.slice(0, 120).forEach((item) => {
       const key = item.targetUrl || item.title.toLowerCase();
       const prev = map.get(key);
-      map.set(key, {
+      const mergedItem = {
         ...prev,
         ...item,
         searchTerms: Array.from(
@@ -236,11 +319,13 @@ export function recordBrowserHistoryItems(items = [], queryLabel = "") {
         ),
         lastSeenAt: Date.now(),
         hits: (prev?.hits || 0) + 1
-      });
+      };
+      mergedItem.isCartoon = isCartoonItem(mergedItem);
+      map.set(key, mergedItem);
     });
     const merged = Array.from(map.values())
       .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))
-      .slice(0, 180);
+      .slice(0, 350);
     localStorage.setItem(BROWSER_HISTORY_MEDIA_KEY, JSON.stringify(merged));
   } catch {}
 }
@@ -254,7 +339,7 @@ export function getBrowserHistoryMatches(queryText = "", mode = "all") {
       if (mode === "movies") return it.type !== "anime";
       return true;
     });
-    if (!q) return filteredByMode.slice(0, 20);
+    if (!q) return filteredByMode.slice(0, 60);
     return filteredByMode.filter((it) => {
       const inTitle = (it.title || "").toLowerCase().includes(q);
       const inCat = (it.category || "").toLowerCase().includes(q);
@@ -303,7 +388,7 @@ export async function searchMoviesSequential(queryText) {
   if (!q) return [];
 
   const historyHits = getBrowserHistoryMatches(q, "movies");
-  if (historyHits.length >= 4) {
+  if (historyHits.length >= 6) {
     return historyHits;
   }
 
@@ -377,12 +462,20 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
   const cachedPool = readCatalogPoolCache(normalizedMode);
   const historyItems = getBrowserHistoryMatches("", normalizedMode);
 
-  if (cachedPool && cachedPool.length >= 20 && !extraSeed) {
+  const isCartoonSeed =
+    String(extraSeed || "").toLowerCase() === "cartoon" ||
+    String(extraSeed || "").toLowerCase() === "cartoons";
+
+  if (cachedPool && cachedPool.length > 0 && !extraSeed) {
     return cachedPool;
   }
 
-  const baseSeeds =
-    normalizedMode === "anime" ? [...REAL_ANIME_SEEDS] : [...REAL_MOVIE_SEEDS];
+  const baseSeeds = isCartoonSeed
+    ? [...CARTOON_SEEDS]
+    : normalizedMode === "anime"
+      ? [...REAL_ANIME_SEEDS]
+      : [...REAL_MOVIE_SEEDS, ...CARTOON_SEEDS];
+
   const seeds = extraSeed
     ? [extraSeed, ...baseSeeds.filter((s) => s.toLowerCase() !== extraSeed.toLowerCase())]
     : baseSeeds;
@@ -397,7 +490,7 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
         tagCategory && !String(item.category || "").toLowerCase().includes(tagCategory.toLowerCase())
           ? `${item.category || (normalizedMode === "anime" ? "Anime" : "Cinema")} • ${tagCategory}`
           : item.category || (normalizedMode === "anime" ? "Anime" : "Cinema");
-      collectedMap.set(key, {
+      const mergedItem = {
         ...existing,
         ...item,
         category: existing?.category || mergedCategory,
@@ -409,7 +502,9 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
             String(item.category || "").toLowerCase()
           ])
         )
-      });
+      };
+      mergedItem.isCartoon = isCartoonItem(mergedItem) || isCartoonSeed;
+      collectedMap.set(key, mergedItem);
     }
   };
 
@@ -423,7 +518,6 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
           : await searchMoviesSequential(seed);
       addItems(hits, seed);
     } catch {}
-    if (collectedMap.size >= 100 && !extraSeed) break;
   }
 
   const list = Array.from(collectedMap.values());
@@ -450,6 +544,7 @@ export async function fetchRealCatalogPage({
   const q = String(query || "").trim();
   const lowerQ = q.toLowerCase();
   const cleanYear = String(year || "all").trim();
+  const isCartoonSelected = String(subCategory || "").toLowerCase() === "cartoon";
 
   let pool = [];
   if (q) {
@@ -457,7 +552,10 @@ export async function fetchRealCatalogPage({
       normalizedMode === "anime"
         ? await searchAnime(q).catch(() => [])
         : await searchMoviesSequential(q).catch(() => []);
-    const basePool = await buildRealCatalogPool(normalizedMode).catch(() => []);
+    const basePool = await buildRealCatalogPool(
+      normalizedMode,
+      isCartoonSelected ? "Cartoon" : ""
+    ).catch(() => []);
     const combined = [...directHits, ...basePool];
     const dedup = new Map();
     combined.forEach((it) => {
@@ -466,8 +564,9 @@ export async function fetchRealCatalogPage({
     });
     pool = Array.from(dedup.values());
   } else {
-    const extraSeed =
-      category && category !== "all"
+    const extraSeed = isCartoonSelected
+      ? "Cartoon"
+      : category && category !== "all"
         ? category
         : subCategory && subCategory !== "all"
           ? subCategory
@@ -478,6 +577,15 @@ export async function fetchRealCatalogPage({
   }
 
   const filtered = pool.filter((item) => {
+    const itemIsCartoon = Boolean(item.isCartoon ?? isCartoonItem(item));
+
+    // Keep Cartoons out of Movies & Anime catalogs unless "Cartoon" sub-category is explicitly selected
+    if (isCartoonSelected) {
+      if (!itemIsCartoon) return false;
+    } else if (itemIsCartoon) {
+      return false;
+    }
+
     const titleLower = String(item.title || "").toLowerCase();
     const catLower = String(item.category || "").toLowerCase();
     const tagsStr = `${titleLower} ${catLower} ${(item.filterTags || []).join(" ")} ${item.source || ""}`;
@@ -498,6 +606,7 @@ export async function fetchRealCatalogPage({
     const matchSubCategory =
       !subCategory ||
       subCategory === "all" ||
+      isCartoonSelected ||
       tagsStr.includes(String(subCategory).toLowerCase()) ||
       (String(subCategory).toLowerCase() === "tv series" && item.isTvShow) ||
       (String(subCategory).toLowerCase() === "anime" && item.type === "anime");
@@ -649,7 +758,7 @@ export async function searchAnime(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
   const historyHits = getBrowserHistoryMatches(q, "anime");
-  if (historyHits.length >= 4) {
+  if (historyHits.length >= 6) {
     return historyHits;
   }
   const json = await fetchProxyJson(XTH_CONFIG.apis.anime.search, { q });
@@ -780,7 +889,8 @@ export async function loadWeeklyRealBannersAndCatalog({
     }
   } catch {}
 
-  const [movies, animes] = await Promise.all([    searchMoviesSequential(movieSeedQuery).catch(() => []),
+  const [movies, animes] = await Promise.all([
+    searchMoviesSequential(movieSeedQuery).catch(() => []),
     searchAnime(animeSeedQuery).catch(() => [])
   ]);
 
