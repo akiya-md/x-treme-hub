@@ -16,94 +16,16 @@ const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v4";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
 
+// In-flight request map to prevent duplicate API token calls
+const inflightProxyRequests = new Map();
+
 const ALPHABET_SEEDS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
-const REAL_MOVIE_SEEDS = [
-  "Action",
-  "Thriller",
-  "Sci-Fi",
-  "Drama",
-  "Comedy",
-  "Horror",
-  "Sinhala",
-  "Series",
-  "Adventure",
-  "Mystery",
-  "Crime",
-  "Romance",
-  "Fantasy",
-  "Family",
-  "History",
-  "War",
-  "Animation",
-  "Animated",
-  "2026",
-  "2025",
-  "2024",
-  "2023",
-  "2022",
-  "2021",
-  "2020",
-  "2019",
-  "2018",
-  "2017",
-  "2016",
-  "2015",
-  "Movie",
-  ...ALPHABET_SEEDS
-];
+const REAL_MOVIE_SEEDS = [  "Action",  "Thriller",  "Sci-Fi",  "Drama",  "Comedy",  "Horror",  "Sinhala",  "Series",  "Adventure",  "Mystery",  "Crime",  "Romance",  "Fantasy",  "Family",  "History",  "War",  "Animation",  "Animated",  "2026",  "2025",  "2024",  "2023",  "2022",  "2021",  "2020",  "2019",  "2018",  "2017",  "2016",  "2015",  "Movie",  ...ALPHABET_SEEDS];
 
-const REAL_ANIME_SEEDS = [
-  "Action",
-  "Fantasy",
-  "Adventure",
-  "Mystery",
-  "Shounen",
-  "Supernatural",
-  "Sci-Fi",
-  "Drama",
-  "Comedy",
-  "Romance",
-  "Dark",
-  "Magic",
-  "Demon",
-  "Ninja",
-  "2026",
-  "2025",
-  "2024",
-  "2023",
-  "2022",
-  "2021",
-  "2020",
-  "2019",
-  "2018",
-  "Anime",
-  ...ALPHABET_SEEDS
-];
+const REAL_ANIME_SEEDS = [  "Action",  "Fantasy",  "Adventure",  "Mystery",  "Shounen",  "Supernatural",  "Sci-Fi",  "Drama",  "Comedy",  "Romance",  "Dark",  "Magic",  "Demon",  "Ninja",  "2026",  "2025",  "2024",  "2023",  "2022",  "2021",  "2020",  "2019",  "2018",  "Anime",  ...ALPHABET_SEEDS];
 
-const CARTOON_SEEDS = [
-  "Cartoon",
-  "Cartoons",
-  "Kung Fu Panda",
-  "Tom and Jerry",
-  "Ben 10",
-  "Doraemon",
-  "Scooby",
-  "Looney Tunes",
-  "Mickey Mouse",
-  "Minions",
-  "Despicable Me",
-  "Shrek",
-  "Ice Age",
-  "Toy Story",
-  "Madagascar",
-  "Hotel Transylvania",
-  "SpongeBob",
-  "Peppa Pig",
-  "Paw Patrol",
-  "Oggy",
-  "Kids"
-];
+const CARTOON_SEEDS = [  "Cartoon",  "Cartoons",  "Kung Fu Panda",  "Tom and Jerry",  "Ben 10",  "Doraemon",  "Scooby",  "Looney Tunes",  "Mickey Mouse",  "Minions",  "Despicable Me",  "Shrek",  "Ice Age",  "Toy Story",  "Madagascar",  "Hotel Transylvania",  "SpongeBob",  "Peppa Pig",  "Paw Patrol",  "Oggy",  "Kids"];
 
 export function isCartoonItem(item = {}) {
   const hay = `${item.title || ""} ${item.category || ""} ${item.subCategory || ""} ${item.mainCategory || ""} ${(item.filterTags || []).join(" ")} ${item.targetUrl || ""}`.toLowerCase();
@@ -158,21 +80,7 @@ function sanitizeImageUrl(urlVal = "", fallbackUrl = "") {
 
 export function pickRealCoverImage(raw = {}, fallbackUrl = "") {
   if (!raw || typeof raw !== "object") return fallbackUrl;
-  const candidates = [
-    raw.banner,
-    raw.backdrop,
-    raw.cover,
-    raw.poster,
-    raw.image,
-    raw.thumbnail,
-    raw.img,
-    raw.data?.banner,
-    raw.data?.backdrop,
-    raw.data?.cover,
-    raw.data?.poster,
-    raw.data?.image,
-    raw.data?.thumbnail
-  ];
+  const candidates = [    raw.banner,    raw.backdrop,    raw.cover,    raw.poster,    raw.image,    raw.thumbnail,    raw.img,    raw.data?.banner,    raw.data?.backdrop,    raw.data?.cover,    raw.data?.poster,    raw.data?.image,    raw.data?.thumbnail  ];
 
   for (const candidate of candidates) {
     const clean = sanitizeImageUrl(candidate, "");
@@ -194,16 +102,29 @@ async function fetchProxyJson(path, paramsObj = {}) {
   const cached = readCache(cacheKey);
   if (cached) return cached;
 
-  const res = await fetch(url.toString());
-  if (!res.ok) {
-    throw new Error(`Proxy HTTP ${res.status} on ${path}`);
+  if (inflightProxyRequests.has(cacheKey)) {
+    return inflightProxyRequests.get(cacheKey);
   }
-  const json = await res.json();
-  if (json?.status === false || json?.error) {
-    throw new Error(json.error || `API returned error on ${path}`);
-  }
-  writeCache(cacheKey, json);
-  return json;
+
+  const reqPromise = (async () => {
+    try {
+      const res = await fetch(url.toString());
+      if (!res.ok) {
+        throw new Error(`Proxy HTTP ${res.status} on ${path}`);
+      }
+      const json = await res.json();
+      if (json?.status === false || json?.error) {
+        throw new Error(json.error || `API returned error on ${path}`);
+      }
+      writeCache(cacheKey, json);
+      return json;
+    } finally {
+      inflightProxyRequests.delete(cacheKey);
+    }
+  })();
+
+  inflightProxyRequests.set(cacheKey, reqPromise);
+  return reqPromise;
 }
 
 function detectSourceFromUrl(targetUrl = "") {
@@ -533,10 +454,6 @@ function buildSeedListForContext({
   return prioritySeeds;
 }
 
-/**
- * Loads only enough seeds to cover `targetPages` (e.g. first 10 pages = ~200 items).
- * Also returns `exhaustedAllSeeds` so the UI knows whether more seeds remain to pull.
- */
 export async function buildRealCatalogPoolWithMeta(
   mode = "movies",
   extraSeed = "",
@@ -548,13 +465,7 @@ export async function buildRealCatalogPoolWithMeta(
     String(extraSeed || "").toLowerCase() === "cartoons" ||
     String(options.subCategory || "").toLowerCase() === "cartoon";
 
-  const scopeTag = [
-    isCartoonSelected ? "cartoon" : "standard",
-    options.query ? `q_${options.query.toLowerCase()}` : "",
-    options.category && options.category !== "all" ? `cat_${options.category.toLowerCase()}` : "",
-    options.subCategory && options.subCategory !== "all" ? `sub_${options.subCategory.toLowerCase()}` : "",
-    options.year && options.year !== "all" ? `yr_${String(options.year).toLowerCase()}` : ""
-  ]
+  const scopeTag = [    isCartoonSelected ? "cartoon" : "standard",    options.query ? `q_${options.query.toLowerCase()}` : "",    options.category && options.category !== "all" ? `cat_${options.category.toLowerCase()}` : "",    options.subCategory && options.subCategory !== "all" ? `sub_${options.subCategory.toLowerCase()}` : "",    options.year && options.year !== "all" ? `yr_${String(options.year).toLowerCase()}` : ""  ]
     .filter(Boolean)
     .join("_") || "default";
 
@@ -615,7 +526,8 @@ export async function buildRealCatalogPoolWithMeta(
     seedCursor = Math.min(seeds.length, cachedState.seedsUsedCount || 0);
   }
 
-  const batchSize = 3;
+  // Token-saving batch size of 2 seeds per round
+  const batchSize = 2;
   while (collectedMap.size < desiredMinItems && seedCursor < seeds.length) {
     const chunk = seeds.slice(seedCursor, seedCursor + batchSize);
     seedCursor += chunk.length;
@@ -666,12 +578,10 @@ function matchesStrictCategory(item, categoryVal = "") {
     ? item.filterTags.map((t) => String(t).toLowerCase())
     : [];
 
-  // Special handling for 18+ / Adult / Mature
   if (cat === "18+") {
     return /\b(18\+|adult|nsfw|erotic)\b/i.test(`${titleLower} ${genreOrCatLower} ${tags.join(" ")}`);
   }
 
-  // Exact or token/word boundary match on genre/category, tags, or title
   const wordRegex = new RegExp(`\\b${escapeRegex(cat)}\\b`, "i");
   const matchesGenre = wordRegex.test(genreOrCatLower) || genreOrCatLower.includes(cat);
   const matchesTag = tags.some((t) => t === cat || wordRegex.test(t));
@@ -714,7 +624,6 @@ function filterAndSortPool(pool = [], {
       String(item.year || "").includes(lowerQ) ||
       tagsStr.includes(lowerQ);
 
-    // Strict category filter when a specific category is selected
     const matchCategory = matchesStrictCategory(item, category);
 
     const matchSubCategory =
@@ -820,7 +729,7 @@ export async function fetchRealCatalogPage({
   let sorted = [];
   let exhaustedAllSeeds = false;
 
-  for (let pass = 0; pass < 6; pass++) {
+  for (let pass = 0; pass < 4; pass++) {
     const built = await buildRealCatalogPoolWithMeta(
       normalizedMode,
       q || (String(subCategory || "").toLowerCase() === "cartoon" ? "Cartoon" : ""),
@@ -848,7 +757,6 @@ export async function fetchRealCatalogPage({
       audio
     });
 
-    // If strict category/filters have no results or seeds are exhausted, stop pulling more seeds
     if (sorted.length >= targetPages * safePageSize || exhaustedAllSeeds) {
       break;
     }
@@ -929,6 +837,7 @@ export async function fetchMovieOrTvDetails(targetUrl) {
 }
 
 export async function resolveDownloadMirror(dlPageUrl, sourceHint = "") {
+  if (!dlPageUrl) return "";
   const source = sourceHint || detectSourceFromUrl(dlPageUrl);
   const path = XTH_CONFIG.apis.downloadEndpoints[source] || XTH_CONFIG.apis.downloadEndpoints.cinesubz;
   const json = await fetchProxyJson(path, { url: dlPageUrl });
@@ -1067,30 +976,19 @@ export async function loadWeeklyRealBannersAndCatalog({
     }
   } catch {}
 
-  const [movies, animes] = await Promise.all([
-    searchMoviesSequential(movieSeedQuery).catch(() => []),
+  const [movies, animes] = await Promise.all([    searchMoviesSequential(movieSeedQuery).catch(() => []),
     searchAnime(animeSeedQuery).catch(() => [])
   ]);
-
-  let topMovieDetail = null;
-  if (movies[0]?.targetUrl) {
-    topMovieDetail = await fetchMovieOrTvDetails(movies[0].targetUrl).catch(() => null);
-  }
-
-  let topAnimeDetail = null;
-  if (animes[0]?.targetUrl) {
-    topAnimeDetail = await fetchAnimeDetails(animes[0].targetUrl).catch(() => null);
-  }
 
   const banners = [];
   if (movies[0]) {
     banners.push({
       tag: `WEEKLY TOP MOVIE • ${movies[0].year || 2026}`,
-      title: topMovieDetail?.title || movies[0].title,
-      desc: topMovieDetail?.synopsis || "Live cover & details loaded from your movie API.",
-      poster: topMovieDetail?.poster || movies[0].poster,
-      rating: topMovieDetail?.rating || movies[0].rating || "8.8",
-      category: topMovieDetail?.category || movies[0].category || "Cinema",
+      title: movies[0].title,
+      desc: "Live cover & details loaded from your movie API.",
+      poster: movies[0].poster,
+      rating: movies[0].rating || "8.8",
+      category: movies[0].category || "Cinema",
       type: "movie",
       url: movies[0].targetUrl,
       source: movies[0].source
@@ -1112,10 +1010,10 @@ export async function loadWeeklyRealBannersAndCatalog({
   if (animes[0]) {
     banners.push({
       tag: `WEEKLY TOP ANIME • ${animes[0].year || 2026}`,
-      title: topAnimeDetail?.title || animes[0].title,
-      desc: topAnimeDetail?.synopsis || "Live anime cover loaded from your anime API.",
-      poster: topAnimeDetail?.poster || animes[0].poster,
-      rating: topAnimeDetail?.rating || animes[0].rating || "9.1",
+      title: animes[0].title,
+      desc: "Live anime cover loaded from your anime API.",
+      poster: animes[0].poster,
+      rating: animes[0].rating || "9.1",
       category: "Anime",
       type: "anime",
       url: animes[0].targetUrl,
