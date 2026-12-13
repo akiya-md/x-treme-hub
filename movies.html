@@ -75,12 +75,12 @@
       <div>
         <h1 id="movies-page-heading" style="font-size:1.6rem;font-weight:800;" data-i18n="navMovies">Movies</h1>
         <p id="movies-page-subtext" style="font-size:0.86rem;color:var(--text-secondary);">
-          Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page).
+          Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page • 5 pages loaded on demand).
         </p>
       </div>
       <div style="font-size:0.84rem;color:var(--text-secondary);">
         Page <strong id="movies-page-indicator" style="color:var(--accent-gold);">1</strong> •
-        Showing <strong id="movies-result-count" style="color:var(--text-primary);">0</strong> titles
+        Loaded <strong id="movies-result-count" style="color:var(--text-primary);">0</strong> titles
       </div>
     </div>
 
@@ -181,12 +181,14 @@
     mountShell("movies.html");
 
     const PAGE_SIZE = XTH_CONFIG.catalogPagination?.pageSize || 20;
+    const INITIAL_PAGES = XTH_CONFIG.catalogPagination?.initialPagesLoaded || 5;
     const params = new URLSearchParams(window.location.search);
 
     let activeFormat = params.get("format") || "all";
     let activeSort = params.get("sort") || "default";
     let activeSubCat = params.get("sub") || "all";
     let currentPage = Math.max(1, Number(params.get("page") || 1));
+    let knownTotalPages = INITIAL_PAGES;
     const visitedPageHistory = [currentPage];
 
     const searchInput = document.getElementById("movies-search-input");
@@ -236,22 +238,22 @@
     function updateHeaderContext() {
       if (activeSubCat === "Cartoon") {
         headingEl.textContent = "Cartoon Section";
-        subtextEl.textContent = "Dedicated Cartoon catalog — separate from Movies & Anime (20 cards per page).";
+        subtextEl.textContent = "Dedicated Cartoon catalog — separate from Movies & Anime (20 cards per page • 5 pages loaded on demand).";
       } else if (activeFormat === "series") {
         headingEl.textContent = "TV Series";
-        subtextEl.textContent = "Browse TV series & multi-episode shows (20 cards per page).";
+        subtextEl.textContent = "Browse TV series & multi-episode shows (20 cards per page • 5 pages loaded on demand).";
       } else if (activeSort === "upcoming") {
         headingEl.textContent = "Upcoming Movies";
-        subtextEl.textContent = "Newest & upcoming movie releases (20 cards per page).";
+        subtextEl.textContent = "Newest & upcoming movie releases (20 cards per page • 5 pages loaded on demand).";
       } else if (activeSort === "top_rated" || activeFormat === "top") {
         headingEl.textContent = "Top Rated Movies";
-        subtextEl.textContent = "Highest-rated films by IMDb & popularity (20 cards per page).";
+        subtextEl.textContent = "Highest-rated films by IMDb & popularity (20 cards per page • 5 pages loaded on demand).";
       } else if (activeSort === "trending") {
         headingEl.textContent = "Trending Movies";
-        subtextEl.textContent = "Trending now across cinema & Sinhala subtitles (20 cards per page).";
+        subtextEl.textContent = "Trending now across cinema & Sinhala subtitles (20 cards per page • 5 pages loaded on demand).";
       } else {
         headingEl.textContent = "Movies";
-        subtextEl.textContent = "Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page).";
+        subtextEl.textContent = "Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page • 5 pages loaded on demand).";
       }
     }
 
@@ -356,6 +358,7 @@
 
     function renderPagination(totalPages) {
       const safeTotal = Math.max(1, totalPages);
+      knownTotalPages = safeTotal;
       const blockSize = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
       const blockIndex = Math.floor((currentPage - 1) / blockSize);
       const startPage = blockIndex * blockSize + 1;
@@ -373,7 +376,8 @@
       }
 
       const canPreview = visitedPageHistory.length > 1 || currentPage > 1;
-      const canNext = currentPage < safeTotal;
+      // Allow clicking Next even at the end of a loaded batch so the next page window can be fetched on demand
+      const canNext = currentPage < safeTotal || safeTotal >= INITIAL_PAGES;
 
       paginationBarEl.innerHTML = `
         <button
@@ -403,18 +407,16 @@
       });
 
       document.getElementById("movies-next-btn")?.addEventListener("click", () => {
-        if (currentPage < safeTotal) {
-          const nextPageNum = Math.min(safeTotal, currentPage + 1);
-          goToPage(nextPageNum, true);
-          renderMoviesCatalog();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
+        const nextPageNum = currentPage + 1;
+        goToPage(nextPageNum, true);
+        renderMoviesCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
     async function renderMoviesCatalog() {
       updateHeaderContext();
-      gridEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Loading real movies catalog...</p>`;
+      gridEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Loading real movies catalog (page ${currentPage})...</p>`;
 
       try {
         const res = await fetchRealCatalogPage({
@@ -442,7 +444,7 @@
       } catch (err) {
         countEl.textContent = "0";
         gridEl.innerHTML = `<p style="color:#fca5a5;">Could not load movies: ${err.message}</p>`;
-        renderPagination(1);
+        renderPagination(knownTotalPages);
       }
     }
 
