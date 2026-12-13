@@ -409,6 +409,50 @@ img {
   box-shadow: 0 0 15px rgba(59, 130, 246, 0.22);
 }
 
+/* Player Quality Pills & 2K Special Badge */
+.xth-quality-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  transition: var(--transition);
+}
+
+.xth-quality-pill:hover,
+.xth-quality-pill.active {
+  background: var(--text-primary);
+  color: var(--bg-pitch);
+  border-color: var(--text-primary);
+}
+
+.xth-2k-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(59, 130, 246, 0.22));
+  color: #fef08a;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+  transition: var(--transition);
+}
+
+.xth-2k-badge:hover,
+.xth-2k-badge.active {
+  background: linear-gradient(135deg, #fbbf24, #38bdf8);
+  color: #050505;
+  border-color: #ffffff;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.55);
+}
+
 /* 3D Colored View All Buttons (Movies = Gold/Amber 3D, Anime = Royal Blue/Cyan 3D) */
 .xth-view-all-3d {
   position: relative;
