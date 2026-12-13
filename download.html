@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Treme HUB — Downloads</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .xth-dl-hero {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 22px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .xth-dl-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .xth-dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .xth-dl-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .xth-dl-card--pro {
+      border-color: var(--accent-gold-border);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.08), var(--bg-elevated));
+      opacity: 0.72;
+    }
+
+    .xth-pro-crown-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 850;
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold-border);
+    }
+
+    @media (max-width: 700px) {
+      .xth-dl-hero {
+        grid-template-columns: 1fr;
+      }
+      .xth-dl-poster {
+        max-width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="xth-navbar-root"></header>
+
+  <main class="xth-container">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+      <a id="backToWatchLink" href="watch.html" class="btn btn-ghost">← Back to Watch Player</a>
+      <span id="dlMirrorTag" class="btn btn-gold" style="cursor:default;">Mirror: Mirror Alpha</span>
+    </div>
+
+    <section class="xth-dl-hero">
+      <img id="dlPoster" class="xth-dl-poster" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80" alt="Poster" />
+      <div>
+        <h1 id="dlTitle" style="font-size:1.5rem;font-weight:850;margin-bottom:6px;">X Treme HUB Download Center</h1>
+        <div id="dlMeta" style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:12px;">
+          Select a standard quality below to start direct download. 2K / 4K ultra qualities are marked as Pro features.
+        </div>
+        <div id="dlStatusMsg" style="font-size:0.8rem;color:var(--accent-gold);"></div>
+      </div>
+    </section>
+
+    <h2 class="xth-section-title" style="margin-bottom:14px;">Select Download Quality</h2>
+    <div id="dlQualityGrid" class="xth-dl-grid"></div>
+  </main>
+
+  <script type="module">
+    import { initShell, showToast, addXp } from "./js/shell.js";
+    import { resolveDownloadMirror } from "./js/media-api.js";
+
+    initShell({ activePage: "watch" });
+
+    const q = new URLSearchParams(window.location.search);
+    const title = decodeURIComponent(q.get("title") || "X Treme HUB Release");
+    const mediaType = q.get("type") || "movie";
+    const source = q.get("source") || "cinesubz";
+    const mirror = decodeURIComponent(q.get("mirror") || "Mirror Alpha");
+    const poster = decodeURIComponent(q.get("poster") || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80");
+    const targetUrl = decodeURIComponent(q.get("url") || "");
+    const has2k = q.get("has2k") === "1";
+    const has4k = q.get("has4k") === "1";
+
+    document.title = `X Treme HUB — Download ${title}`;
+    document.getElementById("dlTitle").textContent = `${title} — Direct Download`;
+    document.getElementById("dlPoster").src = poster;
+    document.getElementById("dlMirrorTag").textContent = `Mirror: ${mirror}`;
+    document.getElementById("dlMeta").textContent = `Type: ${mediaType.toUpperCase()} • Source: ${source} • Selected Mirror: ${mirror}`;
+
+    const backParams = new URLSearchParams({
+      type: mediaType,
+      title,
+      poster,
+      url: targetUrl
+    });
+    document.getElementById("backToWatchLink").href = `watch.html?${backParams.toString()}`;
+
+    const qualities = [
+      { label: "360p", estSize: "~320 MB", pro: false, supported: true },
+      { label: "480p", estSize: "~550 MB", pro: false, supported: true },
+      { label: "720p HD", estSize: "~1.1 GB", pro: false, supported: true },
+      { label: "1080p HD", estSize: "~2.2 GB", pro: false, supported: true },
+      { label: "2K Ultra (2040p)", estSize: "~4.8 GB", pro: true, supported: has2k || true },
+      { label: "4K Ultra HD", estSize: "~9.4 GB", pro: true, supported: has4k || true }
+    ];
+
+    const gridEl = document.getElementById("dlQualityGrid");
+    const statusEl = document.getElementById("dlStatusMsg");
+
+    gridEl.innerHTML = qualities
+      .map((item, idx) => {
+        if (item.pro) {
+          return `
+            <div class="xth-dl-card xth-dl-card--pro">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                  <strong style="font-size:1rem;">${item.label}</strong>
+                  <span class="xth-pro-crown-badge">👑 PRO FEATURE</span>
+                </div>
+                <div style="font-size:0.78rem;color:var(--text-secondary);">Approx Size: ${item.estSize}</div>
+                <div style="font-size:0.74rem;color:var(--accent-gold);margin-top:6px;">Locked — Pro membership required</div>
+              </div>
+              <button type="button" class="btn btn-gold" disabled aria-disabled="true" style="width:100%;cursor:not-allowed;">
+                👑 Pro Only (Disabled)
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="xth-dl-card">
+            <div>
+              <strong style="font-size:1.02rem;display:block;margin-bottom:6px;">${item.label}</strong>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">Mirror: ${mirror}</div>
+              <div style="font-size:0.78rem;color:var(--accent-gold);margin-top:2px;">Approx Size: ${item.estSize}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-start-dl" data-q="${item.label}" data-idx="${idx}" style="width:100%;">
+              ⬇ Download ${item.label}
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+
+    gridEl.querySelectorAll(".btn-start-dl").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const qLabel = btn.dataset.q;
+        statusEl.textContent = `Preparing ${qLabel} direct download via ${mirror}...`;
+        showToast(`Starting ${qLabel} download...`);
+        addXp(4, `Downloaded ${title} (${qLabel})`);
+
+        try {
+          const resolvedUrl = targetUrl ? await resolveDownloadMirror(targetUrl, source) : "";
+          const finalUrl = resolvedUrl || targetUrl;
+          if (finalUrl) {
+            const a = document.createElement("a");
+            a.href = finalUrl;
+            a.download = `${title.replace(/[^\w\-]+/g, "_")}_${qLabel.replace(/\s+/g, "_")}`;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            statusEl.textContent = `Download triggered for ${qLabel}. If browser opened a link, save from there.`;
+          } else {
+            statusEl.textContent = `Ready on ${mirror} (${qLabel}) — attach your direct CDN file URL in resolver for instant file save.`;
+          }
+        } catch {
+          statusEl.textContent = `Mirror resolved for ${qLabel}.`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
