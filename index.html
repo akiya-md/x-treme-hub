@@ -3,603 +3,336 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>X Treme HUB — Cinema, Anime & Community</title>
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <title>X Treme HUB — Monochrome Cinema, Cartoon & Anime</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    .xth-mode-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
-      padding: 14px 18px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      min-width: 0;
-    }
-
-    .xth-mode-switch {
-      display: inline-flex;
-      flex-wrap: wrap;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-pill);
-      padding: 4px;
-      gap: 4px;
-      max-width: 100%;
-    }
-
-    .xth-mode-btn {
-      padding: 8px 15px;
-      border-radius: var(--radius-pill);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .xth-mode-btn:hover {
-      color: var(--text-primary);
-      background: var(--bg-hover);
-    }
-
-    .xth-mode-btn.active {
-      background: var(--text-primary);
-      color: var(--bg-pitch);
-    }
-
-    .xth-search-wrap {
+    .hero-slide-content {
       position: relative;
-      flex: 1 1 260px;
-      min-width: 0;
-      max-width: 460px;
+      z-index: 2;
+      max-width: 640px;
     }
 
-    .xth-search-input {
-      width: 100%;
-      min-width: 0;
-      padding: 10px 16px;
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
       border-radius: var(--radius-pill);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.88rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 14px;
     }
 
-    .xth-search-input:focus {
-      outline: none;
-      border-color: var(--border-strong);
+    .hero-title {
+      font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 12px;
     }
 
-    .xth-suggestions-box {
+    .hero-desc {
+      font-size: 0.92rem;
+      color: #d4d4d8;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .hero-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 22px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-dot {
+      width: 26px;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .hero-dot.active {
+      width: 42px;
+      background: #ffffff;
+    }
+
+    .search-bar-wrap {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 0.9rem;
+    }
+
+    .search-suggestions-box {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
-      right: 0;
-      z-index: 860;
+      right: 110px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.8);
+      z-index: 400;
       display: none;
-      max-height: 290px;
-      overflow-y: auto;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.75);
     }
 
-    .xth-suggestion-item {
+    .search-suggestions-box.open {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 13px;
+    }
+
+    .search-suggestion-item {
+      padding: 9px 14px;
       font-size: 0.82rem;
-      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       cursor: pointer;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .xth-suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .xth-suggestion-item:hover {
+    .search-suggestion-item:hover {
       background: var(--bg-hover);
     }
 
-    .xth-full-banner {
-      position: relative;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-strong);
-      overflow: hidden;
-      min-height: clamp(320px, 44vw, 450px);
-      margin-bottom: 28px;
-      display: flex;
-      align-items: flex-end;
-      background: #090909;
-    }
-
-    .xth-full-banner-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      z-index: 0;
-      transition: transform 0.5s ease;
-    }
-
-    .xth-full-banner:hover .xth-full-banner-bg {
-      transform: scale(1.03);
-    }
-
-    .xth-full-banner-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(5, 5, 5, 0.14) 0%,
-        rgba(5, 5, 5, 0.56) 52%,
-        rgba(5, 5, 5, 0.94) 100%
-      );
-      z-index: 1;
-    }
-
-    .xth-full-banner-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      padding: 32px;
-      max-width: 780px;
-    }
-
-    .xth-banner-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-
-    .xth-banner-dots {
-      display: inline-flex;
-      gap: 6px;
-      margin-left: 6px;
-    }
-
-    .xth-banner-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
-      transition: var(--transition);
-    }
-
-    .xth-banner-dot.active {
-      width: 22px;
-      border-radius: 999px;
-      background: var(--accent-gold);
-    }
-
-    .xth-section-block {
-      margin-bottom: 36px;
-      min-width: 0;
-    }
-
-    @media (max-width: 768px) {
-      .xth-full-banner-content {
-        padding: 20px;
-      }
+    .section-block {
+      margin-bottom: 38px;
     }
   </style>
 </head>
 <body>
+  <header id="xth-navbar-root"></header>
+
   <main class="xth-container">
-    <section class="xth-mode-bar" aria-label="Mode Switcher and Live Search">
-      <div class="xth-mode-switch" role="tablist">
-        <button type="button" id="mode-all-btn" class="xth-mode-btn active" data-mode="all">All</button>
-        <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime" data-href="anime.html" data-i18n="switchToAnime">Anime Mode</button>
-        <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies" data-href="movies.html" data-i18n="switchToMovies">Movies Mode</button>
-        <button type="button" id="mode-top10-jump-btn" class="xth-mode-btn" data-extra="top10">Top 10</button>
-        <button type="button" id="mode-random-btn" class="xth-mode-btn" data-extra="random">Random Pick</button>
-      </div>
-
-      <div class="xth-search-wrap">
-        <input
-          type="search"
-          id="xth-home-search"
-          class="xth-search-input"
-          autocomplete="off"
-          data-i18n-placeholder="searchPlaceholder"
-          placeholder="Search anime, movies, genres, or years (ANY case)..."
-        />
-        <div id="xth-search-suggestions" class="xth-suggestions-box" role="listbox"></div>
-      </div>
-    </section>
-
-    <!-- Compact Dropdowns for Sub-Categories & Film Categories -->
-    <section class="xth-cat-box" aria-label="Categories and Sub-Categories">
-      <div class="xth-cat-dropdown-bar">
-        <div class="xth-cat-dropdown-group">
-          <div class="xth-dd-wrap" id="xth-subcat-dd-wrap">
-            <button type="button" id="xth-subcat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
-              <span style="color:var(--accent-gold);">Sub-Categories &amp; Formats</span>
-              <span id="xth-subcat-active-label">▾</span>
-            </button>
-            <div id="xth-subcat-pills" class="xth-dd-panel"></div>
-          </div>
-
-          <div class="xth-dd-wrap" id="xth-maincat-dd-wrap">
-            <button type="button" id="xth-maincat-dd-btn" class="btn btn-ghost" style="padding:7px 14px;font-size:0.78rem;">
-              <span>Film Categories</span>
-              <span id="xth-maincat-active-label">▾</span>
-            </button>
-            <div id="xth-maincat-pills" class="xth-dd-panel"></div>
-          </div>
-        </div>
-
-        <button type="button" id="xth-clear-cat-btn" class="btn btn-ghost" style="padding:5px 12px;font-size:0.74rem;">Reset Filter</button>
-      </div>
-    </section>
-
-    <!-- Full Trending Banner -->
-    <section class="xth-full-banner" id="xth-hero-spotlight">
-      <img
-        id="hero-banner-img"
-        class="xth-full-banner-bg"
-        src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85"
-        alt="Trending Banner"
-      />
-      <div class="xth-full-banner-scrim"></div>
-      <div class="xth-full-banner-content">
-        <div id="hero-tag" style="font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent-gold);font-weight:800;margin-bottom:8px;">
-          TRENDING SPOTLIGHT
-        </div>
-        <h1 id="hero-title" class="xth-hero-title" style="font-size:clamp(1.6rem,3.8vw,2.65rem);margin-bottom:10px;">
-          Spider-Man: Brand New Day (2026)
-        </h1>
-        <p id="hero-desc" style="font-size:0.88rem;color:#e4e4e7;margin-bottom:14px;max-width:620px;">
-          Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.
+    <section class="xth-hero" id="heroBanner">
+      <div
+        id="heroBgLayer"
+        style="position:absolute;inset:0;background-size:cover;background-position:center;opacity:0.24;filter:grayscale(100%) contrast(1.15);pointer-events:none;transition:background-image 0.45s ease;"
+      ></div>
+      <div class="hero-slide-content">
+        <div class="hero-tag" id="heroTag">WEEKLY SPOTLIGHT • 144p–1080p + 2K</div>
+        <h1 class="hero-title" id="heroTitle">Cinema, Cartoons & Anime in High Contrast.</h1>
+        <p class="hero-desc" id="heroDesc">
+          Browse movies, Sinhala subtitles, cartoons, and anime with token-saving sequential proxy fallback, 144p–1080p + 2K quality selection, and live community rooms.
         </p>
-        <div id="hero-meta-badges" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
-          <a id="hero-watch-link" href="watch.html" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
-          <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" data-i18n="navMovies">View All Movies →</a>
-          <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" data-i18n="navAnime">View All Anime →</a>
-        </div>
-        <div class="xth-banner-controls">
-          <button type="button" id="hero-prev-btn" class="btn btn-ghost" style="padding:6px 12px;">← Prev</button>
-          <button type="button" id="hero-next-btn" class="btn btn-ghost" style="padding:6px 12px;">Next →</button>
-          <div id="hero-dots" class="xth-banner-dots"></div>
+          <a href="movies.html" class="btn btn-primary" id="heroPrimaryCta">Explore Movies & Cartoon</a>
+          <a href="anime.html" class="btn btn-ghost">Browse Anime</a>
         </div>
       </div>
+      <div class="hero-dots" id="heroDots"></div>
     </section>
 
-    <!-- Live API + History Search Results -->
-    <section id="xth-search-results-section" class="xth-section-block" style="display:none;">
+    <div class="search-bar-wrap">
+      <input
+        id="homeSearchInput"
+        class="search-input"
+        type="search"
+        placeholder="Search movies, cartoons, series, or anime (case-insensitive)..."
+        autocomplete="off"
+      />
+      <div id="homeSearchSuggestions" class="search-suggestions-box"></div>
+      <button id="homeSearchBtn" class="btn btn-primary">Search</button>
+    </div>
+
+    <section id="homeSearchResultsSection" class="section-block" style="display:none;">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">
-          Search Results (<span id="xth-search-count">0</span>)
-          <span id="xth-search-source-badge" style="font-size:0.76rem;color:var(--accent-gold);margin-left:8px;"></span>
-        </h2>
+        <h2 class="xth-section-title" id="homeSearchTitle">Search Results</h2>
+        <button id="clearHomeSearchBtn" class="btn btn-ghost">Clear</button>
       </div>
-      <div id="xth-search-grid" class="xth-grid"></div>
+      <div id="homeSearchGrid" class="xth-grid"></div>
     </section>
 
-    <!-- Weekly Top 10 Movies (Auto-Sliding + Rank Numbers + Corner Crown) -->
-    <section id="sec-top10-movies" class="xth-section-block">
+    <section class="section-block">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">Weekly Top 10 Movies 👑</h2>
-        <a href="movies.html?sort=top_rated" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies (20/Page) →</a>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 class="xth-section-title">Weekly Top 10 Trending</h2>
+          <span class="xth-imdb-pill">Auto-Slide • Crown Top 10</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">🎬 View All Movies</a>
+          <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">✦ View All Anime</a>
+        </div>
       </div>
-      <div class="xth-top10-marquee-wrap">
-        <div id="slider-top10-movies" class="xth-top10-track"></div>
+      <div class="xth-top10-marquee-wrap" id="weeklyTop10Wrap">
+        <div class="xth-top10-track" id="weeklyTop10Track"></div>
       </div>
     </section>
 
-    <!-- Weekly Top 10 Anime (Auto-Sliding + Rank Numbers + Corner Crown) -->
-    <section id="sec-top10-anime" class="xth-section-block">
+    <section class="section-block">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">Weekly Top 10 Anime 👑</h2>
-        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime (20/Page) →</a>
+        <h2 class="xth-section-title">Movies & Cartoons</h2>
+        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies →</a>
       </div>
-      <div class="xth-top10-marquee-wrap">
-        <div id="slider-top10-anime" class="xth-top10-track"></div>
-      </div>
+      <div id="homeMoviesGrid" class="xth-grid"></div>
     </section>
 
-    <!-- Home Movie Cards (20 Cards) -->
-    <section id="sec-more-movies" class="xth-section-block">
+    <section class="section-block">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">Movie Cards (20)</h2>
-        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies (Pages 1+) →</a>
+        <h2 class="xth-section-title">Anime Releases</h2>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime →</a>
       </div>
-      <div id="grid-more-movies" class="xth-grid"></div>
-    </section>
-
-    <!-- Home Anime Cards (20 Cards) -->
-    <section id="sec-more-anime" class="xth-section-block">
-      <div class="xth-section-header">
-        <h2 class="xth-section-title">Anime Cards (20)</h2>
-        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime (Pages 1+) →</a>
-      </div>
-      <div id="grid-more-anime" class="xth-grid"></div>
-    </section>
-
-    <!-- Direct 3D View All Movies & View All Anime Row -->
-    <section class="xth-section-block" aria-label="Direct Catalog Links">
+      <div id="homeAnimeGrid" class="xth-grid"></div>
       <div class="xth-home-bottom-cta-row">
-        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" style="padding:11px 22px;font-size:0.86rem;">
-          🎬 View All Movies (movies.html) →
-        </a>
-        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" style="padding:11px 22px;font-size:0.86rem;">
-          ⚡ View All Anime (anime.html) →
-        </a>
+        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">🎬 View All Movies & Cartoons</a>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">✦ View All Anime</a>
       </div>
     </section>
 
-    <!-- Top 1 / 2 / 3 Global Users -->
-    <section id="sec-top-global-users" class="xth-section-block">
+    <section class="section-block" id="topMembersSection">
       <div class="xth-section-header">
-        <h2 class="xth-section-title">Top Global Users (1 / 2 / 3)</h2>
-        <a href="leaderboard.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">Full Leaderboard</a>
+        <h2 class="xth-section-title">Top Community Members (XP)</h2>
+        <span style="font-size:0.78rem;color:var(--text-secondary);">Earn XP by watching, liking & chatting</span>
       </div>
-      <div id="xth-top-users-grid" class="xth-top-users-grid"></div>
+      <div id="topMembersGrid" class="xth-top-users-grid"></div>
     </section>
   </main>
 
   <script type="module">
-    import { XTH_CONFIG } from "./js/config.js";
-    import { mountShell, renderMediaCardHtml, getEffectiveSiteControl, positionMobileDropdown } from "./js/shell.js";
+    import { initShell, getTopMembersByXp, showToast } from "./js/shell.js";
     import {
       searchMoviesSequential,
       searchAnime,
       getCaseInsensitiveSuggestions,
       computeWeeklyTop10,
       loadWeeklyRealBannersAndCatalog,
-      recordBrowserHistoryItems
+      pickRealCoverImage
     } from "./js/media-api.js";
 
-    try {
-      mountShell("index.html");
-    } catch (err) {
-      console.error("[XTH Shell Error]", err);
-    }
+    initShell({ activePage: "home" });
 
-    const MOVIE_POSTERS = [      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=85",      "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600&q=85",      "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=85",      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=85",      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600&q=85"    ];
-
-    const ANIME_POSTERS = [      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=85",      "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?w=600&q=85",      "https://images.unsplash.com/photo-1541562232579-512a21360020?w=600&q=85",      "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?w=600&q=85"    ];
-
-    const BASE_MOVIES_20 = Array.from({ length: 20 }, (_, idx) => {
-      const n = idx + 1;
-      const isSeries = n % 4 === 0;
-      const mainCat = XTH_CONFIG.mainCategories[idx % XTH_CONFIG.mainCategories.length];
-      const subCat = XTH_CONFIG.subCategories[idx % XTH_CONFIG.subCategories.length];
-      const sampleUrls = [        "https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/",        "https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/",        "https://cinevibes.lk/movie/microstar-2026",        "https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/"      ];
-      return {
-        type: "movie",
-        title: `X Treme Feature #${n} (${mainCat})`,
-        year: 2021 + (n % 6),
-        category: `${subCat} • ${mainCat}`,
-        mainCategory: mainCat,
-        subCategory: subCat,
-        rating: (7.9 + ((n * 3) % 15) * 0.1).toFixed(1),
-        episodes: isSeries ? 10 + n : null,
-        isCompleted: isSeries && n % 8 === 0,
-        source: n % 2 === 0 ? "cinesubz" : "sinhalasub",
-        targetUrl: sampleUrls[idx % sampleUrls.length],
-        poster: MOVIE_POSTERS[idx % MOVIE_POSTERS.length]
-      };
-    });
-
-    const BASE_ANIME_20 = Array.from({ length: 20 }, (_, idx) => {
-      const n = idx + 1;
-      const completed = n % 3 === 0;
-      const mainCat = XTH_CONFIG.mainCategories[(idx + 2) % XTH_CONFIG.mainCategories.length];
-      return {
-        type: "anime",
-        title: `X Treme Anime #${n} (${mainCat})`,
-        year: 2022 + (n % 5),
-        category: `Anime • ${mainCat}`,
-        mainCategory: mainCat,
-        subCategory: "Anime",
-        rating: (8.1 + ((n * 2) % 14) * 0.1).toFixed(1),
-        episodes: completed ? null : 8 + n,
-        isCompleted: completed,
-        source: "animeheaven",
-        targetUrl: "https://animeheaven.me/anime.php?hnqk1",
-        poster: ANIME_POSTERS[idx % ANIME_POSTERS.length]
-      };
-    });
-
-    recordBrowserHistoryItems([...BASE_MOVIES_20, ...BASE_ANIME_20], "seed");
-
-    const DEFAULT_BANNERS = [      {        tag: "TRENDING SPOTLIGHT • 2026",        title: "Spider-Man: Brand New Day (2026)",        desc: "Browse movies, TV shows, Sinhala subtitles, and anime freely. Sign in with Google for chats, friends, library, and X Treme AI.",        rating: "8.8",        category: "Sinhala • Action",        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1400&q=85",        url: "watch.html?type=movie&url=https%3A%2F%2Fcinesubz.lk%2Fmovies%2Fspider-man-brand-new-day-2026-sinhala-subtitles%2F&source=cinesubz"      },      {        tag: "WEEKLY TOP ANIME • 2026",        title: "Solo Leveling: Arise (2026)",        desc: "Top trending anime pick this week with IMDb ratings and community discussions.",        rating: "9.3",        category: "Anime • Action",        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1400&q=85",        url: "anime.html"      }    ];
-
-    function getActiveBanners() {
-      const control = getEffectiveSiteControl();
-      if (Array.isArray(control.customBanners) && control.customBanners.length > 0) {
-        return control.customBanners;
+    let heroSlides = [
+      {
+        tag: "WEEKLY SPOTLIGHT • 144p–1080p + 2K",
+        title: "Cinema, Cartoons & Anime in High Contrast.",
+        desc: "Browse movies, Sinhala subtitles, cartoons, and anime with token-saving sequential proxy fallback and 144p–1080p + 2K quality selection.",
+        poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=900&q=80",
+        href: "movies.html",
+        cta: "Explore Movies & Cartoon"
+      },
+      {
+        tag: "CARTOON & ANIMATION ZONE",
+        title: "Classic & Modern Cartoons Ready.",
+        desc: "Filter directly by Cartoon or explore weekly trending releases with crisp quality options.",
+        poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=900&q=80",
+        href: "movies.html?sub=Cartoon",
+        cta: "Open Cartoon Filter"
       }
-      return DEFAULT_BANNERS;
+    ];
+
+    let heroIdx = 0;
+    const heroBgLayer = document.getElementById("heroBgLayer");
+    const heroTagEl = document.getElementById("heroTag");
+    const heroTitleEl = document.getElementById("heroTitle");
+    const heroDescEl = document.getElementById("heroDesc");
+    const heroPrimaryCtaEl = document.getElementById("heroPrimaryCta");
+    const heroDotsEl = document.getElementById("heroDots");
+
+    function renderHero() {
+      const s = heroSlides[heroIdx] || heroSlides[0];
+      heroTagEl.textContent = s.tag;
+      heroTitleEl.textContent = s.title;
+      heroDescEl.textContent = s.desc;
+      heroPrimaryCtaEl.textContent = s.cta || "Explore Catalog";
+      heroPrimaryCtaEl.href = s.href || "movies.html";
+      if (heroBgLayer && s.poster) {
+        heroBgLayer.style.backgroundImage = `url('${s.poster}')`;
+      }
+      heroDotsEl.innerHTML = heroSlides
+        .map((_, i) => `<span class="hero-dot ${i === heroIdx ? "active" : ""}" data-dot="${i}"></span>`)
+        .join("");
+      heroDotsEl.querySelectorAll(".hero-dot").forEach((d) => {
+        d.addEventListener("click", () => {
+          heroIdx = Number(d.dataset.dot);
+          renderHero();
+        });
+      });
     }
 
-    let bannersList = getActiveBanners();
-    let bannerIdx = 0;
+    renderHero();
+    setInterval(() => {
+      heroIdx = (heroIdx + 1) % heroSlides.length;
+      renderHero();
+    }, 6500);
 
-    function renderTrendingBanner() {
-      bannersList = getActiveBanners();
-      const item = bannersList[bannerIdx % bannersList.length];
-      document.getElementById("hero-tag").textContent = item.tag || "TRENDING SPOTLIGHT";
-      document.getElementById("hero-title").textContent = item.title;
-      document.getElementById("hero-desc").textContent = item.desc || "";
-      document.getElementById("hero-watch-link").setAttribute("href", item.url || "watch.html");
+    function createMediaCard(item, rankNum = null) {
+      const watchUrl =
+        `watch.html?type=${encodeURIComponent(item.type || "movie")}` +
+        `&id=${encodeURIComponent(item.id || "")}` +
+        `&url=${encodeURIComponent(item.targetUrl || "")}` +
+        `&title=${encodeURIComponent(item.title || "")}` +
+        `&poster=${encodeURIComponent(item.poster || "")}`;
 
-      const badgesEl = document.getElementById("hero-meta-badges");
-      badgesEl.innerHTML = `
-        <span class="xth-imdb-pill">★ IMDb ${item.rating || "8.6"}</span>
-        ${item.category ? `<span class="xth-cat-pill active">${item.category}</span>` : ""}
+      const safePoster = pickRealCoverImage(
+        item,
+        item.type === "anime"
+          ? "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80"
+          : "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80"
+      );
+
+      const cardHtml = `
+        <a href="${watchUrl}" class="media-card" title="${item.title}">
+          <div class="media-card-poster-wrap" style="--poster-url:url('${safePoster}')">
+            <img class="media-card-poster" src="${safePoster}" alt="${item.title}" loading="lazy" />
+            ${item.year ? `<span class="ribbon-year">${item.year}</span>` : ""}
+            ${item.isTvShow ? `<span class="ribbon-series-red">SERIES</span>` : ""}
+            <div class="media-card-hover-title">${item.title}</div>
+          </div>
+          <div class="media-card-body">
+            <div class="media-card-title">${item.title}</div>
+            <div class="media-card-meta">
+              <span>${item.category || "Cinema"}</span>
+              <span class="xth-imdb-pill">★ ${item.rating || "8.4"}</span>
+            </div>
+          </div>
+        </a>
       `;
 
-      const bannerImg = document.getElementById("hero-banner-img");
-      bannerImg.setAttribute("src", item.poster);
-      bannerImg.setAttribute("alt", item.title);
-
-      const dotsEl = document.getElementById("hero-dots");
-      dotsEl.innerHTML = bannersList
-        .map(
-          (_, i) =>
-            `<button type="button" class="xth-banner-dot ${i === bannerIdx ? "active" : ""}" aria-label="Slide ${i + 1}" data-slide="${i}"></button>`
-        )
-        .join("");
-
-      dotsEl.querySelectorAll("[data-slide]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          bannerIdx = Number(btn.getAttribute("data-slide") || 0);
-          renderTrendingBanner();
-        });
-      });
-    }
-
-    document.getElementById("hero-prev-btn")?.addEventListener("click", () => {
-      bannerIdx = (bannerIdx - 1 + bannersList.length) % bannersList.length;
-      renderTrendingBanner();
-    });
-
-    document.getElementById("hero-next-btn")?.addEventListener("click", () => {
-      bannerIdx = (bannerIdx + 1) % bannersList.length;
-      renderTrendingBanner();
-    });
-
-    renderTrendingBanner();
-
-    function buildWatchUrl(item) {
-      const u = new URL("watch.html", window.location.href);
-      u.searchParams.set("type", item.type || "movie");
-      if (item.targetUrl) u.searchParams.set("url", item.targetUrl);
-      if (item.source) u.searchParams.set("source", item.source);
-      return `${u.pathname}${u.search}`;
-    }
-
-    function renderRankedTop10Card(item) {
-      const rankNum = Number(item.rank || 0);
-      const rankExtraClass = rankNum === 10 ? "xth-rank-bg-num--10" : "";
-      return `
-        <div class="xth-ranked-card-wrap">
-          <span class="xth-rank-bg-num ${rankExtraClass}">${item.rank}</span>
-          <span class="xth-corner-crown" title="Rank #${item.rank}">👑</span>
-          ${renderMediaCardHtml(item, buildWatchUrl)}
-        </div>
-      `;
-    }
-
-    let selectedMainCat = "";
-    let selectedSubCat = "";
-    let currentMode = "all";
-
-    function renderCategoryPills() {
-      const subWrap = document.getElementById("xth-subcat-pills");
-      const mainWrap = document.getElementById("xth-maincat-pills");
-      const subLabel = document.getElementById("xth-subcat-active-label");
-      const mainLabel = document.getElementById("xth-maincat-active-label");
-
-      if (subLabel) subLabel.textContent = selectedSubCat ? `(${selectedSubCat}) ▾` : "▾";
-      if (mainLabel) mainLabel.textContent = selectedMainCat ? `(${selectedMainCat}) ▾` : "▾";
-
-      subWrap.innerHTML = XTH_CONFIG.subCategories
-        .map(
-          (sc) =>
-            `<button type="button" class="xth-cat-pill ${selectedSubCat === sc ? "active" : ""}" data-subcat="${sc}">${sc}</button>`
-        )
-        .join("");
-
-      mainWrap.innerHTML = XTH_CONFIG.mainCategories
-        .map(
-          (mc) =>
-            `<button type="button" class="xth-cat-pill ${selectedMainCat === mc ? "active" : ""}" data-maincat="${mc}">${mc}</button>`
-        )
-        .join("");
-
-      subWrap.querySelectorAll("[data-subcat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const val = btn.getAttribute("data-subcat") || "";
-          selectedSubCat = selectedSubCat === val ? "" : val;
-          renderCategoryPills();
-          renderHomeSections(currentMode);
-          subWrap.classList.remove("open");
-        });
-      });
-
-      mainWrap.querySelectorAll("[data-maincat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const val = btn.getAttribute("data-maincat") || "";
-          selectedMainCat = selectedMainCat === val ? "" : val;
-          renderCategoryPills();
-          renderHomeSections(currentMode);
-          mainWrap.classList.remove("open");
-        });
-      });
-    }
-
-    const subDdBtn = document.getElementById("xth-subcat-dd-btn");
-    const subDdPanel = document.getElementById("xth-subcat-pills");
-    const mainDdBtn = document.getElementById("xth-maincat-dd-btn");
-    const mainDdPanel = document.getElementById("xth-maincat-pills");
-
-    subDdBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      mainDdPanel?.classList.remove("open");
-      const isNowOpen = subDdPanel?.classList.toggle("open");
-      if (isNowOpen) positionMobileDropdown(subDdBtn, subDdPanel);
-    });
-
-    mainDdBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      subDdPanel?.classList.remove("open");
-      const isNowOpen = mainDdPanel?.classList.toggle("open");
-      if (isNowOpen) positionMobileDropdown(mainDdBtn, mainDdPanel);
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#xth-subcat-dd-wrap")) {
-        subDdPanel?.classList.remove("open");
+      if (rankNum !== null) {
+        const rankCls = rankNum === 10 ? "xth-rank-bg-num xth-rank-bg-num--10" : "xth-rank-bg-num";
+        return `
+          <div class="xth-ranked-card-wrap">
+            <span class="${rankCls}" aria-hidden="true">${rankNum}</span>
+            <span class="xth-corner-crown" title="Weekly Top 10">👑</span>
+            ${cardHtml}
+          </div>
+        `;
       }
-      if (!e.target.closest("#xth-maincat-dd-wrap")) {
-        mainDdPanel?.classList.remove("open");
-      }
-    });
-
-    document.getElementById("xth-clear-cat-btn")?.addEventListener("click", () => {
-      selectedMainCat = "";
-      selectedSubCat = "";
-      renderCategoryPills();
-      renderHomeSections(currentMode);
-    });
-
-    function filterByCategories(list) {
-      return list.filter((it) => {
-        const catStr = `${it.category || ""} ${it.mainCategory || ""} ${it.subCategory || ""}`.toLowerCase();
-        if (selectedSubCat && !catStr.includes(selectedSubCat.toLowerCase())) return false;
-        if (selectedMainCat && !catStr.includes(selectedMainCat.toLowerCase())) return false;
-        return true;
-      });
+      return cardHtml;
     }
 
-    function renderTopGlobalUsers123() {
-      const container = document.getElementById("xth-top-users-grid");
-      const top3 = [        { rank: 1, name: "Nimal Silva", points: 9840, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Nimal" },        { rank: 2, name: "Aya Takahashi", points: 8620, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Aya" },        { rank: 3, name: "Kusal Perera", points: 7910, dp: "https://api.dicebear.com/9.x/avataaars/svg?seed=Kusal" }      ];
-
-      container.innerHTML = top3
+    function renderTopMembers() {
+      const grid = document.getElementById("topMembersGrid");
+      const top3 = getTopMembersByXp(3);
+      grid.innerHTML = top3
         .map(
-          (u) => `
+          (u, idx) => `
           <div class="xth-top-user-card">
-            <span class="xth-rank-badge-123">${u.rank}</span>
-            <img src="${u.dp}" alt="${u.name}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--border-strong);" />
+            <div class="xth-rank-badge-123">#${idx + 1}</div>
             <div style="min-width:0;flex:1;">
-              <div style="font-weight:800;font-size:0.9rem;">${u.name}</div>
-              <div style="font-size:0.76rem;color:var(--accent-gold);font-weight:700;">${u.points.toLocaleString()} PTS</div>
+              <div style="font-weight:800;font-size:0.9rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span>${u.name}</span>
+                ${u.verified ? '<span class="badge-verified">Verified</span>' : ""}
+              </div>
+              <div style="font-size:0.76rem;color:var(--accent-gold);font-weight:700;margin-top:2px;">${u.xp} XP</div>
             </div>
           </div>
         `
@@ -607,277 +340,136 @@
         .join("");
     }
 
-    function renderHomeSections(mode = "all") {
-      const filteredMovies = filterByCategories(BASE_MOVIES_20);
-      const filteredAnime = filterByCategories(BASE_ANIME_20);
+    renderTopMembers();
+    window.addEventListener("xth:xp-changed", renderTopMembers);
+    window.addEventListener("xth:auth-changed", renderTopMembers);
 
-      const top10Movies = computeWeeklyTop10(filteredMovies.length ? filteredMovies : BASE_MOVIES_20, 10);
-      const top10Anime = computeWeeklyTop10(filteredAnime.length ? filteredAnime : BASE_ANIME_20, 10);
+    async function hydrateHomeCatalog() {
+      const moviesGrid = document.getElementById("homeMoviesGrid");
+      const animeGrid = document.getElementById("homeAnimeGrid");
+      const top10Track = document.getElementById("weeklyTop10Track");
 
-      const movieMarqueeHtml = top10Movies.map(renderRankedTop10Card).join("");
-      const animeMarqueeHtml = top10Anime.map(renderRankedTop10Card).join("");
-
-      document.getElementById("slider-top10-movies").innerHTML = movieMarqueeHtml + movieMarqueeHtml;
-      document.getElementById("slider-top10-anime").innerHTML = animeMarqueeHtml + animeMarqueeHtml;
-
-      document.getElementById("grid-more-movies").innerHTML = (filteredMovies.length ? filteredMovies : BASE_MOVIES_20)
-        .slice(0, 20)
-        .map((it) => renderMediaCardHtml(it, buildWatchUrl))
-        .join("");
-
-      document.getElementById("grid-more-anime").innerHTML = (filteredAnime.length ? filteredAnime : BASE_ANIME_20)
-        .slice(0, 20)
-        .map((it) => renderMediaCardHtml(it, buildWatchUrl))
-        .join("");
-
-      const secM10 = document.getElementById("sec-top10-movies");
-      const secA10 = document.getElementById("sec-top10-anime");
-      const secM20 = document.getElementById("sec-more-movies");
-      const secA20 = document.getElementById("sec-more-anime");
-
-      if (mode === "anime") {
-        secM10.style.display = "none";
-        secM20.style.display = "none";
-        secA10.style.display = "block";
-        secA20.style.display = "block";
-      } else if (mode === "movies") {
-        secA10.style.display = "none";
-        secA20.style.display = "none";
-        secM10.style.display = "block";
-        secM20.style.display = "block";
-      } else {
-        secM10.style.display = "block";
-        secA10.style.display = "block";
-        secM20.style.display = "block";
-        secA20.style.display = "block";
-      }
-    }
-
-    renderCategoryPills();
-    renderHomeSections(currentMode);
-    renderTopGlobalUsers123();
-
-    document.querySelectorAll(".xth-mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const extra = btn.getAttribute("data-extra");
-        if (extra === "top10") {
-          document.getElementById("sec-top10-movies")?.scrollIntoView({ behavior: "smooth" });
-          return;
-        }
-        if (extra === "random") {
-          const pool = [...BASE_MOVIES_20, ...BASE_ANIME_20];
-          const pick = pool[Math.floor(Math.random() * pool.length)];
-          if (pick) {
-            window.location.href = buildWatchUrl(pick);
-          }
-          return;
-        }
-
-        const directHref = btn.getAttribute("data-href");
-        if (directHref) {
-          window.location.href = directHref;
-          return;
-        }
-
-        document.querySelectorAll(".xth-mode-btn[data-mode]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMode = btn.getAttribute("data-mode") || "all";
-        renderHomeSections(currentMode);
-      });
-    });
-
-    loadWeeklyRealBannersAndCatalog().then((payload) => {
-      const control = getEffectiveSiteControl();
-      if ((!control.customBanners || !control.customBanners.length) && payload?.banners?.length) {
-        bannersList = payload.banners;
-        bannerIdx = 0;
-        renderTrendingBanner();
-      }
-    }).catch(() => {});
-
-    async function autoSyncRealCatalogFromApi() {
       try {
-        const movieQueries = ["Action", "Thriller", "Sci-Fi", "Sinhala"];
-        const animeQueries = ["Action", "Fantasy", "Adventure", "Mystery"];
+        const weeklyPack = await loadWeeklyRealBannersAndCatalog({
+          movieSeedQuery: "Action",
+          animeSeedQuery: "Action"
+        });
 
-        const fetchedMovies = [];
-        for (const q of movieQueries) {
-          try {
-            const res = await searchMoviesSequential(q, "all");
-            if (Array.isArray(res) && res.length) {
-              for (const item of res) {
-                if (!item?.title) continue;
-                fetchedMovies.push({
-                  type: "movie",
-                  title: item.title,
-                  year: item.year || 2025,
-                  category: item.category || `${item.source || "Movie"} • ${q}`,
-                  mainCategory: item.mainCategory || q,
-                  subCategory: item.subCategory || item.source || "English",
-                  rating: item.rating || "8.4",
-                  episodes: item.episodes || null,
-                  isCompleted: Boolean(item.isCompleted),
-                  source: item.source || "cinesubz",
-                  targetUrl: item.url || item.targetUrl || "https://cinesubz.lk/",
-                  poster: item.poster || MOVIE_POSTERS[fetchedMovies.length % MOVIE_POSTERS.length]
-                });
-              }
-            }
-          } catch {}
-          if (fetchedMovies.length >= 20) break;
+        if (weeklyPack?.banners?.length) {
+          heroSlides = weeklyPack.banners.map((b) => ({
+            tag: b.tag,
+            title: b.title,
+            desc: b.desc,
+            poster: b.poster,
+            href: `watch.html?type=${encodeURIComponent(b.type)}&url=${encodeURIComponent(b.url)}&title=${encodeURIComponent(b.title)}&poster=${encodeURIComponent(b.poster)}`,
+            cta: "▶ Watch Now"
+          }));
+          heroIdx = 0;
+          renderHero();
         }
 
-        const fetchedAnime = [];
-        for (const q of animeQueries) {
-          try {
-            const res = await searchAnime(q);
-            if (Array.isArray(res) && res.length) {
-              for (const item of res) {
-                if (!item?.title) continue;
-                fetchedAnime.push({
-                  type: "anime",
-                  title: item.title,
-                  year: item.year || 2025,
-                  category: `Anime • ${q}`,
-                  mainCategory: q,
-                  subCategory: "Anime",
-                  rating: item.rating || "8.6",
-                  episodes: item.episodes || null,
-                  isCompleted: Boolean(item.isCompleted),
-                  source: "animeheaven",
-                  targetUrl: item.url || item.targetUrl || "https://animeheaven.me/",
-                  poster: item.poster || ANIME_POSTERS[fetchedAnime.length % ANIME_POSTERS.length]
-                });
-              }
-            }
-          } catch {}
-          if (fetchedAnime.length >= 20) break;
-        }
+        const [movies, animes] = await Promise.all([
+          weeklyPack?.movies?.length ? Promise.resolve(weeklyPack.movies) : searchMoviesSequential("Action"),
+          weeklyPack?.animes?.length ? Promise.resolve(weeklyPack.animes) : searchAnime("Action")
+        ]);
 
-        let updated = false;
+        moviesGrid.innerHTML = movies.length
+          ? movies.slice(0, 10).map((m) => createMediaCard(m)).join("")
+          : `<p style="color:var(--text-secondary);">No movies returned right now. Try searching above.</p>`;
 
-        if (fetchedMovies.length >= 4) {
-          const nextMovies = fetchedMovies.slice(0, 20);
-          while (nextMovies.length < 20) {
-            nextMovies.push(BASE_MOVIES_20[nextMovies.length % BASE_MOVIES_20.length]);
-          }
-          BASE_MOVIES_20.splice(0, BASE_MOVIES_20.length, ...nextMovies);
-          updated = true;
-        }
+        animeGrid.innerHTML = animes.length
+          ? animes.slice(0, 10).map((a) => createMediaCard(a)).join("")
+          : `<p style="color:var(--text-secondary);">No anime returned right now. Try searching above.</p>`;
 
-        if (fetchedAnime.length >= 4) {
-          const nextAnime = fetchedAnime.slice(0, 20);
-          while (nextAnime.length < 20) {
-            nextAnime.push(BASE_ANIME_20[nextAnime.length % BASE_ANIME_20.length]);
-          }
-          BASE_ANIME_20.splice(0, BASE_ANIME_20.length, ...nextAnime);
-          updated = true;
-        }
-
-        if (updated) {
-          recordBrowserHistoryItems([...BASE_MOVIES_20, ...BASE_ANIME_20], "api-sync");
-          renderHomeSections(currentMode);
-        }
+        const top10 = computeWeeklyTop10([...movies, ...animes], 10);
+        const top10CardsHtml = top10.map((item, i) => createMediaCard(item, i + 1)).join("");
+        top10Track.innerHTML = top10CardsHtml + top10CardsHtml;
       } catch (err) {
-        console.warn("[XTH] Auto API sync fallback:", err?.message || err);
+        console.warn("Home catalog load warning:", err.message);
       }
     }
 
-    autoSyncRealCatalogFromApi();
+    hydrateHomeCatalog();
 
-    const searchInput = document.getElementById("xth-home-search");
-    const suggestionsBox = document.getElementById("xth-search-suggestions");
-    const searchSection = document.getElementById("xth-search-results-section");
-    const searchGrid = document.getElementById("xth-search-grid");
-    const searchCount = document.getElementById("xth-search-count");
-    const sourceBadge = document.getElementById("xth-search-source-badge");
+    const searchInput = document.getElementById("homeSearchInput");
+    const suggBox = document.getElementById("homeSearchSuggestions");
+    const searchSection = document.getElementById("homeSearchResultsSection");
+    const searchGrid = document.getElementById("homeSearchGrid");
+    const searchTitle = document.getElementById("homeSearchTitle");
 
-    let searchTimer = null;
-
-    searchInput?.addEventListener("input", () => {
-      clearTimeout(searchTimer);
+    let suggestTimer = null;
+    searchInput.addEventListener("input", () => {
       const q = searchInput.value.trim();
-
-      if (!q) {
-        suggestionsBox.style.display = "none";
-        searchSection.style.display = "none";
+      clearTimeout(suggestTimer);
+      if (q.length < 2) {
+        suggBox.classList.remove("open");
         return;
       }
-
-      searchTimer = setTimeout(async () => {
-        try {
-          const suggs = await getCaseInsensitiveSuggestions(q, currentMode);
-          if (suggs.length) {
-            suggestionsBox.innerHTML = suggs
-              .map(
-                (s) => `
-                <div class="xth-suggestion-item" data-jump="${buildWatchUrl(s)}">
-                  <span style="font-weight:700;">${s.title}</span>
-                  <span class="xth-imdb-pill">★ IMDb ${s.rating || "8.5"}</span>
-                </div>
-              `
-              )
-              .join("");
-            suggestionsBox.style.display = "block";
-            suggestionsBox.querySelectorAll("[data-jump]").forEach((row) => {
-              row.addEventListener("click", () => {
-                window.location.href = row.getAttribute("data-jump");
-              });
-            });
-          } else {
-            suggestionsBox.style.display = "none";
-          }
-        } catch {
-          suggestionsBox.style.display = "none";
-        }
-
-        if (q.length < 2) {
-          searchSection.style.display = "none";
+      suggestTimer = setTimeout(async () => {
+        const list = await getCaseInsensitiveSuggestions(q, "all");
+        if (!list.length) {
+          suggBox.classList.remove("open");
           return;
         }
-
-        searchSection.style.display = "block";
-        sourceBadge.textContent = "Searching...";
-        searchGrid.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Fetching results...</p>`;
-
-        try {
-          let results = [];
-          if (currentMode === "anime") {
-            results = await searchAnime(q);
-            sourceBadge.textContent = "Anime";
-          } else if (currentMode === "movies") {
-            results = await searchMoviesSequential(q);
-            sourceBadge.textContent = results[0]?.source ? results[0].source.toUpperCase() : "Movies";
-          } else {
-            const movieHits = await searchMoviesSequential(q);
-            const animeHits = movieHits.length ? [] : await searchAnime(q);
-            results = [...movieHits, ...animeHits];
-            sourceBadge.textContent = results[0]?.source ? results[0].source.toUpperCase() : "";
-          }
-
-          const lowerQ = q.toLowerCase();
-          const localPool = [...BASE_MOVIES_20, ...BASE_ANIME_20].filter((it) =>
-            it.title.toLowerCase().includes(lowerQ) ||
-            String(it.year || "").includes(lowerQ) ||
-            (it.category || "").toLowerCase().includes(lowerQ)
-          );
-
-          const combined = results.length ? results : localPool;
-          searchCount.textContent = String(combined.length);
-          searchGrid.innerHTML = combined.length
-            ? combined.map((it) => renderMediaCardHtml(it, buildWatchUrl)).join("")
-            : `<p style="color:var(--text-secondary);font-size:0.88rem;">No results found for "${q}".</p>`;
-        } catch (err) {
-          sourceBadge.textContent = "";
-          searchGrid.innerHTML = `<p style="color:#fca5a5;font-size:0.86rem;">Search error: ${err.message}</p>`;
-        }
-      }, 250);
+        suggBox.innerHTML = list
+          .map(
+            (it) => `
+            <div class="search-suggestion-item" data-title="${it.title.replace(/"/g, "&quot;")}">
+              <span>${it.title}</span>
+              <span style="font-size:0.72rem;color:var(--accent-gold);">${it.type === "anime" ? "Anime" : "Movie"} • ★ ${it.rating || "8.4"}</span>
+            </div>
+          `
+          )
+          .join("");
+        suggBox.classList.add("open");
+        suggBox.querySelectorAll(".search-suggestion-item").forEach((row) => {
+          row.addEventListener("click", () => {
+            searchInput.value = row.dataset.title;
+            suggBox.classList.remove("open");
+            runHomeSearch();
+          });
+        });
+      }, 220);
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".xth-search-wrap")) {
-        suggestionsBox.style.display = "none";
+      if (!suggBox.contains(e.target) && e.target !== searchInput) {
+        suggBox.classList.remove("open");
       }
+    });
+
+    async function runHomeSearch() {
+      const q = searchInput.value.trim();
+      if (!q) return;
+      suggBox.classList.remove("open");
+      searchSection.style.display = "block";
+      searchTitle.textContent = `Search Results for "${q}"`;
+      searchGrid.innerHTML = `<p style="color:var(--text-secondary);">Searching sequentially across providers...</p>`;
+
+      try {
+        const [mHits, aHits] = await Promise.all([
+          searchMoviesSequential(q).catch(() => []),
+          searchAnime(q).catch(() => [])
+        ]);
+        const combined = [...mHits, ...aHits];
+        searchGrid.innerHTML = combined.length
+          ? combined.map((item) => createMediaCard(item)).join("")
+          : `<p style="color:var(--text-secondary);">No matching titles found for "${q}".</p>`;
+      } catch (err) {
+        showToast(err.message || "Search failed");
+      }
+    }
+
+    document.getElementById("homeSearchBtn").addEventListener("click", runHomeSearch);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runHomeSearch();
+      }
+    });
+    document.getElementById("clearHomeSearchBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      searchSection.style.display = "none";
     });
   </script>
 </body>
