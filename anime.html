@@ -75,12 +75,12 @@
       <div>
         <h1 style="font-size:1.6rem;font-weight:800;" data-i18n="navAnime">Anime</h1>
         <p style="font-size:0.86rem;color:var(--text-secondary);">
-          Filter real anime by category, release year, series format, or Sub/Dub (20 cards per page).
+          Filter real anime by category, release year, series format, or Sub/Dub (20 cards per page • 5 pages loaded on demand).
         </p>
       </div>
       <div style="font-size:0.84rem;color:var(--text-secondary);">
         Page <strong id="anime-page-indicator" style="color:var(--accent-gold);">1</strong> •
-        Showing <strong id="anime-result-count" style="color:var(--text-primary);">0</strong> titles
+        Loaded <strong id="anime-result-count" style="color:var(--text-primary);">0</strong> titles
       </div>
     </div>
 
@@ -177,11 +177,13 @@
     mountShell("anime.html");
 
     const PAGE_SIZE = XTH_CONFIG.catalogPagination?.pageSize || 20;
+    const INITIAL_PAGES = XTH_CONFIG.catalogPagination?.initialPagesLoaded || 5;
     const params = new URLSearchParams(window.location.search);
 
     let activeFormat = params.get("format") || "all";
     let activeSubCat = params.get("sub") || "all";
     let currentPage = Math.max(1, Number(params.get("page") || 1));
+    let knownTotalPages = INITIAL_PAGES;
     const visitedPageHistory = [currentPage];
 
     const searchInput = document.getElementById("anime-search-input");
@@ -320,6 +322,7 @@
 
     function renderPagination(totalPages) {
       const safeTotal = Math.max(1, totalPages);
+      knownTotalPages = safeTotal;
       const blockSize = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
       const blockIndex = Math.floor((currentPage - 1) / blockSize);
       const startPage = blockIndex * blockSize + 1;
@@ -337,7 +340,7 @@
       }
 
       const canPreview = visitedPageHistory.length > 1 || currentPage > 1;
-      const canNext = currentPage < safeTotal;
+      const canNext = currentPage < safeTotal || safeTotal >= INITIAL_PAGES;
 
       paginationBarEl.innerHTML = `
         <button
@@ -367,17 +370,15 @@
       });
 
       document.getElementById("anime-next-btn")?.addEventListener("click", () => {
-        if (currentPage < safeTotal) {
-          const nextPageNum = Math.min(safeTotal, currentPage + 1);
-          goToPage(nextPageNum, true);
-          renderAnimeCatalog();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
+        const nextPageNum = currentPage + 1;
+        goToPage(nextPageNum, true);
+        renderAnimeCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
     async function renderAnimeCatalog() {
-      gridEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Loading real anime catalog...</p>`;
+      gridEl.innerHTML = `<p style="color:var(--text-secondary);font-size:0.86rem;">Loading real anime catalog (page ${currentPage})...</p>`;
 
       try {
         const res = await fetchRealCatalogPage({
@@ -404,7 +405,7 @@
       } catch (err) {
         countEl.textContent = "0";
         gridEl.innerHTML = `<p style="color:#fca5a5;">Could not load anime: ${err.message}</p>`;
-        renderPagination(1);
+        renderPagination(knownTotalPages);
       }
     }
 
