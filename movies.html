@@ -75,12 +75,12 @@
       <div>
         <h1 id="movies-page-heading" style="font-size:1.6rem;font-weight:800;" data-i18n="navMovies">Movies</h1>
         <p id="movies-page-subtext" style="font-size:0.86rem;color:var(--text-secondary);">
-          Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page • 5 pages loaded on demand).
+          Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page • 10 pages loaded per batch).
         </p>
       </div>
       <div style="font-size:0.84rem;color:var(--text-secondary);">
         Page <strong id="movies-page-indicator" style="color:var(--accent-gold);">1</strong> •
-        Loaded <strong id="movies-result-count" style="color:var(--text-primary);">0</strong> titles
+        Matched <strong id="movies-result-count" style="color:var(--text-primary);">0</strong> titles
       </div>
     </div>
 
@@ -181,14 +181,14 @@
     mountShell("movies.html");
 
     const PAGE_SIZE = XTH_CONFIG.catalogPagination?.pageSize || 20;
-    const INITIAL_PAGES = XTH_CONFIG.catalogPagination?.initialPagesLoaded || 5;
     const params = new URLSearchParams(window.location.search);
 
     let activeFormat = params.get("format") || "all";
     let activeSort = params.get("sort") || "default";
     let activeSubCat = params.get("sub") || "all";
     let currentPage = Math.max(1, Number(params.get("page") || 1));
-    let knownTotalPages = INITIAL_PAGES;
+    let knownTotalPages = 1;
+    let canGoNext = false;
     const visitedPageHistory = [currentPage];
 
     const searchInput = document.getElementById("movies-search-input");
@@ -214,7 +214,14 @@
     populateYearOptions2026To1990();
 
     if (params.get("category")) {
-      categorySelect.value = params.get("category");
+      const catParam = params.get("category");
+      if (!Array.from(categorySelect.options).some((opt) => opt.value === catParam)) {
+        const opt = document.createElement("option");
+        opt.value = catParam;
+        opt.textContent = catParam;
+        categorySelect.appendChild(opt);
+      }
+      categorySelect.value = catParam;
     }
 
     function getEffectiveYearFilter() {
@@ -238,22 +245,22 @@
     function updateHeaderContext() {
       if (activeSubCat === "Cartoon") {
         headingEl.textContent = "Cartoon Section";
-        subtextEl.textContent = "Dedicated Cartoon catalog — separate from Movies & Anime (20 cards per page • 5 pages loaded on demand).";
+        subtextEl.textContent = "Dedicated Cartoon catalog — separate from Movies & Anime (20 cards per page • 10 pages loaded per batch).";
       } else if (activeFormat === "series") {
         headingEl.textContent = "TV Series";
-        subtextEl.textContent = "Browse TV series & multi-episode shows (20 cards per page • 5 pages loaded on demand).";
+        subtextEl.textContent = "Browse TV series & multi-episode shows (20 cards per page • 10 pages loaded per batch).";
       } else if (activeSort === "upcoming") {
         headingEl.textContent = "Upcoming Movies";
-        subtextEl.textContent = "Newest & upcoming movie releases (20 cards per page • 5 pages loaded on demand).";
+        subtextEl.textContent = "Newest & upcoming movie releases (20 cards per page • 10 pages loaded per batch).";
       } else if (activeSort === "top_rated" || activeFormat === "top") {
         headingEl.textContent = "Top Rated Movies";
-        subtextEl.textContent = "Highest-rated films by IMDb & popularity (20 cards per page • 5 pages loaded on demand).";
+        subtextEl.textContent = "Highest-rated films by IMDb & popularity (20 cards per page • 10 pages loaded per batch).";
       } else if (activeSort === "trending") {
         headingEl.textContent = "Trending Movies";
-        subtextEl.textContent = "Trending now across cinema & Sinhala subtitles (20 cards per page • 5 pages loaded on demand).";
+        subtextEl.textContent = "Trending now across cinema & Sinhala subtitles (20 cards per page • 10 pages loaded per batch).";
       } else {
         headingEl.textContent = "Movies";
-        subtextEl.textContent = "Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page • 5 pages loaded on demand).";
+        subtextEl.textContent = "Explore real films, TV series, upcoming releases, and top-rated picks (20 cards per page • 10 pages loaded per batch).";
       }
     }
 
@@ -356,9 +363,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderPagination(totalPages) {
+    function renderPagination(totalPages, hasMoreResults) {
       const safeTotal = Math.max(1, totalPages);
       knownTotalPages = safeTotal;
+      canGoNext = Boolean(hasMoreResults);
       const blockSize = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
       const blockIndex = Math.floor((currentPage - 1) / blockSize);
       const startPage = blockIndex * blockSize + 1;
@@ -376,8 +384,6 @@
       }
 
       const canPreview = visitedPageHistory.length > 1 || currentPage > 1;
-      // Allow clicking Next even at the end of a loaded batch so the next page window can be fetched on demand
-      const canNext = currentPage < safeTotal || safeTotal >= INITIAL_PAGES;
 
       paginationBarEl.innerHTML = `
         <button
@@ -391,7 +397,7 @@
           type="button"
           id="movies-next-btn"
           class="xth-page-3d-nav-btn xth-page-3d-nav-btn--primary"
-          ${canNext ? "" : "disabled"}
+          ${canGoNext ? "" : "disabled"}
         >Next →</button>
       `;
 
@@ -407,6 +413,7 @@
       });
 
       document.getElementById("movies-next-btn")?.addEventListener("click", () => {
+        if (!canGoNext) return;
         const nextPageNum = currentPage + 1;
         goToPage(nextPageNum, true);
         renderMoviesCatalog();
@@ -440,11 +447,11 @@
           ? res.items.map((item) => renderMediaCardHtml(item, buildMovieWatchUrl)).join("")
           : `<p style="color:var(--text-secondary);">No movies matched the selected filters.</p>`;
 
-        renderPagination(res.totalPages);
+        renderPagination(res.totalPages, res.hasMoreResults);
       } catch (err) {
         countEl.textContent = "0";
         gridEl.innerHTML = `<p style="color:#fca5a5;">Could not load movies: ${err.message}</p>`;
-        renderPagination(knownTotalPages);
+        renderPagination(knownTotalPages, false);
       }
     }
 
