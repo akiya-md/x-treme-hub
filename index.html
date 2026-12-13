@@ -188,6 +188,12 @@
       min-width: 0;
     }
 
+    .xth-section-footer-cta {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
     @media (max-width: 768px) {
       .xth-full-banner-content {
         padding: 20px;
@@ -266,8 +272,14 @@
         <div id="hero-meta-badges" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           <a id="hero-watch-link" href="watch.html" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
-          <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" data-i18n="navMovies">View All Movies →</a>
-          <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" data-i18n="navAnime">View All Anime →</a>
+          <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" data-i18n="navMovies">
+            <span class="xth-3d-btn-logo">🎬</span>
+            <span>View All Movies →</span>
+          </a>
+          <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" data-i18n="navAnime">
+            <span class="xth-3d-btn-logo">⚡</span>
+            <span>View All Anime →</span>
+          </a>
         </div>
         <div class="xth-banner-controls">
           <button type="button" id="hero-prev-btn" class="btn btn-ghost" style="padding:6px 12px;">← Prev</button>
@@ -292,7 +304,10 @@
     <section id="sec-top10-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Weekly Top 10 Movies 👑</h2>
-        <a href="movies.html?sort=top_rated" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies (20/Page) →</a>
+        <a href="movies.html?sort=top_rated" class="xth-view-all-3d xth-view-all-3d--movies">
+          <span class="xth-3d-btn-logo">🎬</span>
+          <span>View All Movies →</span>
+        </a>
       </div>
       <div class="xth-top10-marquee-wrap">
         <div id="slider-top10-movies" class="xth-top10-track"></div>
@@ -303,7 +318,10 @@
     <section id="sec-top10-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Weekly Top 10 Anime 👑</h2>
-        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime (20/Page) →</a>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">
+          <span class="xth-3d-btn-logo">⚡</span>
+          <span>View All Anime →</span>
+        </a>
       </div>
       <div class="xth-top10-marquee-wrap">
         <div id="slider-top10-anime" class="xth-top10-track"></div>
@@ -314,28 +332,34 @@
     <section id="sec-more-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Movie Cards (20)</h2>
-        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies (Pages 1+) →</a>
+        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">
+          <span class="xth-3d-btn-logo">🎬</span>
+          <span>View All Movies →</span>
+        </a>
       </div>
       <div id="grid-more-movies" class="xth-grid"></div>
+      <div class="xth-section-footer-cta">
+        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" style="padding:11px 22px;font-size:0.86rem;">
+          <span class="xth-3d-btn-logo">🎬</span>
+          <span>View All Movies →</span>
+        </a>
+      </div>
     </section>
 
     <!-- Home Anime Cards (20 Cards) -->
     <section id="sec-more-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Anime Cards (20)</h2>
-        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime (Pages 1+) →</a>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">
+          <span class="xth-3d-btn-logo">⚡</span>
+          <span>View All Anime →</span>
+        </a>
       </div>
       <div id="grid-more-anime" class="xth-grid"></div>
-    </section>
-
-    <!-- Direct 3D View All Movies & View All Anime Row -->
-    <section class="xth-section-block" aria-label="Direct Catalog Links">
-      <div class="xth-home-bottom-cta-row">
-        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" style="padding:11px 22px;font-size:0.86rem;">
-          🎬 View All Movies (movies.html) →
-        </a>
+      <div class="xth-section-footer-cta">
         <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" style="padding:11px 22px;font-size:0.86rem;">
-          ⚡ View All Anime (anime.html) →
+          <span class="xth-3d-btn-logo">⚡</span>
+          <span>View All Anime →</span>
         </a>
       </div>
     </section>
