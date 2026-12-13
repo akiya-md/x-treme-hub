@@ -12,9 +12,11 @@ const WEEKLY_REAL_MEDIA_KEY = "xth_weekly_real_media_v1";
 const BROWSER_HISTORY_MEDIA_KEY = "xth_browser_history_media_v1";
 const WATCH_ANALYTICS_KEY = "xth_film_watch_analytics_v1";
 const ROUTE_TOKEN_MAP_KEY = "xth_masked_route_tokens_v1";
-const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v1";
+const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v2";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
+
+const ALPHABET_SEEDS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 const REAL_MOVIE_SEEDS = [
   "Action",
@@ -33,6 +35,8 @@ const REAL_MOVIE_SEEDS = [
   "Family",
   "History",
   "War",
+  "Animation",
+  "Animated",
   "2026",
   "2025",
   "2024",
@@ -40,7 +44,13 @@ const REAL_MOVIE_SEEDS = [
   "2022",
   "2021",
   "2020",
-  "Movie"
+  "2019",
+  "2018",
+  "2017",
+  "2016",
+  "2015",
+  "Movie",
+  ...ALPHABET_SEEDS
 ];
 
 const REAL_ANIME_SEEDS = [
@@ -64,24 +74,40 @@ const REAL_ANIME_SEEDS = [
   "2023",
   "2022",
   "2021",
-  "Anime"
+  "2020",
+  "2019",
+  "2018",
+  "Anime",
+  ...ALPHABET_SEEDS
 ];
 
 const CARTOON_SEEDS = [
   "Cartoon",
   "Cartoons",
+  "Kung Fu Panda",
   "Tom and Jerry",
   "Ben 10",
   "Doraemon",
   "Scooby",
-  "Looney",
-  "Mickey",
+  "Looney Tunes",
+  "Mickey Mouse",
+  "Minions",
+  "Despicable Me",
+  "Shrek",
+  "Ice Age",
+  "Toy Story",
+  "Madagascar",
+  "Hotel Transylvania",
+  "SpongeBob",
+  "Peppa Pig",
+  "Paw Patrol",
+  "Oggy",
   "Kids"
 ];
 
 export function isCartoonItem(item = {}) {
   const hay = `${item.title || ""} ${item.category || ""} ${item.subCategory || ""} ${item.mainCategory || ""} ${(item.filterTags || []).join(" ")} ${item.targetUrl || ""}`.toLowerCase();
-  return /\b(cartoon|cartoons|tom\s*&\s*jerry|tom\s+and\s+jerry|ben\s*10|doraemon|scooby|looney\s*tunes|mickey\s*mouse|peppa|paw\s*patrol|spongebob|oggy|mr\.?\s*bean\s*animated|kid\s*show|kids\s*cartoon)\b/i.test(
+  return /\b(cartoon|cartoons|animated|animation|kung\s*fu\s*panda|kungfu\s*panda|tom\s*&\s*jerry|tom\s+and\s+jerry|ben\s*10|doraemon|scooby|looney\s*tunes|mickey\s*mouse|minions?|despicable\s*me|shrek|ice\s*age|toy\s*story|madagascar|hotel\s*transylvania|spongebob|peppa\s*pig|paw\s*patrol|oggy|mr\.?\s*bean\s*animated|boss\s*baby|croods|how\s*to\s*train\s*your\s*dragon|zootopia|moana|encanto|ratatouille|finding\s*nemo|finding\s*dory|monsters\s*inc|monsters\s*university|wall-?e|tangled|wreck-?it\s*ralph|big\s*hero\s*6|secret\s*life\s*of\s*pets|smurfs|trolls|kid\s*show|kids\s*cartoon|children)\b/i.test(
     hay
   );
 }
@@ -325,7 +351,7 @@ export function recordBrowserHistoryItems(items = [], queryLabel = "") {
     });
     const merged = Array.from(map.values())
       .sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0))
-      .slice(0, 350);
+      .slice(0, 500);
     localStorage.setItem(BROWSER_HISTORY_MEDIA_KEY, JSON.stringify(merged));
   } catch {}
 }
@@ -339,7 +365,7 @@ export function getBrowserHistoryMatches(queryText = "", mode = "all") {
       if (mode === "movies") return it.type !== "anime";
       return true;
     });
-    if (!q) return filteredByMode.slice(0, 60);
+    if (!q) return filteredByMode.slice(0, 120);
     return filteredByMode.filter((it) => {
       const inTitle = (it.title || "").toLowerCase().includes(q);
       const inCat = (it.category || "").toLowerCase().includes(q);
@@ -387,11 +413,6 @@ export async function searchMoviesSequential(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
 
-  const historyHits = getBrowserHistoryMatches(q, "movies");
-  if (historyHits.length >= 6) {
-    return historyHits;
-  }
-
   for (const provider of XTH_CONFIG.apis.movieSearchProviders) {
     try {
       const json = await fetchProxyJson(provider.path, { [provider.queryParam]: q });
@@ -406,7 +427,7 @@ export async function searchMoviesSequential(queryText) {
     }
   }
 
-  return historyHits;
+  return getBrowserHistoryMatches(q, "movies");
 }
 
 export async function getCaseInsensitiveSuggestions(queryText, mode = "all") {
@@ -510,14 +531,20 @@ export async function buildRealCatalogPool(mode = "movies", extraSeed = "") {
 
   addItems(historyItems);
 
-  for (const seed of seeds) {
-    try {
-      const hits =
-        normalizedMode === "anime"
-          ? await searchAnime(seed)
-          : await searchMoviesSequential(seed);
-      addItems(hits, seed);
-    } catch {}
+  const batchSize = 6;
+  for (let i = 0; i < seeds.length; i += batchSize) {
+    const chunk = seeds.slice(i, i + batchSize);
+    await Promise.all(
+      chunk.map(async (seed) => {
+        try {
+          const hits =
+            normalizedMode === "anime"
+              ? await searchAnime(seed)
+              : await searchMoviesSequential(seed);
+          addItems(hits, seed);
+        } catch {}
+      })
+    );
   }
 
   const list = Array.from(collectedMap.values());
@@ -579,7 +606,6 @@ export async function fetchRealCatalogPage({
   const filtered = pool.filter((item) => {
     const itemIsCartoon = Boolean(item.isCartoon ?? isCartoonItem(item));
 
-    // Keep Cartoons out of Movies & Anime catalogs unless "Cartoon" sub-category is explicitly selected
     if (isCartoonSelected) {
       if (!itemIsCartoon) return false;
     } else if (itemIsCartoon) {
@@ -757,14 +783,10 @@ export async function resolveDownloadMirror(dlPageUrl, sourceHint = "") {
 export async function searchAnime(queryText) {
   const q = (queryText || "").trim();
   if (!q) return [];
-  const historyHits = getBrowserHistoryMatches(q, "anime");
-  if (historyHits.length >= 6) {
-    return historyHits;
-  }
   const json = await fetchProxyJson(XTH_CONFIG.apis.anime.search, { q });
   const list = extractItemsArray(json).map((item) => normalizeMediaItem(item, "anime", "animeheaven"));
   recordBrowserHistoryItems(list, q);
-  return list;
+  return list.length ? list : getBrowserHistoryMatches(q, "anime");
 }
 
 export async function fetchAnimeDetails(animeUrl) {
