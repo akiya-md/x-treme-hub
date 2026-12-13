@@ -234,7 +234,10 @@
     }
 
     function updateHeaderContext() {
-      if (activeFormat === "series") {
+      if (activeSubCat === "Cartoon") {
+        headingEl.textContent = "Cartoon Section";
+        subtextEl.textContent = "Dedicated Cartoon catalog — separate from Movies & Anime (20 cards per page).";
+      } else if (activeFormat === "series") {
         headingEl.textContent = "TV Series";
         subtextEl.textContent = "Browse TV series & multi-episode shows (20 cards per page).";
       } else if (activeSort === "upcoming") {
@@ -290,6 +293,9 @@
             activeSubCat = activeSubCat === val ? "all" : val;
             if (activeSubCat === "TV Series") {
               activeFormat = "series";
+            } else if (activeSubCat === "Cartoon") {
+              activeFormat = "all";
+              activeSort = "default";
             }
             goToPage(1, false);
             renderCategoryDropdowns();
@@ -482,10 +488,14 @@
 
     document.querySelectorAll("#movies-format-chips .xth-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
+        if (activeSubCat === "Cartoon") {
+          activeSubCat = "all";
+        }
         activeFormat = chip.getAttribute("data-format") || "all";
         activeSort = chip.getAttribute("data-sort") || "default";
         goToPage(1, false);
         syncActiveChip();
+        renderCategoryDropdowns();
         renderMoviesCatalog();
       });
     });
