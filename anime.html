@@ -8,7 +8,7 @@
   <style>
     .xth-filter-panel {
       display: grid;
-      grid-template-columns: 2fr repeat(3, minmax(140px, 1fr));
+      grid-template-columns: 2fr repeat(4, minmax(130px, 1fr));
       gap: 12px;
       padding: 16px;
       border-radius: var(--radius-lg);
@@ -56,45 +56,13 @@
       border-color: var(--text-primary);
     }
 
-    .xth-pagination-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 28px;
-      padding: 14px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+    @media (max-width: 980px) {
+      .xth-filter-panel {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
-    .xth-page-num-btn {
-      min-width: 38px;
-      height: 36px;
-      padding: 0 11px;
-      border-radius: var(--radius-pill);
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      transition: var(--transition);
-    }
-
-    .xth-page-num-btn:hover,
-    .xth-page-num-btn.active {
-      background: var(--text-primary);
-      color: var(--bg-pitch);
-      border-color: var(--text-primary);
-    }
-
-    .xth-page-num-btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    @media (max-width: 840px) {
+    @media (max-width: 600px) {
       .xth-filter-panel {
         grid-template-columns: 1fr;
       }
@@ -141,7 +109,7 @@
       </div>
     </section>
 
-    <!-- Live Search + Category + Year + Sub/Dub Filters -->
+    <!-- Live Search + Category + Year (2026-1990) + Custom Year + Sub/Dub Filters -->
     <section class="xth-filter-panel" aria-label="Anime Filters">
       <input
         type="search"
@@ -163,13 +131,20 @@
         <option value="Adventure">Adventure</option>
       </select>
 
-      <select id="anime-year-select" class="xth-control">
-        <option value="all" data-i18n="allYears">All Years</option>
-        <option value="2026">2026</option>
-        <option value="2025">2025</option>
-        <option value="2024">2024</option>
-        <option value="2023">2023</option>
+      <select id="anime-year-select" class="xth-control" aria-label="Select Release Year">
+        <option value="all" data-i18n="allYears">All Years (2026–1990)</option>
       </select>
+
+      <input
+        type="number"
+        id="anime-custom-year-input"
+        class="xth-control"
+        min="1950"
+        max="2030"
+        step="1"
+        placeholder="Custom Year (e.g. 2019)"
+        aria-label="Custom Release Year"
+      />
 
       <select id="anime-audio-select" class="xth-control">
         <option value="all">Sub &amp; Dub</option>
@@ -190,7 +165,7 @@
     <!-- Filtered Anime Grid (20 per page) -->
     <section id="anime-catalog-grid" class="xth-grid"></section>
 
-    <!-- Pagination: Preview | 1,2,3,4,5 | Next -->
+    <!-- 3D Pagination: Preview | 1,2,3,4,5 (or 6,7,8,9,10...) | Next -->
     <nav id="anime-pagination-bar" class="xth-pagination-bar" aria-label="Anime Pagination"></nav>
   </main>
 
@@ -212,14 +187,31 @@
     const searchInput = document.getElementById("anime-search-input");
     const categorySelect = document.getElementById("anime-category-select");
     const yearSelect = document.getElementById("anime-year-select");
+    const customYearInput = document.getElementById("anime-custom-year-input");
     const audioSelect = document.getElementById("anime-audio-select");
     const gridEl = document.getElementById("anime-catalog-grid");
     const countEl = document.getElementById("anime-result-count");
     const pageIndicatorEl = document.getElementById("anime-page-indicator");
     const paginationBarEl = document.getElementById("anime-pagination-bar");
 
+    function populateYearOptions2026To1990() {
+      for (let y = 2026; y >= 1990; y--) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearSelect.appendChild(opt);
+      }
+    }
+    populateYearOptions2026To1990();
+
     if (params.get("category")) {
       categorySelect.value = params.get("category");
+    }
+
+    function getEffectiveYearFilter() {
+      const customVal = String(customYearInput?.value || "").trim();
+      if (customVal) return customVal;
+      return yearSelect?.value || "all";
     }
 
     function buildAnimeWatchUrl(item) {
@@ -322,12 +314,10 @@
 
     function renderPagination(totalPages) {
       const safeTotal = Math.max(1, totalPages);
-      const maxButtons = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
-      const startPage = Math.max(
-        1,
-        Math.min(currentPage - Math.floor(maxButtons / 2), safeTotal - maxButtons + 1)
-      );
-      const endPage = Math.min(safeTotal, startPage + maxButtons - 1);
+      const blockSize = XTH_CONFIG.catalogPagination?.maxPageButtons || 5;
+      const blockIndex = Math.floor((currentPage - 1) / blockSize);
+      const startPage = blockIndex * blockSize + 1;
+      const endPage = Math.min(safeTotal, startPage + blockSize - 1);
 
       let pageBtnsHtml = "";
       for (let p = startPage; p <= endPage; p++) {
@@ -347,16 +337,14 @@
         <button
           type="button"
           id="anime-preview-btn"
-          class="btn btn-ghost"
-          style="padding:7px 14px;font-size:0.8rem;"
+          class="xth-page-3d-nav-btn"
           ${canPreview ? "" : "disabled"}
         >← Preview</button>
         ${pageBtnsHtml}
         <button
           type="button"
           id="anime-next-btn"
-          class="btn btn-primary"
-          style="padding:7px 14px;font-size:0.8rem;"
+          class="xth-page-3d-nav-btn xth-page-3d-nav-btn--primary"
           ${canNext ? "" : "disabled"}
         >Next →</button>
       `;
@@ -374,7 +362,8 @@
 
       document.getElementById("anime-next-btn")?.addEventListener("click", () => {
         if (currentPage < safeTotal) {
-          goToPage(currentPage + 1, true);
+          const nextBlockFirst = endPage < safeTotal ? endPage + 1 : currentPage + 1;
+          goToPage(Math.min(safeTotal, nextBlockFirst), true);
           renderAnimeCatalog();
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -391,7 +380,7 @@
           category: categorySelect.value,
           subCategory: activeSubCat,
           format: activeFormat,
-          year: yearSelect.value,
+          year: getEffectiveYearFilter(),
           audio: audioSelect.value,
           page: currentPage,
           pageSize: PAGE_SIZE
@@ -441,6 +430,7 @@
       searchInput.value = "";
       categorySelect.value = "all";
       yearSelect.value = "all";
+      if (customYearInput) customYearInput.value = "";
       audioSelect.value = "all";
       activeFormat = "all";
       activeSubCat = "all";
@@ -461,13 +451,15 @@
       });
     });
 
-    [searchInput, categorySelect, yearSelect, audioSelect].forEach((el) => {
+    [searchInput, categorySelect, yearSelect, customYearInput, audioSelect].forEach((el) => {
       el?.addEventListener("input", () => {
+        if (el === yearSelect && customYearInput) customYearInput.value = "";
         goToPage(1, false);
         renderCategoryDropdowns();
         renderAnimeCatalog();
       });
       el?.addEventListener("change", () => {
+        if (el === yearSelect && customYearInput) customYearInput.value = "";
         goToPage(1, false);
         renderCategoryDropdowns();
         renderAnimeCatalog();
