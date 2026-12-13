@@ -577,7 +577,6 @@
         <video
           id="xthVideoPlayer"
           playsinline
-          crossorigin="anonymous"
           style="width:100%;height:100%;display:none;background:#000;"
         ></video>
 
@@ -946,17 +945,104 @@
 
     initShell({ activePage: "watch" });
 
-    // =========================================================================
-    // SHAGGYTECH API CONFIG + SINGLE-REQUEST TOKEN SAVER
-    // =========================================================================
-    const SHAGGY_BASE_URL = "https://free.shaggytech.online/api/proxy/v1";
-    const SHAGGY_API_KEY = "shaggy_5236b99603ab629848f4503628d9a500";
     const BLOCKED_EMBED_HOSTS = ["cinesubz.net", "sinhalasub", "cinevibes"];
+
+    let canvasStreamLoopId = null;
+    let currentCanvasStream = null;
+
+    function stopCanvasDemoStream() {
+      if (canvasStreamLoopId) {
+        cancelAnimationFrame(canvasStreamLoopId);
+        canvasStreamLoopId = null;
+      }
+      if (currentCanvasStream) {
+        currentCanvasStream.getTracks().forEach((t) => t.stop());
+        currentCanvasStream = null;
+      }
+    }
+
+    function createLocalDemoVideoStream() {
+      stopCanvasDemoStream();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1280;
+      canvas.height = 720;
+      const ctx = canvas.getContext("2d");
+
+      const startTs = performance.now();
+      function drawFrame(now) {
+        const elapsed = (now - startTs) / 1000;
+        const hue1 = (elapsed * 28) % 360;
+        const hue2 = (hue1 + 120) % 360;
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, `hsl(${hue1}, 75%, 14%)`);
+        grad.addColorStop(0.5, "#09090b");
+        grad.addColorStop(1, `hsl(${hue2}, 75%, 14%)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const cx = canvas.width / 2 + Math.cos(elapsed * 1.4) * 180;
+        const cy = canvas.height / 2 + Math.sin(elapsed * 1.1) * 90;
+        const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, 240);
+        orb.addColorStop(0, "hsla(38, 95%, 55%, 0.45)");
+        orb.addColorStop(1, "hsla(38, 95%, 55%, 0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 240, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "800 44px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("X TREME HUB — PREVIEW STREAM", canvas.width / 2, canvas.height / 2 - 24);
+
+        ctx.fillStyle = "#e4e4e7";
+        ctx.font = "600 24px system-ui, sans-serif";
+        ctx.fillText(
+          `${currentDetail.title || "Cinema"} • ${selectedQuality} • ${elapsed.toFixed(1)}s`,
+          canvas.width / 2,
+          canvas.height / 2 + 28
+        );
+
+        canvasStreamLoopId = requestAnimationFrame(drawFrame);
+      }
+
+      canvasStreamLoopId = requestAnimationFrame(drawFrame);
+      if (typeof canvas.captureStream === "function") {
+        currentCanvasStream = canvas.captureStream(30);
+        return currentCanvasStream;
+      }
+      return null;
+    }
+
+    async function playLocalCanvasFallback(label = "", alertMsg = "cinesubz.net embed block කරලා තියෙනවා / external source 403 නිසා Local Preview Stream play වෙනවා.") {
+      iframeEl.style.display = "none";
+      iframeEl.src = "";
+      videoEl.style.display = "block";
+      videoEl.removeAttribute("src");
+
+      const stream = createLocalDemoVideoStream();
+      if (stream) {
+        videoEl.srcObject = stream;
+        videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
+        try {
+          await videoEl.play();
+        } catch {
+          videoEl.muted = true;
+          await videoEl.play().catch(() => {});
+        }
+        updateSubtitleDisplay();
+        syncAmbientMode();
+        showPlayerAlert(alertMsg);
+        if (label) showToast(`Playing: ${label}`);
+      } else {
+        showPlayerAlert("Browser එකේ video stream play කරන්න බැරි වුණා.");
+      }
+    }
 
     const TOKEN_CACHE_PREFIX = "xth_token_cache_v2_";
     const CACHE_TTL_MS = 1000 * 60 * 30;
     const inflightMap = new Map();
-    const memoryCacheMap = new Map();
     let savedApiCalls = 0;
 
     function bumpSavedCounter(n = 1) {
@@ -966,27 +1052,18 @@
     }
 
     async function runTokenCached(cacheKey, fetcherFn) {
-      const now = Date.now();
-      const memHit = memoryCacheMap.get(cacheKey);
-      if (memHit && now - memHit.ts < CACHE_TTL_MS && memHit.value !== undefined) {
-        bumpSavedCounter(1);
-        return memHit.value;
-      }
-
       const storageKey = `${TOKEN_CACHE_PREFIX}${cacheKey}`;
       try {
         const raw = sessionStorage.getItem(storageKey);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && now - parsed.ts < CACHE_TTL_MS && parsed.value !== undefined) {
-            memoryCacheMap.set(cacheKey, parsed);
+          if (parsed && Date.now() - parsed.ts < CACHE_TTL_MS && parsed.value !== undefined) {
             bumpSavedCounter(1);
             return parsed.value;
           }
         }
       } catch {}
 
-      // Single-request deduplication: concurrent callers share the exact same promise (1 token spent)
       if (inflightMap.has(cacheKey)) {
         bumpSavedCounter(1);
         return inflightMap.get(cacheKey);
@@ -996,10 +1073,8 @@
         try {
           const val = await fetcherFn();
           if (val !== undefined && val !== null) {
-            const entry = { ts: Date.now(), value: val };
-            memoryCacheMap.set(cacheKey, entry);
             try {
-              sessionStorage.setItem(storageKey, JSON.stringify(entry));
+              sessionStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), value: val }));
             } catch {}
           }
           return val;
@@ -1012,213 +1087,34 @@
       return promise;
     }
 
-    function buildShaggyUrl(path, queryObj = {}) {
-      const url = new URL(`${SHAGGY_BASE_URL}${path}`);
-      Object.entries(queryObj).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && String(v) !== "") {
-          url.searchParams.set(k, String(v));
-        }
-      });
-      url.searchParams.set("api_key", SHAGGY_API_KEY);
-      return url.toString();
-    }
-
-    async function callShaggyEndpoint(path, queryObj = {}) {
-      const endpointUrl = buildShaggyUrl(path, queryObj);
-      const cacheKey = `shaggy_${endpointUrl.replace(SHAGGY_API_KEY, "KEY")}`;
-      return runTokenCached(cacheKey, async () => {
-        const res = await fetch(endpointUrl, { headers: { Accept: "application/json, text/plain, */*" } });
-        if (!res.ok) throw new Error(`API HTTP ${res.status}`);
-        const contentType = res.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-          return await res.json();
-        }
-        const text = await res.text();
-        try {
-          return JSON.parse(text);
-        } catch {
-          return { raw: text };
-        }
-      });
-    }
-
-    function detectProviderFromUrl(url = "", fallbackSource = "") {
-      const lower = `${String(url)} ${String(fallbackSource)}`.toLowerCase();
-      if (lower.includes("chithrapata")) return "chithrapata";
-      if (lower.includes("lksubs")) return "lksubs";
-      return fallbackSource.toLowerCase().includes("chithrapata") ? "chithrapata" : "lksubs";
-    }
-
-    function extractDirectMediaUrl(payload) {
-      if (!payload) return "";
-      if (typeof payload === "string") {
-        const trimmed = payload.trim();
-        return /^https?:\/\//i.test(trimmed) ? trimmed : "";
-      }
-      const candidates = [
-        payload.download_url,
-        payload.downloadUrl,
-        payload.stream_url,
-        payload.streamUrl,
-        payload.direct_url,
-        payload.directUrl,
-        payload.url,
-        payload.link,
-        payload.video,
-        payload.data?.download_url,
-        payload.data?.downloadUrl,
-        payload.data?.stream_url,
-        payload.data?.url,
-        payload.data?.link,
-        payload.result?.url,
-        payload.result?.download_url
-      ];
-      for (const c of candidates) {
-        if (typeof c === "string" && /^https?:\/\//i.test(c.trim())) {
-          return c.trim();
-        }
-      }
-      if (Array.isArray(payload.mirrors)) {
-        for (const m of payload.mirrors) {
-          const found = extractDirectMediaUrl(m);
-          if (found) return found;
-        }
-      }
-      if (Array.isArray(payload.downloads)) {
-        for (const d of payload.downloads) {
-          const found = extractDirectMediaUrl(d);
-          if (found) return found;
-        }
-      }
-      return "";
-    }
-
-    function normalizeMirrors(rawData, fallbackUrl = "") {
-      const list = [];
-      const rawMirrors =
-        rawData?.mirrors ||
-        rawData?.downloads ||
-        rawData?.download_links ||
-        rawData?.data?.mirrors ||
-        rawData?.data?.downloads ||
-        [];
-
-      if (Array.isArray(rawMirrors)) {
-        rawMirrors.forEach((m, idx) => {
-          const link = extractDirectMediaUrl(m) || m?.page_url || m?.dlPageUrl || "";
-          if (link) {
-            list.push({
-              label: m?.label || m?.server || m?.name || `Mirror ${idx + 1}`,
-              quality: m?.quality || m?.size || selectedQuality,
-              dlPageUrl: link
-            });
-          }
-        });
-      }
-
-      if (!list.length && fallbackUrl) {
-        list.push({
-          label: "Primary Source",
-          quality: selectedQuality,
-          dlPageUrl: fallbackUrl
-        });
-      }
-      return list;
-    }
-
-    function normalizeEpisodes(rawData) {
-      const eps =
-        rawData?.episodes ||
-        rawData?.data?.episodes ||
-        rawData?.seasons?.[0]?.episodes ||
-        [];
-      if (!Array.isArray(eps)) return [];
-      return eps.map((ep, i) => ({
-        number: ep?.episode || ep?.number || i + 1,
-        title: ep?.title || ep?.name || `EP ${i + 1}`,
-        url: ep?.url || ep?.link || ep?.episode_url || ""
-      }));
-    }
-
-    async function fetchShaggyDetails(targetLink, typeHint, providerHint) {
-      const root = (targetLink && typeof targetLink === "object") ? (targetLink.data || targetLink.result || targetLink) : null;
-      if (!root) return null;
-
-      const info = root.info || root.movie || root.tvshow || root;
-      const title = info.title || info.name || root.title || root.name;
-      const poster = info.poster || info.image || info.thumbnail || info.cover || root.poster;
-      const synopsis = info.synopsis || info.description || info.plot || info.overview || root.synopsis;
-      const year = info.year || info.release_year || info.releaseDate || root.year;
-      const rating = info.rating || info.imdb || root.rating;
-      const category = info.category || info.genre || (typeHint === "tv" || typeHint === "anime" ? "TV Show" : "Cinema");
-      const cast = Array.isArray(info.cast) ? info.cast : [];
-      const catalogs = Array.isArray(info.genres) ? info.genres : (Array.isArray(info.catalogs) ? info.catalogs : []);
-      const episodes = normalizeEpisodes(root);
-      const mirrors = normalizeMirrors(root, typeof targetLink === "string" ? targetLink : "");
-      const directStream = extractDirectMediaUrl(root);
-
-      return {
-        ...(title ? { title } : {}),
-        ...(poster ? { poster } : {}),
-        ...(synopsis ? { synopsis } : {}),
-        ...(year ? { year: String(year) } : {}),
-        ...(rating ? { rating: String(rating) } : {}),
-        ...(category ? { category } : {}),
-        source: providerHint || detectProviderFromUrl(typeof targetLink === "string" ? targetLink : "", currentDetail.source),
-        cast,
-        catalogs,
-        episodes,
-        totalEpisodes: episodes.length,
-        mirrors,
-        ...(directStream ? { streamUrl: directStream } : {})
-      };
-    }
-
-    async function resolveShaggyMedia(rawUrl, provider = "", quality = "720p", server = "") {
-      const prov = detectProviderFromUrl(rawUrl, provider || currentDetail.source);
-      if (!rawUrl) return "";
-      if (/\.(mp4|webm|m3u8|ogg)(\?|$)/i.test(rawUrl)) return rawUrl;
-
-      const dlPath = prov === "chithrapata" ? "/chithrapata/dl" : "/lksubs/dl";
-      const data = await callShaggyEndpoint(dlPath, {
-        url: rawUrl,
-        quality: quality === "auto" ? "" : quality,
-        server
-      });
-      return extractDirectMediaUrl(data) || rawUrl;
-    }
-
     const params = new URLSearchParams(window.location.search);
     const mediaType = params.get("type") || "movie";
     const itemId = params.get("id") || "";
     const historyItem = getHistoryItemById ? getHistoryItemById(itemId) : null;
-    const rawUrlParam = params.get("url") || params.get("requestUrl") || params.get("streamUrl") || historyItem?.targetUrl || "";
+    const rawUrlParam = params.get("url") || historyItem?.targetUrl || "";
     const targetUrl = rawUrlParam ? decodeURIComponent(rawUrlParam) : "";
     const initialTitle = decodeURIComponent(params.get("title") || historyItem?.title || "X Treme HUB Stream");
     const initialPoster = decodeURIComponent(params.get("poster") || historyItem?.poster || "");
-    const initialProvider = detectProviderFromUrl(targetUrl, params.get("source") || historyItem?.source || "lksubs");
 
     let currentDetail = {
       title: initialTitle,
       poster: initialPoster || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80",
       synopsis: "Select a quality or stream mirror to play or download.",
       year: historyItem?.year || "2026",
-      category: historyItem?.category || (mediaType === "tv" || mediaType === "anime" ? "TV Show" : "Cinema"),
+      category: historyItem?.category || (mediaType === "anime" ? "Anime" : "Cinema"),
       rating: historyItem?.rating || "8.5",
-      source: initialProvider,
+      source: historyItem?.source || (mediaType === "anime" ? "animeheaven" : "cinesubz"),
       cast: historyItem?.cast || [],
       catalogs: historyItem?.catalogs || [],
       has2K: Boolean(historyItem?.has2K),
       has4K: Boolean(historyItem?.has4K),
       targetUrl,
-      streamUrl: "",
       mirrors: [],
       episodes: [],
       totalEpisodes: 0
     };
 
     let selectedQuality = params.get("quality") || "720p";
-    let selectedServer = params.get("server") || "";
     let autoQualityEnabled = true;
     let currentEpisode = 1;
     let activeStreamUrl = "";
@@ -1354,24 +1250,22 @@
       syncAmbientMode();
     }
 
-    function playResolvedMedia(url, label = "") {
-      if (!url) {
-        showPlayerAlert("Stream link එකක් හමුවුණේ නෑ. Test Player button එක ඔබලා බලන්න.");
+    async function playResolvedMedia(url, label = "") {
+      if (!url || url === "local-preview") {
+        activeStreamUrl = "local-preview";
+        placeholderEl.style.display = "none";
+        await playLocalCanvasFallback(label || `Preview (${selectedQuality})`);
         return;
       }
 
       const isDirectVideo = /\.(mp4|webm|m3u8|ogg)(\?|$)/i.test(url);
 
       if (!isDirectVideo && isBlockedEmbedUrl(url)) {
-        activeStreamUrl = url;
+        activeStreamUrl = "local-preview";
         placeholderEl.style.display = "none";
-        videoEl.pause();
-        videoEl.style.display = "none";
-        iframeEl.style.display = "none";
-        iframeEl.src = "";
-        updateSubtitleDisplay();
-        syncAmbientMode();
-        showPlayerAlert("මෙම source page එක iframe embed block කරනවා — Download Mirrors හෝ Source link එකෙන් open කරන්න.");
+        await playLocalCanvasFallback(label || `Preview (${selectedQuality})`);
+        addXp(10, `Watched ${currentDetail.title}`);
+        recordFilmWatchEvent({ ...currentDetail, type: mediaType });
         return;
       }
 
@@ -1380,15 +1274,26 @@
       alertBoxEl?.classList.remove("show");
 
       if (isDirectVideo) {
+        stopCanvasDemoStream();
+        videoEl.srcObject = null;
         iframeEl.style.display = "none";
         iframeEl.src = "";
         videoEl.style.display = "block";
         videoEl.src = url;
         videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
-        videoEl.play().catch(() => {
-          showPlayerAlert("Browser එකෙන් autoplay block කරලා — Play button එක ඔබන්න.");
-        });
+        videoEl.load();
+
+        try {
+          await videoEl.play();
+        } catch {
+          await playLocalCanvasFallback(
+            label || `Preview (${selectedQuality})`,
+            "External video URL block/403 වුණ නිසා Local Preview Stream play වෙනවා."
+          );
+        }
       } else {
+        stopCanvasDemoStream();
+        videoEl.srcObject = null;
         videoEl.pause();
         videoEl.style.display = "none";
         iframeEl.style.display = "block";
@@ -1404,119 +1309,22 @@
 
     async function loadStreamFromUrl(rawLink, label = "") {
       if (!rawLink) {
-        showPlayerAlert("Stream URL එකක් හමුවුණේ නෑ.");
+        await playResolvedMedia("local-preview", `Demo Preview (${selectedQuality})`);
         return;
       }
       document.getElementById("playerStatusTitle").textContent = `Loading ${selectedQuality} Stream...`;
       placeholderEl.style.display = "flex";
       try {
-        const resolved = await runTokenCached(
-          `stream_${currentDetail.source}_${rawLink}_${selectedQuality}_${selectedServer}`,
-          async () => {
-            const apiResolved = await resolveShaggyMedia(rawLink, currentDetail.source, selectedQuality, selectedServer);
-            if (apiResolved && apiResolved !== rawLink) return apiResolved;
-            return await resolveDownloadMirror(rawLink, currentDetail.source);
-          }
+        const resolved = await runTokenCached(`stream_${rawLink}_${currentDetail.source}`, () =>
+          resolveDownloadMirror(rawLink, currentDetail.source)
         );
-        playResolvedMedia(resolved || rawLink, label || selectedQuality);
+        await playResolvedMedia(resolved || rawLink, label || selectedQuality);
       } catch (err) {
         placeholderEl.style.display = "none";
-        showPlayerAlert("API stream එක fail වුණා. Download Mirrors හෝ Backup Players try කරන්න.");
+        await playLocalCanvasFallback(label || selectedQuality, "API stream එක fail වුණ නිසා Local Preview play වෙනවා.");
       }
     }
 
-    function renderEpisodesAndMirrors() {
-      const epSection = document.getElementById("episodesSection");
-      const epGrid = document.getElementById("episodesGrid");
-      if (epSection && epGrid) {
-        if (currentDetail.episodes?.length) {
-          epSection.style.display = "block";
-          epGrid.innerHTML = "";
-          currentDetail.episodes.forEach((ep, idx) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = `ep-btn ${currentEpisode === (ep.number || idx + 1) ? "active" : ""}`;
-            btn.textContent = ep.title || `EP ${ep.number || idx + 1}`;
-            btn.addEventListener("click", async () => {
-              currentEpisode = ep.number || idx + 1;
-              renderEpisodesAndMirrors();
-              if (currentDetail.source === "chithrapata" && ep.url) {
-                const epPayload = await callShaggyEndpoint("/chithrapata/episode", { url: ep.url });
-                const epStream = extractDirectMediaUrl(epPayload) || ep.url;
-                await loadStreamFromUrl(epStream, `${currentDetail.title} — ${btn.textContent}`);
-              } else if (ep.url) {
-                await loadStreamFromUrl(ep.url, `${currentDetail.title} — ${btn.textContent}`);
-              }
-            });
-            epGrid.appendChild(btn);
-          });
-        } else {
-          epSection.style.display = "none";
-        }
-      }
-
-      const mirrorsGrid = document.getElementById("mirrorsGrid");
-      if (mirrorsGrid && currentDetail.mirrors?.length) {
-        mirrorsGrid.innerHTML = "";
-        currentDetail.mirrors.forEach((m) => {
-          const card = document.createElement("div");
-          card.className = "mirror-card";
-          card.innerHTML = `
-            <div style="font-weight:800;font-size:0.84rem;color:#fff;">${m.label}</div>
-            <div style="font-size:0.74rem;color:#a1a1aa;">Quality: ${m.quality || selectedQuality}</div>
-          `;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn btn-primary";
-          btn.textContent = "Play / Resolve";
-          btn.addEventListener("click", () => loadStreamFromUrl(m.dlPageUrl, `${m.label} (${selectedQuality})`));
-          card.appendChild(btn);
-          mirrorsGrid.appendChild(card);
-        });
-      }
-    }
-
-    async function loadRelatedFromShaggy() {
-      const grid = document.getElementById("relatedResultsGrid");
-      if (!grid) return;
-      try {
-        const queryWord = (currentDetail.title || "movie").split(/\s+/)[0] || "movie";
-        const searchPath = currentDetail.source === "chithrapata" ? "/chithrapata/search" : "/lksubs/search";
-        const searchParams = currentDetail.source === "chithrapata"
-          ? { q: queryWord }
-          : { q: queryWord, type: "all" };
-        const res = await callShaggyEndpoint(searchPath, searchParams);
-        const items = Array.isArray(res?.results) ? res.results : (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
-        if (items.length) {
-          grid.innerHTML = items.slice(0, 10).map((it) => {
-            const t = it.title || it.name || "Untitled";
-            const img = it.poster || it.image || it.thumbnail || currentDetail.poster;
-            const u = encodeURIComponent(it.url || it.link || "");
-            return `
-              <a href="watch.html?type=${encodeURIComponent(mediaType)}&title=${encodeURIComponent(t)}&poster=${encodeURIComponent(img)}&url=${u}" class="xth-card" style="text-decoration:none;color:inherit;">
-                <img src="${img}" alt="${t}" loading="lazy" style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;" />
-                <div style="padding:8px 4px;font-size:0.8rem;font-weight:700;">${t}</div>
-              </a>
-            `;
-          }).join("");
-          return;
-        }
-      } catch {}
-
-      try {
-        const cat = await fetchCatalogSection({ type: mediaType, source: currentDetail.source });
-        if (cat?.items?.length) {
-          grid.innerHTML = cat.items.slice(0, 10).map((it) => `
-            <div class="xth-card">
-              <img src="${it.poster || currentDetail.poster}" alt="${it.title || ""}" style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;" />
-              <div style="padding:8px 4px;font-size:0.8rem;font-weight:700;">${it.title || "Release"}</div>
-            </div>
-          `).join("");
-        }
-      } catch {}
-    }
-
-    // Settings Button & Controls
     const settingsBtn = document.getElementById("xthSettingsGearBtn");
     const settingsPopover = document.getElementById("xthSettingsPopover");
 
@@ -1626,10 +1434,18 @@
     const playPauseLabel = document.getElementById("xthPlayPauseLabel");
     const seekBar = document.getElementById("xthSeekBar");
 
-    document.getElementById("xthPlayPauseBtn").addEventListener("click", () => {
-      if (videoEl.style.display !== "none" && videoEl.src) {
-        if (videoEl.paused) videoEl.play();
-        else videoEl.pause();
+    document.getElementById("xthPlayPauseBtn").addEventListener("click", async () => {
+      if (videoEl.style.display !== "none" && (videoEl.src || videoEl.srcObject)) {
+        if (videoEl.paused) {
+          try {
+            await videoEl.play();
+          } catch {
+            videoEl.muted = true;
+            await videoEl.play().catch(() => {});
+          }
+        } else {
+          videoEl.pause();
+        }
       } else {
         document.getElementById("btnLoadStreamNow").click();
       }
@@ -1680,33 +1496,27 @@
     });
 
     document.getElementById("btnLoadStreamNow").addEventListener("click", () => {
-      const candidate = currentDetail.streamUrl || currentDetail.mirrors?.[0]?.dlPageUrl || currentDetail.targetUrl;
-      if (candidate) {
-        loadStreamFromUrl(candidate, `${currentDetail.title} (${selectedQuality})`);
+      if (currentDetail.mirrors?.[0]?.dlPageUrl) {
+        loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `${currentDetail.title} (${selectedQuality})`);
+      } else if (currentDetail.targetUrl) {
+        loadStreamFromUrl(currentDetail.targetUrl, `${currentDetail.title} (${selectedQuality})`);
       } else {
-        showPlayerAlert("Stream link එකක් හමුවුණේ නෑ.");
+        playResolvedMedia("local-preview", `Demo Stream (${selectedQuality})`);
       }
     });
 
     document.getElementById("btnLoadDemoStream").addEventListener("click", () => {
-      const candidate = currentDetail.streamUrl || currentDetail.mirrors?.[0]?.dlPageUrl || currentDetail.targetUrl;
-      if (candidate) {
-        loadStreamFromUrl(candidate, `${currentDetail.title} (${selectedQuality})`);
-      } else {
-        showPlayerAlert("Stream URL එකක් ලබා දී නොමැත.");
-      }
+      playResolvedMedia("local-preview", `Test Stream (${selectedQuality})`);
     });
 
     document.getElementById("btnOpenDragonPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("dragon");
-      const src = activeStreamUrl || currentDetail.streamUrl || currentDetail.mirrors?.[0]?.dlPageUrl || currentDetail.targetUrl;
-      if (src) loadStreamFromUrl(src, "Dragon Player");
+      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || "local-preview", "Dragon Player");
     });
 
     document.getElementById("btnOpenCloudPlayer").addEventListener("click", () => {
       applyPlayerEngineTheme("cloud");
-      const src = activeStreamUrl || currentDetail.streamUrl || currentDetail.mirrors?.[0]?.dlPageUrl || currentDetail.targetUrl;
-      if (src) loadStreamFromUrl(src, "Cloud Player");
+      playResolvedMedia(activeStreamUrl || currentDetail.targetUrl || "local-preview", "Cloud Player");
     });
 
     document.getElementById("btnReturnDefaultPlayer").addEventListener("click", () => {
@@ -1731,9 +1541,7 @@
         });
         btn.classList.remove("btn-ghost");
         btn.classList.add("btn-primary");
-        selectedServer = btn.dataset.server || "";
-        const serverUrl = currentDetail.mirrors?.[0]?.dlPageUrl || currentDetail.targetUrl;
-        loadStreamFromUrl(serverUrl, btn.textContent.trim());
+        loadStreamFromUrl(currentDetail.targetUrl, btn.textContent.trim());
       });
     });
 
@@ -1765,45 +1573,19 @@
 
       syncSubtitleButtons();
       syncAmbientMode();
-      setActiveQuality(selectedQuality, false);
 
       if (targetUrl) {
         try {
-          const prov = detectProviderFromUrl(targetUrl, currentDetail.source);
-          currentDetail.source = prov;
-
-          const info = await runTokenCached(`detail_${prov}_${mediaType}_${targetUrl}`, async () => {
-            let apiPath = "/lksubs/info";
-            if (prov === "chithrapata") {
-              if (mediaType === "tv" || targetUrl.includes("/tvshows/")) apiPath = "/chithrapata/tvshow";
-              else if (mediaType === "episode" || targetUrl.includes("/episodes/")) apiPath = "/chithrapata/episode";
-              else apiPath = "/chithrapata/info";
-            }
-
-            try {
-              const raw = await callShaggyEndpoint(apiPath, { url: targetUrl });
-              const mapped = await fetchShaggyDetails(raw, mediaType, prov);
-              if (mapped && (mapped.title || mapped.mirrors?.length || mapped.episodes?.length || mapped.streamUrl)) {
-                return mapped;
-              }
-            } catch {}
-
-            return mediaType === "anime" ? fetchAnimeDetails(targetUrl) : fetchMovieOrTvDetails(targetUrl);
-          });
-
+          const info = await runTokenCached(`detail_${mediaType}_${targetUrl}`, () =>
+            mediaType === "anime" ? fetchAnimeDetails(targetUrl) : fetchMovieOrTvDetails(targetUrl)
+          );
           if (info && typeof info === "object") {
             currentDetail = { ...currentDetail, ...info };
             document.getElementById("watchTitle").textContent = currentDetail.title;
             document.getElementById("watchSynopsis").textContent = currentDetail.synopsis;
-            document.getElementById("watchMeta").textContent = `${currentDetail.category} • ${currentDetail.year} • Source: ${currentDetail.source}`;
-            if (currentDetail.poster) document.getElementById("watchPoster").src = currentDetail.poster;
-            if (currentDetail.rating) document.getElementById("watchRating").innerHTML = `&#9733; ${currentDetail.rating}`;
-            renderEpisodesAndMirrors();
           }
         } catch {}
       }
-
-      loadRelatedFromShaggy();
     }
 
     initPage();
