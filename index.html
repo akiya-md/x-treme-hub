@@ -200,8 +200,8 @@
     <section class="xth-mode-bar" aria-label="Mode Switcher and Live Search">
       <div class="xth-mode-switch" role="tablist">
         <button type="button" id="mode-all-btn" class="xth-mode-btn active" data-mode="all">All</button>
-        <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime" data-i18n="switchToAnime">Anime Mode</button>
-        <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies" data-i18n="switchToMovies">Movies Mode</button>
+        <button type="button" id="mode-anime-btn" class="xth-mode-btn" data-mode="anime" data-href="anime.html" data-i18n="switchToAnime">Anime Mode</button>
+        <button type="button" id="mode-movies-btn" class="xth-mode-btn" data-mode="movies" data-href="movies.html" data-i18n="switchToMovies">Movies Mode</button>
         <button type="button" id="mode-top10-jump-btn" class="xth-mode-btn" data-extra="top10">Top 10</button>
         <button type="button" id="mode-random-btn" class="xth-mode-btn" data-extra="random">Random Pick</button>
       </div>
@@ -266,8 +266,8 @@
         <div id="hero-meta-badges" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
           <a id="hero-watch-link" href="watch.html" class="btn btn-primary" data-i18n="watchNow">Watch Now</a>
-          <a href="movies.html" class="btn btn-ghost" data-i18n="navMovies">Movies</a>
-          <a href="anime.html" class="btn btn-ghost" data-i18n="navAnime">Anime</a>
+          <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" data-i18n="navMovies">View All Movies →</a>
+          <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" data-i18n="navAnime">View All Anime →</a>
         </div>
         <div class="xth-banner-controls">
           <button type="button" id="hero-prev-btn" class="btn btn-ghost" style="padding:6px 12px;">← Prev</button>
@@ -292,7 +292,7 @@
     <section id="sec-top10-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Weekly Top 10 Movies 👑</h2>
-        <a href="movies.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">View All (20/Page)</a>
+        <a href="movies.html?sort=top_rated" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies (20/Page) →</a>
       </div>
       <div class="xth-top10-marquee-wrap">
         <div id="slider-top10-movies" class="xth-top10-track"></div>
@@ -303,7 +303,7 @@
     <section id="sec-top10-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Weekly Top 10 Anime 👑</h2>
-        <a href="anime.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">View All (20/Page)</a>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime (20/Page) →</a>
       </div>
       <div class="xth-top10-marquee-wrap">
         <div id="slider-top10-anime" class="xth-top10-track"></div>
@@ -314,7 +314,7 @@
     <section id="sec-more-movies" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Movie Cards (20)</h2>
-        <a href="movies.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">Open Movies Mode (Pages 1+)</a>
+        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies">View All Movies (Pages 1+) →</a>
       </div>
       <div id="grid-more-movies" class="xth-grid"></div>
     </section>
@@ -323,9 +323,21 @@
     <section id="sec-more-anime" class="xth-section-block">
       <div class="xth-section-header">
         <h2 class="xth-section-title">Anime Cards (20)</h2>
-        <a href="anime.html" class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem;">Open Anime Mode (Pages 1+)</a>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime">View All Anime (Pages 1+) →</a>
       </div>
       <div id="grid-more-anime" class="xth-grid"></div>
+    </section>
+
+    <!-- Direct 3D View All Movies & View All Anime Row -->
+    <section class="xth-section-block" aria-label="Direct Catalog Links">
+      <div class="xth-home-bottom-cta-row">
+        <a href="movies.html" class="xth-view-all-3d xth-view-all-3d--movies" style="padding:11px 22px;font-size:0.86rem;">
+          🎬 View All Movies (movies.html) →
+        </a>
+        <a href="anime.html" class="xth-view-all-3d xth-view-all-3d--anime" style="padding:11px 22px;font-size:0.86rem;">
+          ⚡ View All Anime (anime.html) →
+        </a>
+      </div>
     </section>
 
     <!-- Top 1 / 2 / 3 Global Users -->
@@ -661,6 +673,12 @@
           return;
         }
 
+        const directHref = btn.getAttribute("data-href");
+        if (directHref) {
+          window.location.href = directHref;
+          return;
+        }
+
         document.querySelectorAll(".xth-mode-btn[data-mode]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         currentMode = btn.getAttribute("data-mode") || "all";
@@ -668,7 +686,6 @@
       });
     });
 
-    // Hydrate weekly real banners if Admin has not set custom banners
     loadWeeklyRealBannersAndCatalog().then((payload) => {
       const control = getEffectiveSiteControl();
       if ((!control.customBanners || !control.customBanners.length) && payload?.banners?.length) {
@@ -678,7 +695,6 @@
       }
     }).catch(() => {});
 
-    // Automatically fetch real movies & anime via API and update home cards
     async function autoSyncRealCatalogFromApi() {
       try {
         const movieQueries = ["Action", "Thriller", "Sci-Fi", "Sinhala"];
@@ -769,7 +785,6 @@
 
     autoSyncRealCatalogFromApi();
 
-    // Case-Insensitive Search + Instant Suggestions + Full Results
     const searchInput = document.getElementById("xth-home-search");
     const suggestionsBox = document.getElementById("xth-search-suggestions");
     const searchSection = document.getElementById("xth-search-results-section");
