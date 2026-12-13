@@ -16,9 +16,28 @@ const CATALOG_POOL_CACHE_KEY = "xth_real_catalog_pool_v1";
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATALOG_POOL_TTL_MS = 30 * 60 * 1000;
 
-const REAL_MOVIE_SEEDS = [  "Action",  "Thriller",  "Sci-Fi",  "Drama",  "Comedy",  "Horror",  "Sinhala",  "Series"];
+const REAL_MOVIE_SEEDS = [
+  "Action",
+  "Thriller",
+  "Sci-Fi",
+  "Drama",
+  "Comedy",
+  "Horror",
+  "Sinhala",
+  "Cartoon",
+  "Series"
+];
 
-const REAL_ANIME_SEEDS = [  "Action",  "Fantasy",  "Adventure",  "Mystery",  "Shounen",  "Supernatural",  "Sci-Fi",  "Drama"];
+const REAL_ANIME_SEEDS = [
+  "Action",
+  "Fantasy",
+  "Adventure",
+  "Mystery",
+  "Shounen",
+  "Supernatural",
+  "Sci-Fi",
+  "Drama"
+];
 
 function getApiKey() {
   return (
@@ -66,7 +85,21 @@ function sanitizeImageUrl(urlVal = "", fallbackUrl = "") {
 
 export function pickRealCoverImage(raw = {}, fallbackUrl = "") {
   if (!raw || typeof raw !== "object") return fallbackUrl;
-  const candidates = [    raw.banner,    raw.backdrop,    raw.cover,    raw.poster,    raw.image,    raw.thumbnail,    raw.img,    raw.data?.banner,    raw.data?.backdrop,    raw.data?.cover,    raw.data?.poster,    raw.data?.image,    raw.data?.thumbnail  ];
+  const candidates = [
+    raw.banner,
+    raw.backdrop,
+    raw.cover,
+    raw.poster,
+    raw.image,
+    raw.thumbnail,
+    raw.img,
+    raw.data?.banner,
+    raw.data?.backdrop,
+    raw.data?.cover,
+    raw.data?.poster,
+    raw.data?.image,
+    raw.data?.thumbnail
+  ];
 
   for (const candidate of candidates) {
     const clean = sanitizeImageUrl(candidate, "");
@@ -138,22 +171,8 @@ function normalizeMediaItem(raw, type = "movie", forcedSource = "") {
       ? "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500&q=80"
       : "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500&q=80";
 
-  const rawQualities = String(raw.quality || raw.qualities || raw.resolution || "");
-  const qualities = [];
-  if (/1080/i.test(rawQualities)) qualities.push("1080p");
-  if (/720/i.test(rawQualities)) qualities.push("720p");
-  if (/480/i.test(rawQualities)) qualities.push("480p");
-  if (!qualities.length) {
-    qualities.push("480p", "720p", "1080p");
-  }
-
-  const maxQuality =
-    raw.maxQuality ||
-    (qualities.includes("1080p")
-      ? "1080p"
-      : qualities.includes("720p")
-        ? "720p"
-        : "480p");
+  const qualities = ["144p", "240p", "360p", "480p", "720p", "1080p", "2K"];
+  const maxQuality = raw.maxQuality || "2K";
 
   const audio =
     raw.audio ||
@@ -500,7 +519,9 @@ export async function fetchRealCatalogPage({
       subCategory === "all" ||
       tagsStr.includes(String(subCategory).toLowerCase()) ||
       (String(subCategory).toLowerCase() === "tv series" && item.isTvShow) ||
-      (String(subCategory).toLowerCase() === "anime" && item.type === "anime");
+      (String(subCategory).toLowerCase() === "anime" && item.type === "anime") ||
+      (String(subCategory).toLowerCase() === "cartoon" &&
+        (tagsStr.includes("cartoon") || tagsStr.includes("animation")));
 
     const matchYear =
       !cleanYear ||
@@ -608,9 +629,13 @@ export async function fetchMovieOrTvDetails(targetUrl) {
         source
       }))
     : [
+        { quality: "144p Micro", size: "110 MB", format: "MP4", dlPageUrl: targetUrl, source },
+        { quality: "240p Lite", size: "180 MB", format: "MP4", dlPageUrl: targetUrl, source },
+        { quality: "360p Standard", size: "290 MB", format: "MP4", dlPageUrl: targetUrl, source },
         { quality: "480p Saver", size: "420 MB", format: "MP4", dlPageUrl: targetUrl, source },
         { quality: "720p HD", size: "950 MB", format: "MP4", dlPageUrl: targetUrl, source },
-        { quality: "1080p Full HD", size: "2.0 GB", format: "MP4", dlPageUrl: targetUrl, source }
+        { quality: "1080p Full HD", size: "2.0 GB", format: "MP4", dlPageUrl: targetUrl, source },
+        { quality: "2K Ultra", size: "3.8 GB", format: "MP4 / 2K", dlPageUrl: targetUrl, source }
       ];
 
   const episodes = Array.isArray(data?.episodes) ? data.episodes : [];
@@ -780,7 +805,8 @@ export async function loadWeeklyRealBannersAndCatalog({
     }
   } catch {}
 
-  const [movies, animes] = await Promise.all([    searchMoviesSequential(movieSeedQuery).catch(() => []),
+  const [movies, animes] = await Promise.all([
+    searchMoviesSequential(movieSeedQuery).catch(() => []),
     searchAnime(animeSeedQuery).catch(() => [])
   ]);
 
@@ -857,7 +883,13 @@ export function generateMaskedRouteUrl(targetPageOrUrl = "index.html") {
     let map = JSON.parse(sessionStorage.getItem(ROUTE_TOKEN_MAP_KEY) || "{}");
     let token = Object.keys(map).find((k) => map[k] === targetPageOrUrl);
     if (!token) {
-      token = "x_" + btoa(unescape(encodeURIComponent(targetPageOrUrl))).replace(/=/g, "").slice(-10) + "_" + Math.random().toString(36).slice(2, 6);
+      token =
+        "x_" +
+        btoa(unescape(encodeURIComponent(targetPageOrUrl)))
+          .replace(/=/g, "")
+          .slice(-10) +
+        "_" +
+        Math.random().toString(36).slice(2, 6);
       map[token] = targetPageOrUrl;
       sessionStorage.setItem(ROUTE_TOKEN_MAP_KEY, JSON.stringify(map));
     }
