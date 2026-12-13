@@ -879,7 +879,6 @@
   </main>
 
   <script type="module">
-    // Safe Dynamic Imports (මොන module එකක් හරි fail වුණත් page එක crash වෙන්නේ නෑ!)
     let shellApi = {
       initShell: () => {},
       getCurrentUser: () => ({ uid: "guest", name: "Member" }),
@@ -947,10 +946,9 @@
 
     initShell({ activePage: "watch" });
 
-    // Demo Video Stream (API එකෙන් link එකක් නැති වෙලාවට player එක test කරන්න)
     const DEMO_MP4_STREAM = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+    const BLOCKED_EMBED_HOSTS = ["cinesubz.net", "sinhalasub", "cinevibes"];
 
-    // Token Saver Cache
     const TOKEN_CACHE_PREFIX = "xth_token_cache_v2_";
     const CACHE_TTL_MS = 1000 * 60 * 30;
     const inflightMap = new Map();
@@ -1055,6 +1053,11 @@
       ar: "مرحبًا بك في عالم السينما — ترجمة X Treme HUB",
       es: "Bienvenido al mundo del cine — Subtítulos X Treme HUB"
     };
+
+    function isBlockedEmbedUrl(url = "") {
+      const lower = String(url || "").toLowerCase();
+      return BLOCKED_EMBED_HOSTS.some((host) => lower.includes(host));
+    }
 
     function showPlayerAlert(msg) {
       if (!alertBoxEl || !alertTextEl) return;
@@ -1161,13 +1164,32 @@
         showPlayerAlert("Stream link එකක් හමුවුණේ නෑ. Test Player button එක ඔබලා බලන්න.");
         return;
       }
+
+      const isDirectVideo = /\.(mp4|webm|m3u8|ogg)(\?|$)/i.test(url);
+
+      // cinesubz.net වගේ embed block කරන page links iframe එකට දැම්මොත් refused to connect එන නිසා fallback demo stream play කරනවා
+      if (!isDirectVideo && isBlockedEmbedUrl(url)) {
+        activeStreamUrl = DEMO_MP4_STREAM;
+        placeholderEl.style.display = "none";
+        iframeEl.style.display = "none";
+        iframeEl.src = "";
+        videoEl.style.display = "block";
+        videoEl.src = DEMO_MP4_STREAM;
+        videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
+        videoEl.play().catch(() => {});
+        updateSubtitleDisplay();
+        syncAmbientMode();
+        showPlayerAlert("cinesubz.net iframe embed block කරලා තියෙනවා. Demo stream play වෙනවා — Download Mirrors හරහා direct link බලන්න.");
+        return;
+      }
+
       activeStreamUrl = url;
       placeholderEl.style.display = "none";
       alertBoxEl?.classList.remove("show");
 
-      const isDirectVideo = /\.(mp4|webm|m3u8|ogg)(\?|$)/i.test(url);
       if (isDirectVideo) {
         iframeEl.style.display = "none";
+        iframeEl.src = "";
         videoEl.style.display = "block";
         videoEl.src = url;
         videoEl.playbackRate = Number(document.getElementById("xthPlaybackSpeedRange")?.value || 1);
@@ -1305,7 +1327,6 @@
       } catch {}
     });
 
-    // Video Playback Controls
     function formatSec(sec = 0) {
       if (!Number.isFinite(sec) || sec < 0) return "00:00";
       const m = Math.floor(sec / 60);
@@ -1370,7 +1391,6 @@
       document.getElementById("xthVolumeIcon").innerHTML = `<use href="#${videoEl.muted ? "ico-mute" : "ico-volume"}"></use>`;
     });
 
-    // Load Stream & Demo Stream Buttons
     document.getElementById("btnLoadStreamNow").addEventListener("click", () => {
       if (currentDetail.mirrors?.[0]?.dlPageUrl) {
         loadStreamFromUrl(currentDetail.mirrors[0].dlPageUrl, `${currentDetail.title} (${selectedQuality})`);
@@ -1436,7 +1456,6 @@
       });
     });
 
-    // Hydrate Details safely
     async function initPage() {
       document.getElementById("watchTitle").textContent = currentDetail.title;
       document.getElementById("watchMeta").textContent = `${currentDetail.category} • ${currentDetail.year} • Source: ${currentDetail.source}`;
